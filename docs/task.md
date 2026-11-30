@@ -46,57 +46,57 @@ Mengacu ke PRD.md, mvc.md, security.md, seeder.md, agent.md. Kerjakan berurutan;
 
 ## Fase 2 — Katalog
 
-- [ ] Migration `products`, `stock_movements`; CRUD produk (soft delete, aktif/nonaktif).
-- [ ] `StockService` (deduct/restore/adjust) + halaman penyesuaian stok + riwayat.
-- [ ] Migration `menus`, `menu_options`; form menu dengan varian dan add-on dinamis (Alpine).
-- [ ] Validasi: menu aktif minimal 1 varian aktif.
-- [ ] Penanda stok menipis.
-- [ ] Test: penyesuaian stok mencatat movement; menu tanpa varian ditolak.
+- [x] Migration `products`, `stock_movements`; CRUD produk (soft delete, aktif/nonaktif).
+- [x] `StockService` (deduct/restore/adjust) + halaman penyesuaian stok + riwayat.
+- [x] Migration `menus`, `menu_options`; form menu dengan varian dan add-on dinamis (Alpine).
+- [x] Validasi: menu aktif minimal 1 varian aktif.
+- [x] Penanda stok menipis.
+- [x] Test: penyesuaian stok mencatat movement; menu tanpa varian ditolak. — 56 test lulus, termasuk CRUD produk/menu, stok negatif, dan otorisasi kasir.
 
 **Selesai bila:** owner bisa mengisi katalog dan stok lengkap dengan varian/add-on menu.
 
 ## Fase 3 — Tier dan Customer/Member
 
-- [ ] Migration `member_tiers`, `member_tier_histories`, `customers`; `MemberTierSeeder` (5 tier dummy).
-- [ ] CRUD tier dengan validasi `min_spend` naik terhadap `level`; larang hapus tier berisi member; banner "angka contoh".
-- [ ] `PhoneNormalizer`, `KtpStorage` (validasi mime, re-encode GD, disk privat).
-- [ ] CRUD customer/member; **form input member lama** (tier + `opening_spend` + riwayat `import`).
-- [ ] `MemberKtpController` (stream privat, hanya owner, tercatat di log).
-- [ ] Halaman **Daftar Member** dengan tab per tier, pencarian nama/HP, tombol WhatsApp.
-- [ ] Detail member: identitas, KTP, spend, riwayat tier, riwayat transaksi (menyusul fase 4).
-- [ ] `MembershipService::applySpend`, `recalculate`, `reevaluateAllTiers` + command `spend:recalculate`.
-- [ ] Test: HP unik/normalisasi, auto-join, lompat tier, tier tidak turun, upload `.php` ditolak, kasir tidak bisa lihat KTP.
+- [x] Migration `member_tiers`, `member_tier_histories`, `customers`; `MemberTierSeeder` (5 tier dummy).
+- [x] CRUD tier dengan validasi `min_spend` naik terhadap `level`; larang hapus tier berisi member; banner "angka contoh".
+- [x] `PhoneNormalizer`, `KtpStorage` (validasi mime, re-encode GD, disk privat).
+- [x] CRUD customer/member; **form input member lama** (tier + `opening_spend` + riwayat `import`).
+- [x] `MemberKtpController` (stream privat, hanya owner, tercatat di log).
+- [x] Halaman **Daftar Member** dengan tab per tier, pencarian nama/HP, tombol WhatsApp.
+- [x] Detail member: identitas, KTP, spend, riwayat tier, riwayat transaksi (menyusul fase 4).
+- [x] `MembershipService::applySpend`, `recalculate`, `reevaluateAllTiers` + command `spend:recalculate`.
+- [x] Test: HP unik/normalisasi, auto-join, lompat tier, tier tidak turun, upload `.php` ditolak, kasir tidak bisa lihat KTP. — 73 test lulus; UI memakai token dari `docs/design (1).md`.
 
 **Selesai bila:** owner bisa mendaftarkan member lama dan melihat daftar per tier.
 
 ## Fase 4 — Mesin Transaksi dan POS
 
-- [ ] Migration `transactions`, `transaction_items`, `transaction_item_addons`, `invoice_sequences`.
-- [ ] `PricingService` (diskon hanya produk, snapshot tier, pembulatan half-up).
-- [ ] `InvoiceNumberGenerator` dengan lock.
-- [ ] `CheckoutService` sesuai pseudo-code mvc.md (idempotency, lock, stok, spend, tier, log).
-- [ ] UI POS: cari customer + quick-create (nama, HP, KTP opsional), grid/cari item, keranjang (qty, varian, add-on), panel ringkasan (subtotal, diskon, total, info bonus gym), pembayaran + kembalian, pengingat "tautkan customer".
-- [ ] `CheckoutRequest` dan throttle.
-- [ ] Test **tabel contoh PRD §10** satu per satu + konkurensi + idempotency + stok kurang.
+- [x] Migration `transactions`, `transaction_items`, `transaction_item_addons`, `invoice_sequences`. — Plus `gym_passes` untuk integritas pass di checkout.
+- [x] `PricingService` (diskon hanya produk, snapshot tier, pembulatan half-up).
+- [x] `InvoiceNumberGenerator` dengan lock.
+- [x] `CheckoutService` sesuai pseudo-code mvc.md (idempotency, lock, stok, spend, tier, log). — Termasuk `GymPassService` dan `VoidService` backend untuk data demo.
+- [x] UI POS: cari customer + quick-create (nama, HP, KTP opsional), grid/cari item, keranjang (qty, varian, add-on), panel ringkasan (subtotal, diskon, total, info bonus gym), pembayaran + kembalian, pengingat "tautkan customer". — Alpine, mobile tab Item/Keranjang, desktop 2 kolom.
+- [x] `CheckoutRequest` dan throttle.
+- [x] Test **tabel contoh PRD §10** satu per satu + konkurensi + idempotency + stok kurang. — 89 test lulus; idempotency, dua checkout berurutan, stok kurang, manipulasi harga, void.
 
 **Selesai bila:** semua contoh perhitungan PRD lulus sebagai test dan kasir bisa menyelesaikan transaksi dari HP.
 
 ## Fase 5 — Struk dan Cetak
 
-- [ ] `ReceiptService::render` (32/48 kolom, nama usaha, invoice, kasir, item + varian + add-on, diskon, total, bayar, kembalian, info pass gym berlaku sampai jam X, footer).
-- [ ] Endpoint `GET /transactions/{trx}/receipt`; modal **preview** + tombol **Cetak** (RawBT) + fallback `window.print()`.
-- [ ] Cetak otomatis menawarkan modal setelah transaksi selesai; cetak ulang dari detail transaksi.
-- [ ] Test: format struk (lebar baris, pemotongan nama panjang), tidak ada data sensitif di struk (tanpa KTP).
+- [x] `ReceiptService::render` (32/48 kolom, nama usaha, invoice, kasir, item + varian + add-on, diskon, total, bayar, kembalian, info pass gym berlaku sampai jam X, footer).
+- [x] Endpoint `GET /transactions/{trx}/receipt`; modal **preview** + tombol **Cetak** (RawBT) + fallback `window.print()`.
+- [x] Cetak otomatis menawarkan modal setelah transaksi selesai; cetak ulang dari detail transaksi. — Modal sukses POS menampilkan struk; halaman detail transaksi dan tombol cetak ulang menyusul di Fase 6.
+- [x] Test: format struk (lebar baris, pemotongan nama panjang), tidak ada data sensitif di struk (tanpa KTP). — 93 test lulus; RawBT URL `rawbt:base64,...` belum diuji di printer asli (spike developer).
 
 **Selesai bila:** struk tampil di modal dan tercetak di printer asli.
 
 ## Fase 6 — Transaksi Selesai, Void, Pass Gym
 
-- [ ] Migration `gym_passes`; `GymPassService` (syarat: subtotal ≥ setting, opsi wajib produk, `expires_at` = tanggal + `gym_close_time`).
-- [ ] Halaman **Transaksi Selesai**: tabel, filter rentang tanggal + shortcut Hari ini/Minggu ini/Bulan ini, cari invoice/nama/HP, filter metode/status/member-umum/kasir, filter **Pass gym aktif hari ini**, kolom badge pass.
-- [ ] Detail transaksi.
-- [ ] `VoidService` + UI void (owner, alasan wajib): stok kembali, spend dihitung ulang, pass `void`, tier tetap, log.
-- [ ] Test: pass hanya di tanggal sama dan sebelum jam tutup, pass batal saat void, kasir tidak bisa void, minggu dimulai Senin.
+- [x] Migration `gym_passes`; `GymPassService` (syarat: subtotal ≥ setting, opsi wajib produk, `expires_at` = tanggal + `gym_close_time`).
+- [x] Halaman **Transaksi Selesai**: tabel, filter rentang tanggal + shortcut Hari ini/Minggu ini/Bulan ini, cari invoice/nama/HP, filter metode/status/member-umum/kasir, filter **Pass gym aktif hari ini**, kolom badge pass.
+- [x] Detail transaksi.
+- [x] `VoidService` + UI void (owner, alasan wajib): stok kembali, spend dihitung ulang, pass `void`, tier tetap, log.
+- [x] Test: pass hanya di tanggal sama dan sebelum jam tutup, pass batal saat void, kasir tidak bisa void, minggu dimulai Senin. — 99 test lulus; filter kasir & preset minggu diuji.
 
 **Selesai bila:** kasir bisa melihat siapa saja yang punya pass aktif hari ini dan owner bisa void dengan benar.
 

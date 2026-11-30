@@ -19,7 +19,7 @@ class SettingSeeder extends Seeder
             'gym_close_time' => '21:00',
             'gym_bonus_requires_product' => '0',
             'spend_includes_menu' => '0',
-            'allow_negative_stock' => '0',
+            'low_stock_threshold' => '5',
             'ktp_required' => '0',
         ];
 

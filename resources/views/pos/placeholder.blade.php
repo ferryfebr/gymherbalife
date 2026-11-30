@@ -3,11 +3,10 @@
 @section('title', 'POS')
 
 @section('content')
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <p class="text-sm font-medium text-emerald-700">Halaman Utama Kasir</p>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">POS</h1>
-        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Halaman transaksi akan tersedia pada Fase 4. Untuk sementara, gunakan menu yang tersedia di atas.
+    <div class="rounded-xl border border-line bg-surface p-5">
+        <h1 class="text-xl font-semibold text-ink">Kasir</h1>
+        <p class="mt-2 max-w-[70ch] text-sm text-ink-muted">
+            Halaman POS akan tersedia pada Fase 4.
         </p>
     </div>
 @endsection

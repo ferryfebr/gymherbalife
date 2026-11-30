@@ -1,16 +1,170 @@
-@import 'tailwindcss';
-
-[x-cloak] {
-    display: none !important;
-}
+﻿@import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
 @source "../**/*.js";
-@source "../**/*.vue";
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --color-brand-50: #fff1f5;
+    --color-brand-100: #ffe4ec;
+    --color-brand-200: #ffcfdd;
+    --color-brand-300: #ffadc6;
+    --color-brand-400: #f88cb1;
+    --color-brand-500: #ec6a9c;
+    --color-brand-600: #db4f86;
+    --color-brand-700: #be3a6e;
+    --color-brand-800: #9d2d5b;
+
+    --color-ink: #2b1a22;
+    --color-ink-muted: #6f5761;
+    --color-ink-faint: #947a85;
+    --color-line: #f3dbe3;
+    --color-surface: #ffffff;
+    --color-canvas: #fff7fa;
+
+    --color-danger: #b4233b;
+    --color-danger-50: #fff1f3;
+    --color-warn: #a65b13;
+    --color-warn-50: #fff8eb;
+
+    --radius-lg: 8px;
+    --radius-xl: 10px;
+    --radius-2xl: 12px;
+    --radius-3xl: 12px;
+
+    --shadow-sm: 0 1px 2px rgb(43 26 34 / 0.05);
 }
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-brand-600);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background-color: var(--color-brand-100);
+        color: var(--color-ink);
+    }
+
+    a,
+    button {
+        transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+    }
+
+    tbody tr {
+        transition: background-color 120ms ease;
+    }
+
+    tbody tr:hover {
+        background-color: var(--color-brand-50);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-secondary {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-danger {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-danger/30 bg-surface px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-50 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-surface;
+    }
+
+    .input {
+        @apply mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    }
+
+    .label {
+        @apply block text-sm font-medium text-ink;
+    }
+
+    .table-wrap {
+        @apply overflow-x-auto rounded-xl border border-line bg-surface;
+    }
+
+    .table {
+        @apply min-w-full divide-y divide-line text-sm;
+    }
+
+    .table thead {
+        @apply bg-brand-50/60 text-left text-[13px] font-medium text-ink-muted;
+    }
+
+    .table th {
+        @apply whitespace-nowrap px-4 py-3;
+    }
+
+    .table td {
+        @apply px-4 py-3 align-middle;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.receipt-paper {
+    margin-left: auto;
+    margin-right: auto;
+    width: max-content;
+    max-width: 100%;
+    white-space: pre;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .receipt-print,
+    .receipt-print * {
+        visibility: visible;
+    }
+
+    .receipt-print {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-height: none;
+        overflow: visible;
+        border: 0;
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.35;
+        white-space: pre;
+    }
+}
+

@@ -26,7 +26,7 @@ class SettingRequest extends FormRequest
             'gym_close_time' => ['required', 'date_format:H:i'],
             'gym_bonus_requires_product' => ['nullable', 'boolean'],
             'spend_includes_menu' => ['nullable', 'boolean'],
-            'allow_negative_stock' => ['nullable', 'boolean'],
+            'low_stock_threshold' => ['required', 'integer', 'min:1', 'max:1000'],
             'ktp_required' => ['nullable', 'boolean'],
         ];
     }

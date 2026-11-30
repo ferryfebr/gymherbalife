@@ -65,17 +65,21 @@ class CashierTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'cashier.deactivated']);
     }
 
-    public function test_owner_can_reset_cashier_password(): void
+    public function test_owner_can_change_cashier_password_in_one_action(): void
     {
         $owner = User::factory()->owner()->create();
         $cashier = User::factory()->cashier()->create([
             'password' => 'old-cashier-password',
         ]);
 
-        $this->actingAs($owner)->post(route('admin.cashiers.reset-password', $cashier), [
+        $this->actingAs($owner)->put(route('admin.cashiers.update', $cashier), [
+            'name' => $cashier->name,
+            'username' => $cashier->username,
+            'email' => $cashier->email,
             'password' => 'reset-cashier-password',
             'password_confirmation' => 'reset-cashier-password',
-        ])->assertRedirect(route('admin.cashiers.edit', $cashier));
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.cashiers.index'));
 
         $cashier->refresh();
         $this->assertTrue(Hash::check('reset-cashier-password', $cashier->password));

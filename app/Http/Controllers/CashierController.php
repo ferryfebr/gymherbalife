@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Http\Requests\CashierRequest;
-use App\Http\Requests\ResetCashierPasswordRequest;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -101,25 +100,6 @@ class CashierController extends Controller
         return redirect()
             ->route('admin.cashiers.index')
             ->with('status', 'Akun kasir dinonaktifkan.');
-    }
-
-    public function resetPassword(
-        ResetCashierPasswordRequest $request,
-        User $cashier,
-        ActivityLogger $logger
-    ): RedirectResponse {
-        $this->ensureCashier($cashier);
-
-        $cashier->update([
-            'password' => $request->validated('password'),
-            'must_change_password' => true,
-        ]);
-
-        $logger->log('cashier.password_reset', $cashier, 'Password kasir direset oleh owner');
-
-        return redirect()
-            ->route('admin.cashiers.edit', $cashier)
-            ->with('status', 'Password kasir berhasil direset. Kasir wajib mengganti password saat login.');
     }
 
     private function ensureCashier(User $cashier): void

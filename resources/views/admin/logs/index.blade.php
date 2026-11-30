@@ -4,29 +4,35 @@
 
 @section('content')
     <div class="space-y-5">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Log Aktivitas</h1>
-            <p class="mt-1 text-sm text-slate-600">Log tidak dapat diubah atau dihapus dari aplikasi.</p>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-ink">Log Aktivitas</h1>
+                <p class="mt-1 text-sm text-ink-muted">Log tidak dapat diubah atau dihapus dari aplikasi.</p>
+            </div>
+            <a href="{{ route('admin.export', array_merge(['type' => 'activity-logs'], request()->query())) }}"
+                class="min-h-11 rounded-md border border-line px-4 py-2 text-center text-sm font-medium text-ink hover:bg-canvas">
+                Ekspor CSV
+            </a>
         </div>
 
         <form method="GET" action="{{ route('admin.logs.index') }}"
-            class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+            class="grid gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
-                <label for="date_from" class="block text-sm font-medium text-slate-700">Dari tanggal</label>
+                <label for="date_from" class="block text-sm font-medium text-ink">Dari tanggal</label>
                 <input id="date_from" name="date_from" type="date" value="{{ $filters['date_from'] ?? '' }}"
-                    class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
             </div>
 
             <div>
-                <label for="date_to" class="block text-sm font-medium text-slate-700">Sampai tanggal</label>
+                <label for="date_to" class="block text-sm font-medium text-ink">Sampai tanggal</label>
                 <input id="date_to" name="date_to" type="date" value="{{ $filters['date_to'] ?? '' }}"
-                    class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
             </div>
 
             <div>
-                <label for="user_id" class="block text-sm font-medium text-slate-700">User</label>
+                <label for="user_id" class="block text-sm font-medium text-ink">User</label>
                 <select id="user_id" name="user_id"
-                    class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
                     <option value="">Semua user</option>
                     @foreach ($users as $user)
                         <option value="{{ $user->id }}" @selected((string) ($filters['user_id'] ?? '') === (string) $user->id)>
@@ -37,13 +43,13 @@
             </div>
 
             <div>
-                <label for="action" class="block text-sm font-medium text-slate-700">Aksi</label>
+                <label for="action" class="block text-sm font-medium text-ink">Aksi</label>
                 <select id="action" name="action"
-                    class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
                     <option value="">Semua aksi</option>
                     @foreach ($actions as $action)
                         <option value="{{ $action }}" @selected(($filters['action'] ?? '') === $action)>
-                            {{ $action }}
+                            {{ \App\Support\ActivityAction::label($action) }}
                         </option>
                     @endforeach
                 </select>
@@ -51,19 +57,19 @@
 
             <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
                 <button type="submit"
-                    class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                    class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
                     Terapkan
                 </button>
                 <a href="{{ route('admin.logs.index') }}"
-                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas">
                     Reset
                 </a>
             </div>
         </form>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div class="overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm">
+            <table class="min-w-full divide-y divide-line text-sm">
+                <thead class="bg-canvas text-left text-xs font-semibold uppercase tracking-wide text-ink-faint">
                     <tr>
                         <th class="px-4 py-3">Waktu</th>
                         <th class="px-4 py-3">User</th>
@@ -72,34 +78,29 @@
                         <th class="px-4 py-3">IP</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-line">
                     @forelse ($logs as $log)
                         <tr class="align-top">
-                            <td class="whitespace-nowrap px-4 py-3 text-slate-600">
+                            <td class="whitespace-nowrap px-4 py-3 text-ink-muted">
                                 {{ $log->created_at?->format('d/m/Y H:i:s') }}
                             </td>
-                            <td class="px-4 py-3 text-slate-700">
+                            <td class="px-4 py-3 text-ink">
                                 {{ $log->user?->name ?? 'Sistem' }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3">
-                                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                                    {{ $log->action }}
+                                <span class="rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-ink">
+                                    {{ \App\Support\ActivityAction::label($log->action) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-slate-700">
+                            <td class="px-4 py-3 text-ink">
                                 <p>{{ $log->description }}</p>
-                                @if (! empty($log->meta))
-                                    <details class="mt-1">
-                                        <summary class="cursor-pointer text-xs text-emerald-700">Detail</summary>
-                                        <pre class="mt-1 max-w-xs overflow-x-auto rounded bg-slate-50 p-2 text-xs text-slate-600">{{ json_encode($log->meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
-                                    </details>
-                                @endif
+
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-slate-500">{{ $log->ip_address ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-ink-faint">{{ $log->ip_address ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-6 text-center text-sm text-slate-500">
+                            <td colspan="5" class="px-4 py-6 text-center text-sm text-ink-faint">
                                 Belum ada log untuk filter ini.
                             </td>
                         </tr>
@@ -111,3 +112,4 @@
         {{ $logs->links() }}
     </div>
 @endsection
+

@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Transaction;
+use App\Models\TransactionItem;
+
+class ReceiptService
+{
+    public function __construct(private readonly SettingService $settings) {}
+
+    public function render(Transaction $transaction): string
+    {
+        $transaction->loadMissing([
+            'items.addons',
+            'cashier',
+            'customer',
+            'memberTier',
+            'gymPass',
+        ]);
+
+        $width = $this->width();
+        $lines = [];
+
+        $this->centerWrapped($lines, (string) $this->settings->get('store_name', config('app.name')), $width);
+
+        $address = trim((string) $this->settings->get('store_address', ''));
+        $phone = trim((string) $this->settings->get('store_phone', ''));
+
+        if ($address !== '') {
+            $this->centerWrapped($lines, $address, $width);
+        }
+
+        if ($phone !== '') {
+            $this->centerWrapped($lines, 'Telp '.$phone, $width);
+        }
+
+        $lines[] = str_repeat('-', $width);
+        $lines[] = $transaction->invoice_no;
+
+        if ($transaction->isVoid()) {
+            $this->centerWrapped($lines, '*** BATAL ***', $width);
+        }
+
+        $timeline = $transaction->paid_at->format('d M Y H:i');
+        $cashierLine = 'Kasir: '.($transaction->cashier?->name ?? '-');
+
+        if (mb_strlen($timeline) + 3 + mb_strlen($cashierLine) <= $width) {
+            $lines[] = $timeline.'   '.$cashierLine;
+        } else {
+            $lines[] = $timeline;
+            $this->wrap($lines, $cashierLine, $width);
+        }
+
+        $customerLabel = $transaction->customer_label ?: 'Umum';
+        $tierName = $transaction->memberTier?->name;
+
+        $lines[] = 'Customer: '.$customerLabel.($tierName !== null ? " ({$tierName})" : '');
+        $lines[] = str_repeat('-', $width);
+
+        foreach ($transaction->items as $item) {
+            $this->addItem($lines, $item, $width);
+        }
+
+        $lines[] = str_repeat('-', $width);
+        $lines[] = $this->columns('Subtotal', $this->money($transaction->subtotal), $width);
+
+        if ($transaction->discount_total > 0) {
+            $lines[] = $this->columns('Diskon', '-'.$this->money($transaction->discount_total), $width);
+        }
+
+        $lines[] = $this->columns('TOTAL', $this->money($transaction->grand_total), $width);
+        $lines[] = $this->columns('Status', $transaction->payment_status->label(), $width);
+
+        if ($transaction->isPaid() && $transaction->payment_method !== null) {
+            $lines[] = $this->columns($transaction->payment_method->label(), $transaction->amount_paid !== null
+                ? $this->money($transaction->amount_paid)
+                : '', $width);
+
+            if ($transaction->change_amount > 0) {
+                $lines[] = $this->columns('Kembali', $this->money($transaction->change_amount), $width);
+            }
+        } else {
+            $lines[] = $this->columns('Sisa', $this->money($transaction->grand_total), $width);
+        }
+
+        if ($transaction->gymPass !== null) {
+            $lines[] = str_repeat('-', $width);
+
+            if ($transaction->gymPass->status->value === 'active') {
+                $this->centerWrapped(
+                    $lines,
+                    'Akses gym berlaku '.$transaction->gymPass->valid_date->format('d M Y')
+                        .' sampai '.$transaction->gymPass->expires_at->format('H:i'),
+                    $width
+                );
+            } else {
+                $this->centerWrapped($lines, 'Akses gym dibatalkan', $width);
+            }
+        }
+
+        $lines[] = str_repeat('-', $width);
+
+        $footer = trim((string) $this->settings->get('receipt_footer', ''));
+
+        if ($footer !== '') {
+            $this->centerWrapped($lines, $footer, $width);
+        }
+
+        return implode("\n", $lines);
+    }
+
+    public function rawbtUrl(string $receipt): string
+    {
+        return 'rawbt:base64,'.base64_encode($receipt);
+    }
+
+    public function width(): int
+    {
+        $width = (int) $this->settings->get('receipt_width', 32);
+
+        return in_array($width, [32, 48], true) ? $width : 32;
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function addItem(array &$lines, TransactionItem $item, int $width): void
+    {
+        $this->wrap($lines, $item->name_snapshot, $width);
+
+        if ($item->variant_snapshot !== null) {
+            $this->wrap($lines, '  '.$item->variant_snapshot, $width);
+        }
+
+        foreach ($item->addons as $addon) {
+            $this->wrap($lines, '  + '.$addon->name_snapshot, $width);
+        }
+
+        $unitWithAddons = $item->unit_price + $item->addons->sum('price');
+        $lines[] = $this->columns(
+            '  '.$item->qty.' x '.$this->money($unitWithAddons),
+            $this->money($item->line_subtotal),
+            $width
+        );
+
+        if ($item->discount_amount > 0) {
+            $lines[] = $this->columns(
+                '  Diskon '.$this->percent($item->discount_percent),
+                '-'.$this->money($item->discount_amount),
+                $width
+            );
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function wrap(array &$lines, string $text, int $width): void
+    {
+        $wrapped = explode("\n", wordwrap($text, $width, "\n", true));
+
+        foreach ($wrapped as $line) {
+            $lines[] = mb_substr($line, 0, $width);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function centerWrapped(array &$lines, string $text, int $width): void
+    {
+        $wrapped = explode("\n", wordwrap($text, $width, "\n", true));
+
+        foreach ($wrapped as $line) {
+            $line = mb_substr($line, 0, $width);
+            $space = max(0, intdiv($width - mb_strlen($line), 2));
+            $lines[] = str_repeat(' ', $space).$line;
+        }
+    }
+
+    private function columns(string $left, string $right, int $width): string
+    {
+        $left = rtrim($left);
+        $right = trim($right);
+        $available = $width - mb_strlen($right);
+
+        if ($available < 1) {
+            return mb_substr($right, 0, $width);
+        }
+
+        if (mb_strlen($left) > $available - 1) {
+            $left = mb_substr($left, 0, max(0, $available - 1));
+        }
+
+        return $left.str_repeat(' ', max(1, $width - mb_strlen($left) - mb_strlen($right))).$right;
+    }
+
+    private function money(int $amount): string
+    {
+        return number_format($amount, 0, ',', '.');
+    }
+
+    private function percent(string|int|float $percent): string
+    {
+        $formatted = number_format((float) $percent, 2, ',', '.');
+        $formatted = rtrim(rtrim($formatted, '0'), ',');
+
+        return $formatted.'%';
+    }
+}

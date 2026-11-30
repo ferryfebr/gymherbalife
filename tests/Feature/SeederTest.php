@@ -32,6 +32,7 @@ class SeederTest extends TestCase
 
             $this->assertSame(1, User::query()->where('username', 'owner_test')->count());
             $this->assertSame(count(SettingService::KEYS), Setting::query()->count());
+            $this->assertDatabaseCount('member_tiers', 5);
             $this->assertSame('Toko Kustom', Setting::query()->where('key', 'store_name')->value('value'));
 
             $owner = User::query()->where('username', 'owner_test')->firstOrFail();

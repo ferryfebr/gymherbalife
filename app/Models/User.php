@@ -76,4 +76,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(ActivityLog::class);
     }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'cashier_id');
+    }
+
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
+    public function activeShift(): ?Shift
+    {
+        return $this->shifts()
+            ->where('status', 'open')
+            ->latest('opened_at')
+            ->first();
+    }
 }

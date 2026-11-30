@@ -25,7 +25,7 @@ class SettingService
         'gym_close_time',
         'gym_bonus_requires_product',
         'spend_includes_menu',
-        'allow_negative_stock',
+        'low_stock_threshold',
         'ktp_required',
     ];
 
@@ -44,7 +44,7 @@ class SettingService
         'gym_close_time' => '',
         'gym_bonus_requires_product' => '0',
         'spend_includes_menu' => '0',
-        'allow_negative_stock' => '0',
+        'low_stock_threshold' => '5',
         'ktp_required' => '0',
     ];
 

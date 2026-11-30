@@ -1,31 +1,89 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('header_heading', 'Dashboard')
 
 @section('content')
-    <div class="space-y-6">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-            <p class="mt-1 text-sm text-slate-600">
-                Selamat datang, {{ auth()->user()->name }}. Ringkasan omzet akan tersedia pada Fase 7.
-            </p>
+    <div class="space-y-5">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold text-ink">Dashboard</h1>
+                <p class="mt-1 text-sm text-ink-muted">Ringkasan penjualan dan kondisi usaha.</p>
+            </div>
+            <p class="text-sm text-ink-faint">{{ $from }} sampai {{ $to }}</p>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <a href="{{ route('admin.settings.edit') }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-emerald-300">
-                <p class="text-sm font-semibold text-slate-900">Pengaturan</p>
-                <p class="mt-1 text-sm text-slate-600">Atur aturan gym, spend, stok, KTP, dan struk.</p>
-            </a>
+        <x-date-range-filter :action="route('admin.dashboard')" :from="$from" :to="$to" :preset="$preset" />
 
-            <a href="{{ route('admin.cashiers.index') }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-emerald-300">
-                <p class="text-sm font-semibold text-slate-900">Akun Kasir</p>
-                <p class="mt-1 text-sm text-slate-600">Buat kasir, nonaktifkan, atau reset password.</p>
-            </a>
+        <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="card p-5">
+                <p class="text-sm text-ink-muted">Omset</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-brand-700"><x-money :value="$metrics['omzet']" /></p>
+            </div>
 
-            <a href="{{ route('admin.logs.index') }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-emerald-300">
-                <p class="text-sm font-semibold text-slate-900">Log Aktivitas</p>
-                <p class="mt-1 text-sm text-slate-600">Pantau login, perubahan setting, dan aktivitas akun.</p>
-            </a>
+            <div class="card p-5">
+                <p class="text-sm text-ink-muted">Jumlah transaksi</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ number_format($metrics['transaction_count'], 0, ',', '.') }}</p>
+            </div>
+
+            <div class="card p-5">
+                <p class="text-sm text-ink-muted">Member baru</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ number_format($metrics['new_member_count'], 0, ',', '.') }}</p>
+            </div>
+
+            <div class="card p-5">
+                <p class="text-sm text-ink-muted">Belum lunas</p>
+                <p class="mt-2 text-2xl font-semibold tabular-nums text-warn">{{ number_format($metrics['unpaid_count'], 0, ',', '.') }} transaksi</p>
+                <p class="mt-1 text-sm tabular-nums text-ink-muted">Total <x-money :value="$metrics['unpaid_total']" /></p>
+            </div>
+        </section>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            <section class="card">
+                <div class="border-b border-line px-5 py-4">
+                    <h2 class="text-base font-semibold text-ink">Produk terlaris</h2>
+                </div>
+                <div class="table-wrap border-0 border-t-0">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produk</th>
+                                <th scope="col" class="text-right">Terjual</th>
+                                <th scope="col" class="text-right">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @forelse ($metrics['top_products'] as $product)
+                                <tr>
+                                    <td class="text-ink">{{ $product->name_snapshot }}</td>
+                                    <td class="text-right tabular-nums text-ink">{{ $product->qty }}</td>
+                                    <td class="text-right tabular-nums text-ink"><x-money :value="$product->total" /></td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="py-6 text-center text-sm text-ink-muted">Belum ada penjualan produk.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="border-b border-line px-5 py-4">
+                    <h2 class="text-base font-semibold text-ink">Stok menipis</h2>
+                    <p class="mt-0.5 text-[13px] text-ink-faint">Stok di bawah {{ $lowStockThreshold ?? 5 }}.</p>
+                </div>
+                <div class="divide-y divide-line">
+                    @forelse ($metrics['low_stock'] as $product)
+                        <div class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                            <p class="font-medium text-ink">{{ $product->name }}</p>
+                            <p class="font-semibold tabular-nums text-warn">Sisa {{ $product->stock }}</p>
+                        </div>
+                    @empty
+                        <p class="px-5 py-6 text-center text-sm text-ink-muted">Semua stok aman.</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
 @endsection

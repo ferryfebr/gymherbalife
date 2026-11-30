@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rule;
 
-class ResetCashierPasswordRequest extends FormRequest
+class ProductStockRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -18,7 +18,9 @@ class ResetCashierPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'confirmed', Password::min(10)],
+            'direction' => ['required', Rule::in(['in', 'out'])],
+            'qty' => ['required', 'integer', 'min:1', 'max:999999'],
+            'note' => ['required', 'string', 'max:255'],
         ];
     }
 }

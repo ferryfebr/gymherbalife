@@ -23,6 +23,13 @@ class AuthorizationTest extends TestCase
 
         $urls = [
             route('admin.dashboard'),
+            route('admin.products.index'),
+            route('admin.products.create'),
+            route('admin.menus.index'),
+            route('admin.menus.create'),
+            route('admin.members.index'),
+            route('admin.members.create'),
+            route('admin.tiers.index'),
             route('admin.settings.edit'),
             route('admin.logs.index'),
             route('admin.cashiers.index'),
@@ -39,6 +46,16 @@ class AuthorizationTest extends TestCase
         $owner = User::factory()->owner()->create();
 
         $this->actingAs($owner)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.products.index'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.products.create'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.menus.index'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.menus.create'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.stock.index'))->assertRedirect(route('admin.products.index'));
+        $this->actingAs($owner)->get(route('admin.members.index'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.members.create'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.tiers.index'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.reports.index'))->assertRedirect(route('admin.reports.daily'));
+        $this->actingAs($owner)->get(route('admin.finance.index'))->assertOk();
         $this->actingAs($owner)->get(route('admin.settings.edit'))->assertOk();
         $this->actingAs($owner)->get(route('admin.logs.index'))->assertOk();
         $this->actingAs($owner)->get(route('admin.cashiers.index'))->assertOk();

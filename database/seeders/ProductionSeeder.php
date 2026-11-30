@@ -10,6 +10,7 @@ class ProductionSeeder extends Seeder
     {
         $this->call([
             SettingSeeder::class,
+            MemberTierSeeder::class,
             OwnerSeeder::class,
         ]);
     }

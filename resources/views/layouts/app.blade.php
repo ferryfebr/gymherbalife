@@ -2,116 +2,199 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-
         <title>@yield('title', config('app.name'))</title>
-
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-full bg-slate-50 font-sans text-slate-900 antialiased">
-        <div x-data="{ navOpen: false }" class="flex min-h-screen flex-col">
-            <header class="border-b border-slate-200 bg-white">
-                <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
-                    <a href="{{ url('/') }}" class="truncate text-base font-semibold sm:text-lg">
-                        {{ config('app.name') }}
-                    </a>
+    <body class="min-h-full bg-canvas text-ink antialiased">
+        @auth
+            @if (auth()->user()->isOwner())
+                @php
+                    $primaryNav = [
+                        ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'match' => ['admin.dashboard'], 'icon' => 'dashboard'],
+                        ['label' => 'Kasir', 'route' => 'pos.index', 'match' => ['pos.*'], 'icon' => 'pos'],
+                        ['label' => 'Transaksi', 'route' => 'transactions.index', 'match' => ['transactions.*'], 'icon' => 'transactions'],
+                        ['label' => 'Member', 'route' => 'admin.members.index', 'match' => ['admin.members.*'], 'icon' => 'member'],
+                    ];
+                    $secondaryNav = [
+                        ['label' => 'Produk', 'route' => 'admin.products.index', 'match' => ['admin.products.*', 'admin.stock.*'], 'icon' => 'products'],
+                        ['label' => 'Menu', 'route' => 'admin.menus.index', 'match' => ['admin.menus.*'], 'icon' => 'menu'],
+                        ['label' => 'Shift', 'route' => 'shifts.index', 'match' => ['shifts.*'], 'icon' => 'clock'],
+                        ['label' => 'Laporan', 'route' => 'admin.reports.index', 'match' => ['admin.reports.*'], 'icon' => 'reports'],
+                        ['label' => 'Keuangan', 'route' => 'admin.finance.index', 'match' => ['admin.finance.*'], 'icon' => 'wallet'],
+                        ['label' => 'Log', 'route' => 'admin.logs.index', 'match' => ['admin.logs.*'], 'icon' => 'logs'],
+                        ['label' => 'Akun kasir', 'route' => 'admin.cashiers.index', 'match' => ['admin.cashiers.*'], 'icon' => 'cashiers'],
+                        ['label' => 'Pengaturan', 'route' => 'admin.settings.edit', 'match' => ['admin.settings.*', 'admin.tiers.*'], 'icon' => 'settings'],
+                    ];
+                    $navItems = array_merge($primaryNav, $secondaryNav);
+                @endphp
 
-                    <div class="hidden items-center gap-4 text-sm font-medium text-slate-600 sm:flex">
-                        @auth
-                            @if (auth()->user()->isOwner())
-                                <a href="{{ route('admin.dashboard') }}" class="hover:text-slate-900">Dashboard</a>
-                                <a href="{{ route('admin.settings.edit') }}" class="hover:text-slate-900">Pengaturan</a>
-                                <a href="{{ route('admin.cashiers.index') }}" class="hover:text-slate-900">Kasir</a>
-                                <a href="{{ route('admin.logs.index') }}" class="hover:text-slate-900">Log</a>
-                            @else
-                                <a href="{{ route('pos.index') }}" class="hover:text-slate-900">POS</a>
-                            @endif
-
-                            <span class="text-slate-300">|</span>
-                            <span class="text-xs text-slate-500">
-                                {{ auth()->user()->name }} ({{ auth()->user()->role->label() }})
-                            </span>
-
+                <div x-data="{ moreOpen: false }" class="min-h-screen">
+                    <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
+                        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-xs font-bold text-brand-700">HF</span>
+                            <span class="truncate text-sm font-semibold">{{ config('app.name') }}</span>
+                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('shifts.index') }}" class="btn-secondary px-3">Shift</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="font-medium text-rose-600 hover:text-rose-700">
-                                    Keluar
-                                </button>
-                            </form>
-                        @else
-                            <a href="{{ route('login') }}" class="hover:text-slate-900">Masuk</a>
-                        @endauth
-                    </div>
-
-                    <button
-                        type="button"
-                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 sm:hidden"
-                        x-on:click="navOpen = !navOpen"
-                        x-bind:aria-expanded="navOpen"
-                        aria-controls="main-nav-mobile"
-                    >
-                        Menu
-                    </button>
-                </div>
-
-                <nav
-                    id="main-nav-mobile"
-                    class="space-y-1 border-t border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 sm:hidden"
-                    x-show="navOpen"
-                    x-cloak
-                >
-                    @auth
-                        @if (auth()->user()->isOwner())
-                            <a href="{{ route('admin.dashboard') }}" class="block py-1 hover:text-slate-900">Dashboard</a>
-                            <a href="{{ route('admin.settings.edit') }}" class="block py-1 hover:text-slate-900">Pengaturan</a>
-                            <a href="{{ route('admin.cashiers.index') }}" class="block py-1 hover:text-slate-900">Kasir</a>
-                            <a href="{{ route('admin.logs.index') }}" class="block py-1 hover:text-slate-900">Log</a>
-                        @else
-                            <a href="{{ route('pos.index') }}" class="block py-1 hover:text-slate-900">POS</a>
-                        @endif
-
-                        <div class="flex items-center justify-between pt-2">
-                            <span class="text-xs text-slate-500">
-                                {{ auth()->user()->name }} ({{ auth()->user()->role->label() }})
-                            </span>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="font-medium text-rose-600">Keluar</button>
+                                <button type="submit" class="btn-secondary px-3" aria-label="Keluar">Keluar</button>
                             </form>
                         </div>
-                    @else
-                        <a href="{{ route('login') }}" class="block py-1 hover:text-slate-900">Masuk</a>
-                    @endauth
-                </nav>
-            </header>
+                    </header>
 
-            <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-                @if (session('status'))
-                    <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('status') }}
-                    </div>
-                @endif
+                    <aside class="hidden border-r border-line bg-surface lg:fixed lg:inset-y-0 lg:flex lg:w-[232px] lg:flex-col">
+                        <div class="flex items-center gap-3 border-b border-line px-4 py-5">
+                            <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-sm font-bold text-brand-700">HF</span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold">{{ config('app.name') }}</p>
+                                <p class="text-[12px] text-ink-faint">Point of Sale</p>
+                            </div>
+                        </div>
 
-                @if ($errors->any())
-                    <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                        <p class="font-semibold">Periksa kembali isian Anda:</p>
-                        <ul class="mt-1 list-inside list-disc space-y-0.5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
+                        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
+                            @foreach ($navItems as $item)
+                                @php $isActive = request()->routeIs(...$item['match']); @endphp
+                                <a href="{{ route($item['route']) }}"
+                                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 {{ $isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-muted hover:bg-brand-50/70 hover:text-ink' }}">
+                                    <x-icon :name="$item['icon']" class="size-5" />
+                                    <span>{{ $item['label'] }}</span>
+                                </a>
                             @endforeach
-                        </ul>
+                        </nav>
+
+                        <div class="border-t border-line px-4 py-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex min-w-0 items-center gap-2">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+                                        {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-medium">{{ auth()->user()->name }}</p>
+                                        <p class="text-xs text-ink-faint">{{ auth()->user()->role->label() }}</p>
+                                    </div>
+                                </div>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="text-ink-faint hover:text-brand-700" aria-label="Keluar">
+                                        <x-icon name="logout" class="size-5" />
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <div class="lg:pl-[232px]">
+                        <header class="hidden items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4 lg:flex">
+                            <h2 class="text-lg font-semibold text-ink">
+                                @hasSection('header_heading')
+                                    @yield('header_heading')
+                                @else
+                                    {{ now()->translatedFormat('d F Y') }}
+                                @endif
+                            </h2>
+                            <div class="flex items-center gap-3">
+                                <a href="{{ route('shifts.index') }}" class="btn-secondary px-3">Shift</a>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-ink">{{ auth()->user()->name }}</p>
+                                    <p class="text-xs text-ink-faint">{{ auth()->user()->role->label() }}</p>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main class="mx-auto w-full max-w-[1200px] px-4 py-5 pb-24 lg:px-8 lg:py-7 lg:pb-8">
+                            @include('layouts._flash')
+                            @yield('content')
+                        </main>
                     </div>
-                @endif
 
-                @yield('content')
-            </main>
+                    <div x-show="moreOpen" x-cloak class="fixed inset-0 z-40 bg-ink/40 lg:hidden" x-on:click.self="moreOpen = false">
+                        <div class="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-line bg-surface p-4 pb-24">
+                            <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-line"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach ($secondaryNav as $item)
+                                    <a href="{{ route($item['route']) }}"
+                                        class="flex items-center gap-3 rounded-lg border border-line px-3 py-3 text-sm {{ request()->routeIs(...$item['match']) ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-muted' }}">
+                                        <x-icon :name="$item['icon']" class="size-5" />
+                                        <span>{{ $item['label'] }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
 
-            <footer class="border-t border-slate-200 bg-white">
-                <div class="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-slate-500">
-                    &copy; {{ date('Y') }} {{ config('app.name') }}
+                    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden">
+                        <div class="mx-auto grid max-w-lg grid-cols-5">
+                            @foreach ($primaryNav as $item)
+                                <a href="{{ route($item['route']) }}"
+                                    class="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] {{ request()->routeIs(...$item['match']) ? 'font-semibold text-brand-700' : 'text-ink-faint' }}">
+                                    <x-icon :name="$item['icon']" class="size-5" />
+                                    <span>{{ $item['label'] }}</span>
+                                </a>
+                            @endforeach
+                            <button type="button" x-on:click="moreOpen = true"
+                                class="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] text-ink-faint">
+                                <x-icon name="menu" class="size-5" />
+                                <span>Lainnya</span>
+                            </button>
+                        </div>
+                    </nav>
                 </div>
-            </footer>
-        </div>
+            @else
+                <div class="min-h-screen">
+                    <header class="sticky top-0 z-30 border-b border-line bg-surface">
+                        <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3">
+                            <a href="{{ route('home') }}" class="flex items-center gap-2">
+                                <span class="flex size-9 items-center justify-center rounded-lg bg-brand-100 text-xs font-bold text-brand-700">HF</span>
+                                <span class="truncate text-sm font-semibold">{{ config('app.name') }}</span>
+                            </a>
+                            <div class="flex items-center gap-2">
+                                <span class="hidden text-sm text-ink-muted sm:inline">{{ auth()->user()->name }}</span>
+                                <a href="{{ route('shifts.index') }}" class="btn-secondary px-3">Shift</a>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="btn-secondary px-3">Keluar</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <nav class="mx-auto flex max-w-[1200px] gap-5 px-4 text-sm font-medium">
+                            <a href="{{ route('pos.index') }}"
+                                class="border-b-2 pb-2 {{ request()->routeIs('pos.*') ? 'border-brand-600 font-semibold text-brand-700' : 'border-transparent text-ink-muted' }}">
+                                Kasir
+                            </a>
+                            <a href="{{ route('transactions.index') }}"
+                                class="border-b-2 pb-2 {{ request()->routeIs('transactions.*') ? 'border-brand-600 font-semibold text-brand-700' : 'border-transparent text-ink-muted' }}">
+                                Transaksi
+                            </a>
+                        </nav>
+                    </header>
+
+                    <main class="mx-auto w-full max-w-[1200px] px-4 py-5 lg:py-6">
+                        @include('layouts._flash')
+                        @yield('content')
+                    </main>
+                </div>
+            @endif
+        @else
+            <div class="min-h-screen">
+                <header class="border-b border-line bg-surface">
+                    <div class="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3">
+                        <a href="{{ route('home') }}" class="flex items-center gap-2 text-base font-semibold">
+                            <span class="flex size-9 items-center justify-center rounded-lg bg-brand-100 text-xs font-bold text-brand-700">HF</span>
+                            {{ config('app.name') }}
+                        </a>
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-brand-700">Masuk</a>
+                    </div>
+                </header>
+
+                <main class="mx-auto w-full max-w-[1200px] px-4 py-6">
+                    @include('layouts._flash')
+                    @yield('content')
+                </main>
+            </div>
+        @endauth
     </body>
 </html>
