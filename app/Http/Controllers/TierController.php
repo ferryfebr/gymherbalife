@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TierQualificationBasis;
 use App\Http\Requests\TierRequest;
 use App\Models\MemberTier;
 use App\Models\MemberTierHistory;
@@ -18,6 +19,7 @@ class TierController extends Controller
                 ->withCount(['customers as members_count'])
                 ->orderBy('level')
                 ->get(),
+            'bases' => TierQualificationBasis::cases(),
         ]);
     }
 
@@ -43,12 +45,12 @@ class TierController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
-        $before = $tier->only(['name', 'level', 'min_spend', 'discount_percent', 'is_active']);
+        $before = $tier->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']);
         $tier->update($data);
 
         $logger->log('tier.updated', $tier, 'Tier member diubah', [
             'before' => $before,
-            'after' => $tier->fresh()->only(['name', 'level', 'min_spend', 'discount_percent', 'is_active']),
+            'after' => $tier->fresh()->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']),
         ]);
 
         return redirect()

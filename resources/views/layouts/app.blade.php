@@ -7,7 +7,7 @@
         <title>@yield('title', config('app.name'))</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-full bg-canvas text-ink antialiased">
+    <body class="min-h-full bg-canvas text-ink antialiased" x-data="{ logoutOpen: false }">
         @auth
             @if (auth()->user()->isOwner())
                 @php
@@ -38,10 +38,7 @@
                         </a>
                         <div class="flex items-center gap-2">
                             <a href="{{ route('shifts.index') }}" class="btn-secondary px-3">Shift</a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="btn-secondary px-3" aria-label="Keluar">Keluar</button>
-                            </form>
+                            <button type="button" x-on:click="logoutOpen = true" class="btn-secondary px-3" aria-label="Keluar">Keluar</button>
                         </div>
                     </header>
 
@@ -58,7 +55,7 @@
                             @foreach ($navItems as $item)
                                 @php $isActive = request()->routeIs(...$item['match']); @endphp
                                 <a href="{{ route($item['route']) }}"
-                                    class="flex items-center gap-3 rounded-lg px-3 py-2.5 {{ $isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-muted hover:bg-brand-50/70 hover:text-ink' }}">
+                                    class="flex items-center gap-3 rounded-lg border px-3 py-2.5 {{ $isActive ? 'border-brand-200 bg-brand-50 font-semibold text-brand-700' : 'border-transparent text-ink-muted hover:border-line hover:bg-brand-50/70 hover:text-ink' }}">
                                     <x-icon :name="$item['icon']" class="size-5" />
                                     <span>{{ $item['label'] }}</span>
                                 </a>
@@ -76,12 +73,9 @@
                                         <p class="text-xs text-ink-faint">{{ auth()->user()->role->label() }}</p>
                                     </div>
                                 </div>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="text-ink-faint hover:text-brand-700" aria-label="Keluar">
-                                        <x-icon name="logout" class="size-5" />
-                                    </button>
-                                </form>
+                                <button type="button" x-on:click="logoutOpen = true" class="text-ink-faint hover:text-brand-700" aria-label="Keluar">
+                                    <x-icon name="logout" class="size-5" />
+                                </button>
                             </div>
                         </div>
                     </aside>
@@ -153,10 +147,7 @@
                             <div class="flex items-center gap-2">
                                 <span class="hidden text-sm text-ink-muted sm:inline">{{ auth()->user()->name }}</span>
                                 <a href="{{ route('shifts.index') }}" class="btn-secondary px-3">Shift</a>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="btn-secondary px-3">Keluar</button>
-                                </form>
+                                <button type="button" x-on:click="logoutOpen = true" class="btn-secondary px-3">Keluar</button>
                             </div>
                         </div>
 
@@ -178,6 +169,29 @@
                     </main>
                 </div>
             @endif
+
+            <div x-show="logoutOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4"
+                x-on:click.self="logoutOpen = false" x-on:keydown.escape.window="logoutOpen = false">
+                <div class="w-full max-w-sm rounded-xl border border-line bg-surface p-5 shadow-card">
+                    <div class="flex items-start gap-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger/10 text-danger">
+                            <x-icon name="logout" class="size-5" />
+                        </span>
+                        <div>
+                            <h2 class="text-lg font-semibold text-ink">Keluar dari akun?</h2>
+                            <p class="mt-1 text-sm text-ink-muted">Anda akan keluar dari sesi ini dan perlu masuk kembali untuk melanjutkan.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 flex justify-end gap-2">
+                        <button type="button" x-on:click="logoutOpen = false" class="btn-secondary">Batal</button>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn-danger">Ya, keluar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         @else
             <div class="min-h-screen">
                 <header class="border-b border-line bg-surface">

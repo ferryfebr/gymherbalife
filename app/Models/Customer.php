@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TierChangeReason;
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPublicId;
 
     /**
      * @var list<string>
@@ -25,6 +26,8 @@ class Customer extends Model
         'member_tier_id',
         'opening_spend',
         'lifetime_spend',
+        'points',
+        'points_year',
         'member_since',
         'created_by',
     ];
@@ -38,6 +41,8 @@ class Customer extends Model
             'is_member' => 'boolean',
             'opening_spend' => 'integer',
             'lifetime_spend' => 'integer',
+            'points' => 'decimal:2',
+            'points_year' => 'integer',
             'member_since' => 'date',
         ];
     }

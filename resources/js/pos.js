@@ -20,7 +20,6 @@ window.posApp = (items = [], settings = {}) => ({
     quickOpen: false,
     quickSubmitting: false,
     quickErrors: '',
-    quickFile: null,
     quickForm: { name: '', phone: '' },
 
     menuOpen: false,
@@ -37,6 +36,7 @@ window.posApp = (items = [], settings = {}) => ({
     errorMessage: '',
     success: null,
     successOpen: false,
+    printSuccessOpen: false,
 
     get filteredItems() {
         const term = this.search.trim().toLowerCase();
@@ -307,7 +307,6 @@ window.posApp = (items = [], settings = {}) => ({
     openQuickCustomer() {
         this.quickOpen = true;
         this.quickErrors = '';
-        this.quickFile = null;
         this.quickForm = { name: '', phone: '' };
     },
 
@@ -318,10 +317,6 @@ window.posApp = (items = [], settings = {}) => ({
         const form = new FormData();
         form.append('name', this.quickForm.name);
         form.append('phone', this.quickForm.phone);
-
-        if (this.quickFile) {
-            form.append('ktp_photo', this.quickFile);
-        }
 
         try {
             const response = await fetch(this.settings.routes.quick_customer, {
@@ -456,9 +451,14 @@ window.posApp = (items = [], settings = {}) => ({
         return data?.message || 'Terjadi kesalahan. Coba lagi.';
     },
 
+    markPrinted() {
+        this.printSuccessOpen = true;
+    },
+
     newTransaction() {
         this.success = null;
         this.successOpen = false;
+        this.printSuccessOpen = false;
         this.errorMessage = '';
     },
 
@@ -466,6 +466,7 @@ window.posApp = (items = [], settings = {}) => ({
         this.quickOpen = false;
         this.menuOpen = false;
         this.successOpen = false;
+        this.printSuccessOpen = false;
     },
 });
 

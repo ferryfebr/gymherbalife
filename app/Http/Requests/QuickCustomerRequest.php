@@ -37,7 +37,6 @@ class QuickCustomerRequest extends FormRequest
                 'regex:/^62[0-9]{8,13}$/',
                 Rule::unique('customers', 'phone'),
             ],
-            'ktp_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ];
     }
 }

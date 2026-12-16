@@ -51,7 +51,8 @@ class FinancialController extends Controller
         CashMovementRequest $request,
         CashLedgerService $ledger,
         ActivityLogger $logger,
-        ReportingService $reporting
+        ReportingService $reporting,
+        ShiftService $shifts
     ): RedirectResponse {
         $data = $request->validated();
         $type = CashMovementType::from($data['type']);
@@ -101,6 +102,3 @@ class FinancialController extends Controller
         );
     }
 }
-
-
-

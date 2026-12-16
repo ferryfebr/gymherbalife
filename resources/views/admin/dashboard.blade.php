@@ -15,23 +15,35 @@
         <x-date-range-filter :action="route('admin.dashboard')" :from="$from" :to="$to" :preset="$preset" />
 
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Omset</p>
+            <div class="stat-card border-l-4 border-l-brand-700">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm text-ink-muted">Omset</p>
+                    <x-icon name="chart" class="size-5 text-brand-700" />
+                </div>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-brand-700"><x-money :value="$metrics['omzet']" /></p>
             </div>
 
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Jumlah transaksi</p>
+            <div class="stat-card">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm text-ink-muted">Jumlah transaksi</p>
+                    <x-icon name="transactions" class="size-5 text-ink-faint" />
+                </div>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ number_format($metrics['transaction_count'], 0, ',', '.') }}</p>
             </div>
 
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Member baru</p>
+            <div class="stat-card">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm text-ink-muted">Member baru</p>
+                    <x-icon name="member" class="size-5 text-ink-faint" />
+                </div>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ number_format($metrics['new_member_count'], 0, ',', '.') }}</p>
             </div>
 
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Belum lunas</p>
+            <div class="stat-card border-l-4 border-l-warn">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm text-ink-muted">Belum lunas</p>
+                    <x-icon name="wallet" class="size-5 text-warn" />
+                </div>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-warn">{{ number_format($metrics['unpaid_count'], 0, ',', '.') }} transaksi</p>
                 <p class="mt-1 text-sm tabular-nums text-ink-muted">Total <x-money :value="$metrics['unpaid_total']" /></p>
             </div>
@@ -39,10 +51,10 @@
 
         <div class="grid gap-4 lg:grid-cols-2">
             <section class="card">
-                <div class="border-b border-line px-5 py-4">
-                    <h2 class="text-base font-semibold text-ink">Produk terlaris</h2>
+                <div class="card-header">
+                    <h2 class="section-title">Produk terlaris</h2>
                 </div>
-                <div class="table-wrap border-0 border-t-0">
+                <div class="overflow-x-auto">
                     <table class="table">
                         <thead>
                             <tr>
@@ -69,9 +81,11 @@
             </section>
 
             <section class="card">
-                <div class="border-b border-line px-5 py-4">
-                    <h2 class="text-base font-semibold text-ink">Stok menipis</h2>
-                    <p class="mt-0.5 text-[13px] text-ink-faint">Stok di bawah {{ $lowStockThreshold ?? 5 }}.</p>
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Stok menipis</h2>
+                        <p class="mt-0.5 text-[13px] text-ink-faint">Stok di bawah {{ $lowStockThreshold ?? 5 }}.</p>
+                    </div>
                 </div>
                 <div class="divide-y divide-line">
                     @forelse ($metrics['low_stock'] as $product)

@@ -27,13 +27,13 @@
             <label for="name" class="block text-sm font-medium text-ink">Nama menu</label>
             <input id="name" name="name" type="text" required maxlength="150"
                 value="{{ old('name', $menu->name) }}"
-                class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">
         </div>
 
         <div class="sm:col-span-2">
             <label for="description" class="block text-sm font-medium text-ink">Deskripsi (opsional)</label>
             <textarea id="description" name="description" rows="2" maxlength="2000"
-                class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">{{ old('description', $menu->description) }}</textarea>
+                class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-100">{{ old('description', $menu->description) }}</textarea>
         </div>
 
         <label class="flex items-start gap-2 text-sm text-ink sm:col-span-2">
@@ -51,8 +51,8 @@
                 <h2 class="text-base font-semibold text-ink">Varian</h2>
                 <p class="text-sm text-ink-muted">Pilih satu varian per item. Minimal satu varian aktif untuk menu aktif.</p>
             </div>
-            <button type="button" x-on:click="addVariant"
-                class="rounded-lg border border-brand-100 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            <button type="button" x-on:click="addVariant" class="btn-secondary btn-sm">
+                <x-icon name="products" class="size-4" />
                 Tambah Varian
             </button>
         </div>
@@ -66,21 +66,21 @@
                         <label class="block text-xs font-medium text-ink-muted">Nama varian</label>
                         <input type="text" required maxlength="150" x-model="variant.name"
                             :name="`variants[${index}][name]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-ink-muted">Harga (Rp)</label>
-                        <input type="number" required min="0" step="1" x-model.number="variant.price"
+                        <input type="text" inputmode="numeric" required data-money x-money="variant.price"
                             :name="`variants[${index}][price]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm tabular-nums">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-ink-muted">HPP (Rp)</label>
-                        <input type="number" min="0" step="1" x-model.number="variant.cost"
+                        <input type="text" inputmode="numeric" data-money x-money="variant.cost"
                             :name="`variants[${index}][cost]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm tabular-nums">
                     </div>
 
                     <label class="flex items-center gap-2 pb-2 text-sm text-ink">
@@ -92,7 +92,7 @@
                     </label>
 
                     <button type="button" x-on:click="removeVariant(index)" x-show="variants.length > 1"
-                        class="pb-2 text-sm font-medium text-danger hover:text-danger">
+                        class="btn-danger btn-sm">
                         Hapus
                     </button>
                 </div>
@@ -106,8 +106,8 @@
                 <h2 class="text-base font-semibold text-ink">Add-on</h2>
                 <p class="text-sm text-ink-muted">Opsional, boleh lebih dari satu.</p>
             </div>
-            <button type="button" x-on:click="addAddon"
-                class="rounded-lg border border-brand-100 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            <button type="button" x-on:click="addAddon" class="btn-secondary btn-sm">
+                <x-icon name="products" class="size-4" />
                 Tambah Add-on
             </button>
         </div>
@@ -121,21 +121,21 @@
                         <label class="block text-xs font-medium text-ink-muted">Nama add-on</label>
                         <input type="text" required maxlength="150" x-model="addon.name"
                             :name="`addons[${index}][name]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-ink-muted">Harga (Rp)</label>
-                        <input type="number" required min="0" step="1" x-model.number="addon.price"
+                        <input type="text" inputmode="numeric" required data-money x-money="addon.price"
                             :name="`addons[${index}][price]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm tabular-nums">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-ink-muted">HPP (Rp)</label>
-                        <input type="number" min="0" step="1" x-model.number="addon.cost"
+                        <input type="text" inputmode="numeric" data-money x-money="addon.cost"
                             :name="`addons[${index}][cost]`"
-                            class="mt-1 block w-full rounded-lg border border-line px-3 py-2 text-sm">
+                            class="mt-1 block w-full rounded-lg border border-line-strong px-3 py-2 text-sm tabular-nums">
                     </div>
 
                     <label class="flex items-center gap-2 pb-2 text-sm text-ink">
@@ -147,7 +147,7 @@
                     </label>
 
                     <button type="button" x-on:click="removeAddon(index)"
-                        class="pb-2 text-sm font-medium text-danger hover:text-danger">
+                        class="btn-danger btn-sm">
                         Hapus
                     </button>
                 </div>

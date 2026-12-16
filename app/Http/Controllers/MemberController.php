@@ -9,7 +9,6 @@ use App\Models\MemberTier;
 use App\Models\MemberTierHistory;
 use App\Services\ActivityLogger;
 use App\Services\KtpStorage;
-use App\Services\MembershipService;
 use App\Services\PhoneNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -246,21 +245,6 @@ class MemberController extends Controller
         return redirect()
             ->route('admin.members.index')
             ->with('status', "Customer {$name} berhasil dihapus.");
-    }
-
-    public function reevaluate(
-        MembershipService $membership,
-        ActivityLogger $logger
-    ): RedirectResponse {
-        $changed = $membership->reevaluateAllTiers();
-
-        $logger->log('member.tiers_reevaluated', null, 'Evaluasi ulang tier dijalankan', [
-            'changed' => $changed,
-        ]);
-
-        return redirect()
-            ->route('admin.members.index')
-            ->with('status', "Evaluasi selesai. {$changed} member naik tier.");
     }
 
     private function hasTransactions(Customer $customer): bool

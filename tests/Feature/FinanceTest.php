@@ -69,6 +69,8 @@ class FinanceTest extends TestCase
         $response = $this->actingAs($owner)->get(route('admin.finance.index'));
 
         $response->assertOk();
+        $response->assertSee('Omset kotor');
+        $response->assertSee('Laba bersih');
         $metrics = $response->viewData('metrics');
 
         $this->assertSame(350000, $metrics['omzet']);

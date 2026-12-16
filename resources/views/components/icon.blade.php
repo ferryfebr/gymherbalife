@@ -22,6 +22,7 @@
         'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'wallet' => '<path d="M3 7h18v12H3z"/><path d="M3 7l2-3h12l2 3M16 13h2"/>',
         'circle' => '<circle cx="12" cy="12" r="9"/>',
+        'check' => '<path d="M20 6 9 17l-5-5"/>',
     ];
 @endphp
 

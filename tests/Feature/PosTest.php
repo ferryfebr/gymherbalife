@@ -83,7 +83,7 @@ class PosTest extends TestCase
     public function test_item_search_returns_products_and_menus(): void
     {
         $cashier = $this->cashier();
-        Product::factory()->create(['name' => 'Produk Cari', 'price' => 100000]);
+        Product::factory()->create(['name' => 'Produk Cari', 'price' => 100000, 'points' => 15.25]);
         $menu = Menu::factory()->create(['name' => 'Menu Cari']);
         MenuOption::factory()->create([
             'menu_id' => $menu->id,
@@ -96,7 +96,7 @@ class PosTest extends TestCase
         );
 
         $response->assertOk()
-            ->assertJsonFragment(['name' => 'Produk Cari'])
+            ->assertJsonFragment(['name' => 'Produk Cari', 'points' => '15.25'])
             ->assertJsonFragment(['name' => 'Menu Cari']);
     }
 }

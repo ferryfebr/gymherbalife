@@ -45,7 +45,7 @@ Aplikasi POS penjualan Herbalife (produk + menu minuman) dengan: bonus gym haria
 - Jangan menyimpan foto KTP di `public/` atau lewat `storage:link`. Gunakan disk privat + controller stream.
 - Jangan menulis `$guarded = []`, `DB::raw` dengan input user, atau `{!! !!}` untuk data user.
 - Jangan membuat endpoint update untuk transaksi selesai, `activity_logs`, atau `stock_movements`.
-- Jangan menaruh password/secret di kode, seeder, atau repo. Owner awal memakai `SEED_OWNER_PASSWORD` dari `.env`.
+- Jangan menaruh password/secret asli di kode, seeder, atau repo. Kredensial seeder (`owner`/`owner123`, `kasir`/`kasir123`) hanya untuk lokal/demo, ganti saat produksi.
 - Jangan menjalankan `migrate:fresh` atau perintah destruktif terhadap database non-lokal.
 - Jangan menambahkan fitur di luar PRD (manajemen gym, paket/bundle, payment gateway, multi-outlet, stok bahan menu) tanpa persetujuan.
 - Jangan menyembunyikan fitur owner hanya lewat UI; selalu cek di server.

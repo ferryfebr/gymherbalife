@@ -11,10 +11,10 @@ class DemoCashierSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['username' => 'kasir1'],
+            ['username' => 'kasir'],
             [
                 'name' => 'Kasir Sari',
-                'password' => 'password-demo-123',
+                'password' => 'kasir123',
                 'role' => Role::Cashier,
                 'is_active' => true,
                 'must_change_password' => false,

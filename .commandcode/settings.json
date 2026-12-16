@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(npm:*)",
+      "Shell(php artisan test --filter=\"CustomerTest|ReceiptTest|PosTest\")",
+      "Shell(php artisan test --filter=\"ReceiptTest\")",
+      "Shell(php artisan test --filter=\"TransactionPageTest|TierTest|MenuTest|ProductTest|CashierTest|ShiftTest|DashboardReportTest|FinanceTest\")",
+      "Shell(php artisan test --filter=\"CustomerTest|PosTest|ReceiptTest\")",
+      "Shell(php artisan test)",
+      "Shell(php -l app/Http/Controllers/CustomerQuickController.php)",
+      "Shell(php -l app/Http/Requests/QuickCustomerRequest.php)",
+      "Shell(php -l app/Http/Controllers/FinancialController.php)",
+      "Shell(php -l app/Services/ReceiptService.php)",
+      "powershell"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

@@ -146,7 +146,7 @@
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap text-right">
-                                    <a href="{{ route('transactions.show', $transaction) }}" class="btn-secondary min-h-9 px-3">Detail</a>
+                                    <a href="{{ route('transactions.show', $transaction) }}" class="btn-secondary btn-sm">Detail</a>
                                 </td>
                             </tr>
                         @empty
@@ -161,7 +161,7 @@
 
         <div class="space-y-3 md:hidden">
             @forelse ($transactions as $transaction)
-                <a href="{{ route('transactions.show', $transaction) }}" class="card block p-4">
+                <a href="{{ route('transactions.show', $transaction) }}" class="card card-hover block p-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <p class="font-mono text-[13px] font-medium text-brand-700">{{ $transaction->invoice_no }}</p>
@@ -174,7 +174,7 @@
                             <x-badge>Selesai</x-badge>
                         @endif
                     </div>
-                    <div class="mt-3 flex items-end justify-between">
+                    <div class="mt-3 flex items-end justify-between rounded-lg border border-line bg-canvas px-3 py-2">
                         <div class="flex flex-wrap gap-1">
                             <x-badge>{{ $transaction->payment_method?->label() ?? '-' }}</x-badge>
                             @if ($transaction->isUnpaid())

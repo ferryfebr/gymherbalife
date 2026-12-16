@@ -35,27 +35,20 @@ class ReceiptService
             $this->centerWrapped($lines, 'Telp '.$phone, $width);
         }
 
-        $lines[] = str_repeat('-', $width);
-        $lines[] = $transaction->invoice_no;
+        $lines[] = str_repeat('=', $width);
+        $lines[] = $this->columns('No. '.$transaction->invoice_no, $transaction->paid_at->format('d/m/Y'), $width);
 
         if ($transaction->isVoid()) {
-            $this->centerWrapped($lines, '*** BATAL ***', $width);
+            $this->centerWrapped($lines, '*** TRANSAKSI BATAL ***', $width);
         }
 
-        $timeline = $transaction->paid_at->format('d M Y H:i');
-        $cashierLine = 'Kasir: '.($transaction->cashier?->name ?? '-');
-
-        if (mb_strlen($timeline) + 3 + mb_strlen($cashierLine) <= $width) {
-            $lines[] = $timeline.'   '.$cashierLine;
-        } else {
-            $lines[] = $timeline;
-            $this->wrap($lines, $cashierLine, $width);
-        }
+        $timeline = $transaction->paid_at->format('H:i');
+        $this->wrap($lines, 'Kasir: '.($transaction->cashier?->name ?? '-').'  '.$timeline, $width);
 
         $customerLabel = $transaction->customer_label ?: 'Umum';
         $tierName = $transaction->memberTier?->name;
 
-        $lines[] = 'Customer: '.$customerLabel.($tierName !== null ? " ({$tierName})" : '');
+        $this->wrap($lines, 'Customer: '.$customerLabel.($tierName !== null ? " ({$tierName})" : ''), $width);
         $lines[] = str_repeat('-', $width);
 
         foreach ($transaction->items as $item) {
@@ -69,11 +62,17 @@ class ReceiptService
             $lines[] = $this->columns('Diskon', '-'.$this->money($transaction->discount_total), $width);
         }
 
+        $lines[] = str_repeat('-', $width);
         $lines[] = $this->columns('TOTAL', $this->money($transaction->grand_total), $width);
+
+        if ($transaction->points_earned > 0) {
+            $lines[] = $this->columns('Poin', $this->points($transaction->points_earned), $width);
+        }
+
         $lines[] = $this->columns('Status', $transaction->payment_status->label(), $width);
 
         if ($transaction->isPaid() && $transaction->payment_method !== null) {
-            $lines[] = $this->columns($transaction->payment_method->label(), $transaction->amount_paid !== null
+            $lines[] = $this->columns('Bayar ('.$this->upper($transaction->payment_method->label()).')', $transaction->amount_paid !== null
                 ? $this->money($transaction->amount_paid)
                 : '', $width);
 
@@ -81,7 +80,7 @@ class ReceiptService
                 $lines[] = $this->columns('Kembali', $this->money($transaction->change_amount), $width);
             }
         } else {
-            $lines[] = $this->columns('Sisa', $this->money($transaction->grand_total), $width);
+            $lines[] = $this->columns('Sisa bayar', $this->money($transaction->grand_total), $width);
         }
 
         if ($transaction->gymPass !== null) {
@@ -90,8 +89,8 @@ class ReceiptService
             if ($transaction->gymPass->status->value === 'active') {
                 $this->centerWrapped(
                     $lines,
-                    'Akses gym berlaku '.$transaction->gymPass->valid_date->format('d M Y')
-                        .' sampai '.$transaction->gymPass->expires_at->format('H:i'),
+                    'Akses gym berlaku '.$transaction->gymPass->valid_date->format('d/m/Y')
+                        .' s.d. '.$transaction->gymPass->expires_at->format('H:i'),
                     $width
                 );
             } else {
@@ -99,7 +98,7 @@ class ReceiptService
             }
         }
 
-        $lines[] = str_repeat('-', $width);
+        $lines[] = str_repeat('=', $width);
 
         $footer = trim((string) $this->settings->get('receipt_footer', ''));
 
@@ -112,7 +111,9 @@ class ReceiptService
 
     public function rawbtUrl(string $receipt): string
     {
-        return 'rawbt:base64,'.base64_encode($receipt);
+        $payload = "\x1B@".$receipt."\n\n\n";
+
+        return 'rawbt:base64,'.base64_encode($payload);
     }
 
     public function width(): int
@@ -199,6 +200,18 @@ class ReceiptService
     private function money(int $amount): string
     {
         return number_format($amount, 0, ',', '.');
+    }
+
+    private function upper(string $text): string
+    {
+        return mb_strtoupper($text);
+    }
+
+    private function points(string|int|float $value): string
+    {
+        $formatted = number_format((float) $value, 2, ',', '.');
+
+        return rtrim(rtrim($formatted, '0'), ',');
     }
 
     private function percent(string|int|float $percent): string

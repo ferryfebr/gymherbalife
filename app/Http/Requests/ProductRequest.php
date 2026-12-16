@@ -11,6 +11,13 @@ class ProductRequest extends FormRequest
         return $this->user()?->isOwner() ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('points') === null || $this->input('points') === '') {
+            $this->merge(['points' => 0]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -21,6 +28,7 @@ class ProductRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000000'],
             'cost' => ['required', 'integer', 'min:0', 'max:1000000000000'],
+            'points' => ['required', 'numeric', 'min:0', 'max:1000000', 'decimal:0,2'],
             'stock' => $this->isMethod('post')
                 ? ['required', 'integer', 'min:0', 'max:1000000000']
                 : ['nullable', 'integer', 'min:0', 'max:1000000000'],

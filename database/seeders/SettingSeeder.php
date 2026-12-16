@@ -10,7 +10,7 @@ class SettingSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            'store_name' => 'Nama Usaha (ubah di Pengaturan)',
+            'store_name' => 'Amy Bugar Fitness Club',
             'store_address' => '',
             'store_phone' => '',
             'receipt_footer' => 'Terima kasih',

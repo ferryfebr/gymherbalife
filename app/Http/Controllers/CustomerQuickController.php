@@ -5,43 +5,29 @@ namespace App\Http\Controllers;
 use App\Http\Requests\QuickCustomerRequest;
 use App\Models\Customer;
 use App\Services\ActivityLogger;
-use App\Services\KtpStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Throwable;
 
 class CustomerQuickController extends Controller
 {
     public function store(
         QuickCustomerRequest $request,
-        KtpStorage $ktp,
         ActivityLogger $logger
     ): JsonResponse|RedirectResponse {
         $data = $request->validated();
-        $ktpPath = $request->hasFile('ktp_photo')
-            ? $ktp->store($request->file('ktp_photo'))
-            : null;
 
-        try {
-            $customer = Customer::create([
-                'name' => $data['name'],
-                'phone' => $data['phone'],
-                'ktp_photo_path' => $ktpPath,
-                'notes' => null,
-                'is_member' => false,
-                'member_tier_id' => null,
-                'opening_spend' => 0,
-                'lifetime_spend' => 0,
-                'member_since' => null,
-                'created_by' => $request->user()->id,
-            ]);
-        } catch (Throwable $exception) {
-            if ($ktpPath !== null) {
-                $ktp->delete($ktpPath);
-            }
-
-            throw $exception;
-        }
+        $customer = Customer::create([
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'ktp_photo_path' => null,
+            'notes' => null,
+            'is_member' => false,
+            'member_tier_id' => null,
+            'opening_spend' => 0,
+            'lifetime_spend' => 0,
+            'member_since' => null,
+            'created_by' => $request->user()->id,
+        ]);
 
         $logger->log('customer.created', $customer, 'Customer dibuat dari POS');
 

@@ -27,6 +27,8 @@ class CustomerFactory extends Factory
             'member_tier_id' => null,
             'opening_spend' => 0,
             'lifetime_spend' => 0,
+            'points' => 0,
+            'points_year' => null,
             'member_since' => null,
             'created_by' => User::factory()->owner(),
         ];

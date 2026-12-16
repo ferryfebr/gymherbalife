@@ -16,19 +16,12 @@
 
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('admin.export', array_merge(['type' => 'members'], request()->query())) }}"
-                    class="min-h-11 rounded-md border border-line px-4 py-2 text-center text-sm font-medium text-ink hover:bg-canvas">
+                    class="btn-secondary">
+                    <x-icon name="chart" class="size-4" />
                     Ekspor CSV
                 </a>
-                <form method="POST" action="{{ route('admin.members.reevaluate') }}"
-                    onsubmit="return confirm('Evaluasi ulang tier semua customer? Tier hanya dapat naik.')">
-                    @csrf
-                    <button type="submit"
-                        class="min-h-11 rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas">
-                        Evaluasi tier
-                    </button>
-                </form>
-                <a href="{{ route('admin.members.create') }}"
-                    class="min-h-11 rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+                <a href="{{ route('admin.members.create') }}" class="btn-primary">
+                    <x-icon name="member" class="size-4" />
                     Tambah member
                 </a>
             </div>
@@ -49,24 +42,20 @@
             </nav>
         </div>
 
-        <form method="GET" action="{{ route('admin.members.index') }}" class="flex flex-col gap-2 sm:flex-row">
+        <form method="GET" action="{{ route('admin.members.index') }}" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
             @if ($activeTier)
                 <input type="hidden" name="tier" value="{{ $activeTier }}">
             @endif
             <div class="flex-1">
-                <label for="q" class="block text-sm font-medium text-ink">Cari nama atau nomor HP</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" inputmode="search"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-700 focus:outline-none">
+                <label for="q" class="label">Cari nama atau nomor HP</label>
+                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" inputmode="search" class="input">
             </div>
-            <div class="flex items-end gap-2">
-                <button type="submit"
-                    class="min-h-11 rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+            <div class="flex gap-2">
+                <button type="submit" class="btn-secondary">
+                    <x-icon name="search" class="size-4" />
                     Cari
                 </button>
-                <a href="{{ route('admin.members.index') }}"
-                    class="min-h-11 rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas">
-                    Reset
-                </a>
+                <a href="{{ route('admin.members.index') }}" class="btn-secondary">Reset</a>
             </div>
         </form>
 
@@ -78,64 +67,67 @@
             @endif
         </p>
 
-        <div class="hidden overflow-x-auto rounded-xl border border-line bg-surface sm:block">
-            <table class="min-w-full divide-y divide-line text-sm">
-                <thead class="text-left text-[13px] font-medium text-ink-muted">
+        <div class="table-wrap hidden sm:block">
+            <table class="table">
+                <thead>
                     <tr>
-                        <th scope="col" class="px-4 py-3">Nama</th>
-                        <th scope="col" class="px-4 py-3">Nomor HP</th>
-                        <th scope="col" class="px-4 py-3">Tier</th>
-                        <th scope="col" class="px-4 py-3 text-right">Total belanja</th>
-                        <th scope="col" class="px-4 py-3">Sejak</th>
-                        <th scope="col" class="px-4 py-3 text-right">Aksi</th>
+                        <th scope="col">Nama</th>
+                        <th scope="col">Nomor HP</th>
+                        <th scope="col">Tier</th>
+                        <th scope="col" class="text-right">Total belanja</th>
+                        <th scope="col">Sejak</th>
+                        <th scope="col" class="text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                     @forelse ($members as $member)
                         <tr>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-3">
-                                    <div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-xs font-semibold text-ink-muted">
+                                    <div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted">
                                         {{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}
                                     </div>
-                                    <a href="{{ route('admin.members.show', $member) }}" class="font-medium text-ink hover:text-brand-700">
-                                        {{ $member->name }}
-                                    </a>
-                                    @if (($member->unpaid_total ?? 0) > 0)
-                                        <span class="rounded-md bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
-                                            Belum bayar <x-money :value="$member->unpaid_total" />
-                                        </span>
-                                    @endif
+                                    <div class="min-w-0">
+                                        <a href="{{ route('admin.members.show', $member) }}" class="font-medium text-ink hover:text-brand-700">
+                                            {{ $member->name }}
+                                        </a>
+                                        @if (($member->unpaid_total ?? 0) > 0)
+                                            <span class="mt-1 block w-fit rounded-md border border-warn/20 bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
+                                                Belum bayar <x-money :value="$member->unpaid_total" />
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <p class="text-ink-muted">{{ $member->phoneDisplay() }}</p>
-                                @if ($member->ktp_photo_path === null)
+                                @if ($member->is_member && $member->ktp_photo_path === null)
                                     <p class="text-[13px] text-ink-faint">KTP belum ada</p>
                                 @endif
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 @if ($member->memberTier)
                                     <x-badge tone="brand">{{ $member->memberTier->name }}</x-badge>
                                 @else
                                     <span class="text-ink-faint">Non-member</span>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums text-ink">
+                            <td class="whitespace-nowrap text-right tabular-nums text-ink">
                                 <x-money :value="$member->lifetime_spend" />
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-ink-muted">
+                            <td class="whitespace-nowrap text-ink-muted">
                                 {{ $member->member_since?->format('d M Y') ?? '-' }}
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3 text-right">
-                                <a href="https://wa.me/{{ $member->phone }}" target="_blank" rel="noopener noreferrer"
-                                    class="text-sm font-medium text-brand-700 hover:text-brand-800">
-                                    WhatsApp
-                                </a>
-                                <a href="{{ route('admin.members.show', $member) }}"
-                                    class="ml-3 text-sm font-medium text-ink hover:text-brand-700">
-                                    Detail
-                                </a>
+                            <td class="whitespace-nowrap text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="https://wa.me/{{ $member->phone }}" target="_blank" rel="noopener noreferrer"
+                                        class="btn-secondary btn-sm">
+                                        WhatsApp
+                                    </a>
+                                    <a href="{{ route('admin.members.show', $member) }}" class="btn-primary btn-sm">
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -151,10 +143,10 @@
 
         <div class="space-y-3 sm:hidden">
             @forelse ($members as $member)
-                <div class="rounded-xl border border-line bg-surface p-4">
+                <div class="card card-hover p-4">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3">
-                            <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-sm font-semibold text-ink-muted">
+                            <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-sm font-semibold text-ink-muted">
                                 {{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}
                             </div>
                             <div>
@@ -162,12 +154,12 @@
                                     {{ $member->name }}
                                 </a>
                                 @if (($member->unpaid_total ?? 0) > 0)
-                                    <span class="mt-1 block rounded-md bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
+                                    <span class="mt-1 block w-fit rounded-md border border-warn/20 bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
                                         Belum bayar <x-money :value="$member->unpaid_total" />
                                     </span>
                                 @endif
                                 <p class="mt-0.5 text-sm text-ink-muted">{{ $member->phoneDisplay() }}</p>
-                                @if ($member->ktp_photo_path === null)
+                                @if ($member->is_member && $member->ktp_photo_path === null)
                                     <p class="text-[13px] text-ink-faint">KTP belum ada</p>
                                 @endif
                             </div>
@@ -179,25 +171,25 @@
                         @endif
                     </div>
 
-                    <div class="mt-3 flex items-center justify-between text-sm">
+                    <div class="mt-3 flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2 text-sm">
                         <span class="text-ink-muted">Total belanja</span>
                         <span class="font-semibold tabular-nums text-ink">
                             <x-money :value="$member->lifetime_spend" />
                         </span>
                     </div>
 
-                    <div class="mt-3 flex gap-4">
+                    <div class="mt-3 flex gap-2">
                         <a href="https://wa.me/{{ $member->phone }}" target="_blank" rel="noopener noreferrer"
-                            class="text-sm font-medium text-brand-700">
+                            class="btn-secondary btn-sm flex-1">
                             WhatsApp
                         </a>
-                        <a href="{{ route('admin.members.show', $member) }}" class="text-sm font-medium text-ink">
+                        <a href="{{ route('admin.members.show', $member) }}" class="btn-primary btn-sm flex-1">
                             Detail
                         </a>
                     </div>
                 </div>
             @empty
-                <p class="rounded-xl border border-line bg-surface p-4 text-sm text-ink-muted">
+                <p class="card p-4 text-sm text-ink-muted">
                     Belum ada customer. Tambah customer untuk mulai mencatat spend.
                 </p>
             @endforelse

@@ -41,17 +41,17 @@
 
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" x-on:click="filter = 'all'"
-                            class="btn-secondary min-h-10 px-3"
+                            class="btn-secondary btn-sm"
                             x-bind:class="filter === 'all' ? 'border-brand-300 bg-brand-50 font-semibold text-brand-700' : ''">
                             Semua
                         </button>
                         <button type="button" x-on:click="filter = 'product'"
-                            class="btn-secondary min-h-10 px-3"
+                            class="btn-secondary btn-sm"
                             x-bind:class="filter === 'product' ? 'border-brand-300 bg-brand-50 font-semibold text-brand-700' : ''">
                             Produk
                         </button>
                         <button type="button" x-on:click="filter = 'menu'"
-                            class="btn-secondary min-h-10 px-3"
+                            class="btn-secondary btn-sm"
                             x-bind:class="filter === 'menu' ? 'border-brand-300 bg-brand-50 font-semibold text-brand-700' : ''">
                             Menu
                         </button>
@@ -61,7 +61,10 @@
                 <div class="card overflow-hidden">
                     <div class="divide-y divide-line">
                         <template x-for="item in filteredItems" :key="item.key">
-                            <div class="flex items-start gap-3 px-4 py-3">
+                            <div class="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-brand-50/60">
+                                <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-ink-muted">
+                                    <x-icon :name="'products'" class="size-5" />
+                                </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-medium text-ink" x-text="item.name"></p>
                                     <p class="mt-0.5 line-clamp-2 text-[13px] text-ink-faint" x-show="item.description" x-text="item.description"></p>
@@ -91,7 +94,7 @@
                                 <button type="button"
                                     x-on:click="item.type === 'product' ? addProduct(item) : openMenu(item)"
                                     x-bind:disabled="item.type === 'product' && !canAddProduct(item)"
-                                    class="btn-secondary min-h-10 shrink-0 px-3"
+                                    class="btn-secondary btn-sm shrink-0"
                                     x-text="item.type === 'product' ? 'Tambah' : 'Pilih'">
                                 </button>
                             </div>
@@ -105,15 +108,21 @@
             </section>
 
             <aside class="space-y-4 md:sticky md:top-4" x-bind:class="tab === 'cart' ? '' : 'hidden md:block'">
-                <button type="button" x-on:click="tab = 'items'" class="text-sm font-medium text-brand-700 md:hidden">
+                <button type="button" x-on:click="tab = 'items'" class="btn-secondary btn-sm md:hidden">
+                    <x-icon name="arrow-right" class="size-4 rotate-180" />
                     Kembali ke item
                 </button>
 
                 <section class="card p-4">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-ink">Customer</h2>
-                        <button type="button" x-show="customer === null" x-on:click="openQuickCustomer" class="text-sm font-medium text-brand-700">Tambah customer</button>
-                        <button type="button" x-show="customer !== null" x-on:click="clearCustomer" class="text-sm font-medium text-ink-muted">Ganti</button>
+                        <button type="button" x-show="customer === null" x-on:click="openQuickCustomer" class="btn-secondary btn-sm">
+                            <x-icon name="member" class="size-4" />
+                            Tambah customer
+                        </button>
+                        <button type="button" x-show="customer !== null" x-on:click="clearCustomer" class="btn-ghost btn-sm">
+                            Ganti
+                        </button>
                     </div>
 
                     <template x-if="customer === null">
@@ -151,6 +160,8 @@
                                     x-text="customer.tier"></span>
                                 <span class="text-ink-muted"
                                     x-text="customer.is_member ? 'Diskon ' + Number(customer.discount_percent) + '% untuk produk' : 'Non-member'"></span>
+                                <span class="text-ink-faint"
+                                    x-text="'Poin ' + Number(customer.points ?? 0).toLocaleString('id-ID', { maximumFractionDigits: 2 })"></span>
                             </div>
                         </div>
                     </template>
@@ -178,15 +189,15 @@
 
                                 <div class="mt-2 flex items-center justify-between">
                                     <div class="flex items-center gap-1">
-                                        <button type="button" x-on:click="decrement(line)" class="btn-secondary min-h-9 min-w-9 px-0" aria-label="Kurangi jumlah">-</button>
+                                        <button type="button" x-on:click="decrement(line)" class="btn-secondary btn-sm btn-icon" aria-label="Kurangi jumlah">-</button>
                                         <span class="min-w-8 text-center text-sm tabular-nums" x-text="line.qty"></span>
-                                        <button type="button" x-on:click="increment(line)" class="btn-secondary min-h-9 min-w-9 px-0" aria-label="Tambah jumlah">+</button>
+                                        <button type="button" x-on:click="increment(line)" class="btn-secondary btn-sm btn-icon" aria-label="Tambah jumlah">+</button>
                                     </div>
 
                                     <div class="flex items-center gap-3">
                                         <p class="text-[13px] text-brand-700" x-show="lineData(line).discount > 0"
                                             x-text="'- ' + formatMoney(lineData(line).discount)"></p>
-                                        <button type="button" x-on:click="removeLine(line)" class="text-sm font-medium text-danger">Hapus</button>
+                                        <button type="button" x-on:click="removeLine(line)" class="btn-danger btn-sm">Hapus</button>
                                     </div>
                                 </div>
                             </div>
@@ -261,12 +272,12 @@
 
                             <div x-show="paymentMethod === 'cash'" class="mt-3">
                                 <label for="amount-paid" class="label">Nominal tunai</label>
-                                <input id="amount-paid" type="number" min="0" step="1" inputmode="numeric" x-model="amountPaid" class="input tabular-nums">
+                                <input id="amount-paid" type="text" inputmode="numeric" data-money x-money="amountPaid" class="input tabular-nums">
 
                                 <div class="mt-2 flex flex-wrap gap-2">
-                                    <button type="button" x-on:click="setExactAmount" class="btn-secondary min-h-10 px-3">Uang pas</button>
-                                    <button type="button" x-on:click="setAmount(50000)" class="btn-secondary min-h-10 px-3">50.000</button>
-                                    <button type="button" x-on:click="setAmount(100000)" class="btn-secondary min-h-10 px-3">100.000</button>
+                                    <button type="button" x-on:click="setExactAmount" class="btn-secondary btn-sm">Uang pas</button>
+                                    <button type="button" x-on:click="setAmount(50000)" class="btn-secondary btn-sm">50.000</button>
+                                    <button type="button" x-on:click="setAmount(100000)" class="btn-secondary btn-sm">100.000</button>
                                 </div>
 
                                 <div class="mt-3 flex items-baseline justify-between">
@@ -309,7 +320,7 @@
         </div>
 
         <div x-show="menuOpen" x-cloak class="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 p-4 sm:items-center" x-on:click.self="menuOpen = false">
-            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-sm">
+            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-card">
                 <template x-if="selectedMenu">
                     <div>
                         <h2 class="text-lg font-semibold text-ink" x-text="selectedMenu.name"></h2>
@@ -348,9 +359,9 @@
 
                         <div class="mt-4 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-1">
-                                <button type="button" x-on:click="menuQty = Math.max(1, menuQty - 1)" class="btn-secondary min-h-10 min-w-10 px-0" aria-label="Kurangi jumlah">-</button>
+                                <button type="button" x-on:click="menuQty = Math.max(1, menuQty - 1)" class="btn-secondary btn-sm btn-icon" aria-label="Kurangi jumlah">-</button>
                                 <span class="min-w-8 text-center text-sm tabular-nums" x-text="menuQty"></span>
-                                <button type="button" x-on:click="menuQty++" class="btn-secondary min-h-10 min-w-10 px-0" aria-label="Tambah jumlah">+</button>
+                                <button type="button" x-on:click="menuQty++" class="btn-secondary btn-sm btn-icon" aria-label="Tambah jumlah">+</button>
                             </div>
                             <p class="text-lg font-semibold tabular-nums text-ink" x-text="formatMoney(menuPreviewTotal)"></p>
                         </div>
@@ -365,9 +376,9 @@
         </div>
 
         <div x-show="quickOpen" x-cloak class="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 p-4 sm:items-center" x-on:click.self="quickOpen = false">
-            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-sm">
+            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-card">
                 <h2 class="text-lg font-semibold text-ink">Tambah customer</h2>
-                <p class="mt-1 text-sm text-ink-muted">Nama dan nomor HP wajib. KTP opsional.</p>
+                <p class="mt-1 text-sm text-ink-muted">Nama dan nomor HP wajib diisi. Customer biasa tidak memerlukan foto KTP.</p>
 
                 <form x-on:submit.prevent="submitQuickCustomer" class="mt-4 space-y-3">
                     <div>
@@ -378,12 +389,6 @@
                     <div>
                         <label for="quick-phone" class="label">Nomor HP</label>
                         <input id="quick-phone" type="tel" x-model="quickForm.phone" required maxlength="20" inputmode="tel" placeholder="0812-3456-7890" class="input">
-                    </div>
-
-                    <div>
-                        <label for="quick-ktp" class="label">Foto KTP (opsional)</label>
-                        <input id="quick-ktp" type="file" accept="image/jpeg,image/png" x-on:change="quickFile = $event.target.files[0]"
-                            class="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-700">
                     </div>
 
                     <p x-show="quickErrors" x-text="quickErrors" class="text-sm text-danger"></p>
@@ -397,8 +402,19 @@
         </div>
 
         <div x-show="successOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" x-on:click.self="successOpen = false">
-            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-sm">
-                <h2 class="text-lg font-semibold text-ink">Transaksi disimpan</h2>
+            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-card">
+                <div class="flex items-start gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                        <x-icon name="check" class="size-5" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-lg font-semibold text-ink">Transaksi berhasil disimpan</h2>
+                        <p class="mt-0.5 text-[13px] text-ink-faint">Transaksi sudah tercatat di sistem.</p>
+                    </div>
+                    <button type="button" x-on:click="successOpen = false" class="btn-ghost btn-sm btn-icon" aria-label="Tutup">
+                        <x-icon name="close" class="size-5" />
+                    </button>
+                </div>
 
                 <template x-if="success">
                     <div class="mt-3 space-y-2 text-sm">
@@ -419,19 +435,41 @@
                             <span class="text-ink-muted">Kembalian</span>
                             <span class="tabular-nums text-ink" x-text="formatMoney(success.change_amount)"></span>
                         </div>
-                        <p x-show="success.gym_pass_issued" class="border-t border-line pt-2 text-brand-700">
+                        <p x-show="success.gym_pass_issued" class="mt-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-brand-700">
                             Akses gym berlaku hari ini sampai {{ $settings['gym_close_time'] }}.
                         </p>
 
-                        <pre x-show="success.receipt" x-text="success.receipt" class="receipt-print receipt-paper mt-3 max-h-72 overflow-auto rounded-lg border border-line bg-canvas p-3 text-[12px] leading-5 text-ink"></pre>
+                        <div x-show="success.receipt" class="receipt-scroll mt-3 max-h-72 overflow-auto rounded-lg bg-canvas p-3">
+                            <div class="receipt-shell">
+                                <pre x-text="success.receipt" class="receipt-print receipt-paper"></pre>
+                            </div>
+                        </div>
                     </div>
                 </template>
 
                 <div class="mt-5 flex flex-wrap justify-end gap-2">
-                    <a x-bind:href="success ? success.rawbt_url : '#'" class="btn-secondary">Cetak RawBT</a>
-                    <button type="button" x-on:click="window.print()" class="btn-secondary">Cetak browser</button>
+                    <a x-bind:href="success && success.rawbt_url ? success.rawbt_url : '#'"
+                        x-bind:class="success && success.rawbt_url ? '' : 'pointer-events-none opacity-50'"
+                        x-on:click="markPrinted"
+                        class="btn-secondary">
+                        <x-icon name="print" class="size-4" />
+                        Cetak Struk
+                    </a>
+                    <button type="button" x-on:click="successOpen = false" class="btn-secondary">Tutup</button>
                     <button type="button" x-on:click="newTransaction" class="btn-primary">Transaksi baru</button>
                 </div>
+            </div>
+        </div>
+
+        <div x-show="printSuccessOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4"
+            x-on:click.self="printSuccessOpen = false" x-on:keydown.escape.window="printSuccessOpen = false">
+            <div class="w-full max-w-sm rounded-xl border border-line bg-surface p-5 text-center shadow-card">
+                <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                    <x-icon name="check" class="size-6" />
+                </span>
+                <h2 class="mt-4 text-lg font-semibold text-ink">Struk berhasil dicetak</h2>
+                <p class="mt-1 text-sm text-ink-muted">Perintah cetak sudah dikirim ke printer.</p>
+                <button type="button" x-on:click="printSuccessOpen = false" class="btn-primary mt-5">Tutup</button>
             </div>
         </div>
     </div>

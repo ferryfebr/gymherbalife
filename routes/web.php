@@ -91,8 +91,6 @@ Route::middleware(['auth', 'role:owner'])
         Route::resource('menus', MenuController::class)->except(['show']);
         Route::get('/stock', fn () => redirect()->route('admin.products.index'))->name('stock.index');
 
-        Route::post('/members/reevaluate', [MemberController::class, 'reevaluate'])
-            ->name('members.reevaluate');
         Route::get('/members/{customer}/ktp', [MemberKtpController::class, 'show'])
             ->name('members.ktp');
         Route::resource('members', MemberController::class)

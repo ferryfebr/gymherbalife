@@ -12,6 +12,10 @@
             receipt: '',
             rawbt: '',
             error: '',
+            printSuccessOpen: false,
+            markPrinted() {
+                this.printSuccessOpen = true;
+            },
             async showReceipt() {
                 this.open = true;
                 if (this.receipt !== '') return;
@@ -36,7 +40,10 @@
     >
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <a href="{{ route('transactions.index') }}" class="text-sm font-medium text-brand-700">Kembali ke transaksi</a>
+                <a href="{{ route('transactions.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800">
+                    <x-icon name="arrow-right" class="size-4 rotate-180" />
+                    Kembali ke transaksi
+                </a>
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                     <h1 class="font-mono text-lg font-semibold text-ink sm:text-xl">{{ $transaction->invoice_no }}</h1>
                     @if ($transaction->isVoid())
@@ -52,11 +59,14 @@
                 </p>
             </div>
 
-            <button type="button" x-on:click="showReceipt" class="btn-secondary">Cetak struk</button>
+            <button type="button" x-on:click="showReceipt" class="btn-secondary">
+                <x-icon name="print" class="size-4" />
+                Lihat Struk
+            </button>
         </div>
 
         <div class="grid gap-4 md:grid-cols-3">
-            <section class="card p-5">
+            <section class="stat-card">
                 <p class="text-sm text-ink-muted">Customer</p>
                 <p class="mt-1 font-medium text-ink">{{ $transaction->customer_label ?? 'Umum' }}</p>
                 @if ($transaction->customer)
@@ -65,11 +75,11 @@
                 @if ($transaction->memberTier)
                     <x-badge tone="brand" class="mt-2">{{ $transaction->memberTier->name }}</x-badge>
                 @else
-                    <p class="mt-1 text-[13px] text-ink-faint">Non-member</p>
+                    <x-badge class="mt-2">Non-member</x-badge>
                 @endif
             </section>
 
-            <section class="card p-5">
+            <section class="stat-card">
                 <p class="text-sm text-ink-muted">Pembayaran</p>
                 <p class="mt-1 font-medium text-ink">{{ $transaction->payment_method?->label() ?? 'Belum dipilih' }}</p>
                 <p class="mt-1 text-sm text-ink-muted">Status: {{ $transaction->payment_status->label() }}</p>
@@ -81,10 +91,10 @@
                 @endif
             </section>
 
-            <section class="card p-5">
+            <section class="stat-card">
                 <p class="text-sm text-ink-muted">Pass gym</p>
                 @if ($transaction->gymPass === null)
-                    <p class="mt-1 text-sm text-ink-faint">Tidak ada pass.</p>
+                    <p class="mt-2 text-sm text-ink-faint">Tidak ada pass.</p>
                 @elseif ($transaction->gymPass->status === \App\Enums\GymPassStatus::Void)
                     <x-badge tone="danger" class="mt-1">Pass batal</x-badge>
                 @else
@@ -95,8 +105,9 @@
         </div>
 
         <section class="card">
-            <div class="border-b border-line px-5 py-4">
-                <h2 class="text-base font-semibold text-ink">Item</h2>
+            <div class="card-header">
+                <h2 class="section-title">Item</h2>
+                <span class="text-sm text-ink-faint">{{ $transaction->items->count() }} item</span>
             </div>
             <div class="divide-y divide-line">
                 @foreach ($transaction->items as $item)
@@ -123,7 +134,7 @@
             </div>
         </section>
 
-        <section class="ml-auto w-full max-w-sm card p-5">
+        <section class="card ml-auto w-full max-w-sm p-5">
             <div class="space-y-2 text-sm">
                 <div class="flex justify-between">
                     <span class="text-ink-muted">Subtotal</span>
@@ -139,6 +150,12 @@
                     <span class="font-medium text-ink">Total</span>
                     <span class="text-2xl font-semibold tabular-nums text-ink"><x-money :value="$transaction->grand_total" /></span>
                 </div>
+                @if ($transaction->points_earned > 0)
+                    <div class="flex justify-between">
+                        <span class="text-ink-muted">Poin didapat</span>
+                        <span class="font-medium tabular-nums text-brand-700"><x-points :value="$transaction->points_earned" /></span>
+                    </div>
+                @endif
                 @if ($transaction->isUnpaid())
                     <div class="flex justify-between border-t border-line pt-2 text-warn">
                         <span class="font-medium">Sisa pembayaran</span>
@@ -150,7 +167,7 @@
 
         @if ($transaction->isUnpaid() && ! $transaction->isVoid())
             <section class="card p-5">
-                <h2 class="text-base font-semibold text-ink">Pelunasan</h2>
+                <h2 class="section-title">Pelunasan</h2>
                 <p class="mt-1 text-sm text-ink-muted">Pilih metode pembayaran saat pelunasan.</p>
 
                 <form method="POST" action="{{ route('transactions.settle', $transaction) }}" class="mt-4"
@@ -170,7 +187,7 @@
                         </div>
                         <div x-show="method === 'cash'">
                             <label for="settle_amount" class="label">Nominal tunai</label>
-                            <input id="settle_amount" name="amount_paid" type="number" min="0" step="1" x-model.number="paid" class="input tabular-nums">
+                            <input id="settle_amount" name="amount_paid" type="text" inputmode="numeric" data-money x-money="paid" class="input tabular-nums">
                             @error('amount_paid')
                                 <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                             @enderror
@@ -190,13 +207,13 @@
 
         @if ($transaction->isVoid())
             <section class="card p-5">
-                <h2 class="text-base font-semibold text-ink">Transaksi dibatalkan</h2>
+                <h2 class="section-title">Transaksi dibatalkan</h2>
                 <p class="mt-1 text-sm text-ink-muted">Alasan: {{ $transaction->void_reason }}</p>
                 <p class="text-[13px] text-ink-faint">Oleh {{ $transaction->voidedBy?->name ?? '-' }} pada {{ $transaction->voided_at?->format('d M Y H:i') ?? '-' }}</p>
             </section>
         @elseif (auth()->user()->isOwner())
-            <section class="card p-5">
-                <h2 class="text-base font-semibold text-ink">Batalkan transaksi</h2>
+            <section class="card border-danger/20 p-5">
+                <h2 class="section-title">Batalkan transaksi</h2>
                 <p class="mt-1 text-sm text-ink-muted">Stok dikembalikan, spend dihitung ulang, pass gym dibatalkan, dan tier tidak turun.</p>
 
                 <form method="POST" action="{{ route('admin.transactions.void', $transaction) }}" class="mt-3" onsubmit="return confirm('Batalkan transaksi {{ $transaction->invoice_no }}?')">
@@ -212,10 +229,13 @@
         @endif
 
         <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" x-on:click.self="open = false">
-            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-sm">
+            <div class="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-card">
                 <div class="flex items-start justify-between gap-3">
-                    <h2 class="text-lg font-semibold text-ink">Preview struk</h2>
-                    <button type="button" x-on:click="open = false" class="text-ink-muted hover:text-ink" aria-label="Tutup">
+                    <div>
+                        <h2 class="text-lg font-semibold text-ink">Preview struk</h2>
+                        <p class="mt-0.5 text-[13px] text-ink-faint">Tampilan seperti struk cetak.</p>
+                    </div>
+                    <button type="button" x-on:click="open = false" class="btn-ghost btn-sm btn-icon" aria-label="Tutup">
                         <x-icon name="close" class="size-5" />
                     </button>
                 </div>
@@ -223,13 +243,32 @@
                 <p x-show="loading" class="mt-3 text-sm text-ink-muted">Memuat...</p>
                 <p x-show="error" x-text="error" class="mt-3 text-sm text-danger"></p>
 
-                <pre x-show="!loading" x-text="receipt" class="receipt-print receipt-paper mt-3 max-h-72 overflow-auto rounded-lg border border-line bg-canvas p-3 text-[12px] leading-5 text-ink"></pre>
+                <div x-show="!loading" class="receipt-scroll mt-4 max-h-[52vh] overflow-auto rounded-lg bg-canvas p-3">
+                    <div class="receipt-shell">
+                        <pre x-text="receipt" class="receipt-print receipt-paper"></pre>
+                    </div>
+                </div>
 
                 <div class="mt-4 flex flex-wrap justify-end gap-2">
-                    <a x-bind:href="rawbt || '#'" x-bind:class="rawbt ? '' : 'pointer-events-none opacity-50'" class="btn-secondary">Cetak RawBT</a>
-                    <button type="button" x-on:click="window.print()" class="btn-secondary">Cetak browser</button>
+                    <a x-bind:href="rawbt || '#'" x-bind:class="rawbt ? '' : 'pointer-events-none opacity-50'"
+                        x-on:click="markPrinted" class="btn-secondary">
+                        <x-icon name="print" class="size-4" />
+                        Cetak Struk
+                    </a>
                     <button type="button" x-on:click="open = false" class="btn-primary">Kembali</button>
                 </div>
+            </div>
+        </div>
+
+        <div x-show="printSuccessOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4"
+            x-on:click.self="printSuccessOpen = false" x-on:keydown.escape.window="printSuccessOpen = false">
+            <div class="w-full max-w-sm rounded-xl border border-line bg-surface p-5 text-center shadow-card">
+                <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                    <x-icon name="check" class="size-6" />
+                </span>
+                <h2 class="mt-4 text-lg font-semibold text-ink">Struk berhasil dicetak</h2>
+                <p class="mt-1 text-sm text-ink-muted">Perintah cetak sudah dikirim ke printer.</p>
+                <button type="button" x-on:click="printSuccessOpen = false" class="btn-primary mt-5">Tutup</button>
             </div>
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasPublicId, SoftDeletes;
 
     /**
      * @var list<string>
@@ -20,6 +21,7 @@ class Product extends Model
         'description',
         'price',
         'cost',
+        'points',
         'stock',
         'is_active',
     ];
@@ -32,6 +34,7 @@ class Product extends Model
         return [
             'price' => 'integer',
             'cost' => 'integer',
+            'points' => 'decimal:2',
             'stock' => 'integer',
             'is_active' => 'boolean',
         ];

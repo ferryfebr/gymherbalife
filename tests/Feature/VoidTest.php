@@ -45,7 +45,7 @@ class VoidTest extends TestCase
             'lifetime_spend' => 600000,
             'member_since' => today(),
         ]);
-        $product = Product::factory()->create(['price' => 300000, 'stock' => 5]);
+        $product = Product::factory()->create(['price' => 300000, 'stock' => 5, 'points' => 10.25]);
 
         $transaction = app(CheckoutService::class)->complete(
             new CheckoutData(
@@ -61,6 +61,7 @@ class VoidTest extends TestCase
         $this->assertSame(4, $product->fresh()->stock);
         $this->assertTrue($transaction->gym_pass_issued);
         $this->assertSame(834000, $customer->fresh()->lifetime_spend);
+        $this->assertSame('10.25', $customer->fresh()->points);
 
         app(VoidService::class)->void($transaction, 'Salah input', $owner);
 
@@ -72,6 +73,7 @@ class VoidTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock);
         $this->assertSame('void', $transaction->gymPass->fresh()->status->value);
         $this->assertSame(600000, $customer->lifetime_spend);
+        $this->assertSame('0.00', $customer->points);
         $this->assertSame($tier->id, $customer->member_tier_id);
         $this->assertDatabaseHas('activity_logs', ['action' => 'transaction.voided']);
     }

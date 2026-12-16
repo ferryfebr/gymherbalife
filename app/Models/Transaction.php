@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Transaction extends Model
 {
+    use HasPublicId;
+
     /**
      * @var list<string>
      */
@@ -25,6 +28,7 @@ class Transaction extends Model
         'discount_total',
         'grand_total',
         'spend_amount',
+        'points_earned',
         'payment_method',
         'payment_status',
         'shift_id',
@@ -54,6 +58,7 @@ class Transaction extends Model
             'discount_total' => 'integer',
             'grand_total' => 'integer',
             'spend_amount' => 'integer',
+            'points_earned' => 'decimal:2',
             'amount_paid' => 'integer',
             'change_amount' => 'integer',
             'discount_percent_applied' => 'decimal:2',

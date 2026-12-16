@@ -147,6 +147,7 @@ class PosController extends Controller
                 'subtotal' => $transaction->subtotal,
                 'discount_total' => $transaction->discount_total,
                 'grand_total' => $transaction->grand_total,
+                'points_earned' => $transaction->points_earned,
                 'amount_paid' => $transaction->amount_paid,
                 'change_amount' => $transaction->change_amount,
                 'customer_label' => $transaction->customer_label,
@@ -188,6 +189,7 @@ class PosController extends Controller
                     'name' => $product->name,
                     'description' => $product->description,
                     'price' => $product->price,
+                    'points' => $product->points,
                     'stock' => $product->stock,
                 ]);
         }
@@ -262,6 +264,8 @@ class PosController extends Controller
             'tier_id' => $customer->member_tier_id,
             'tier' => $customer->memberTier?->name,
             'discount_percent' => (string) ($customer->memberTier?->discount_percent ?? '0'),
+            'points' => $customer->points,
+            'points_year' => $customer->points_year,
         ];
     }
 }

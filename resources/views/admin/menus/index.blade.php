@@ -56,12 +56,14 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">
-                                <a href="{{ route('admin.menus.edit', $menu) }}" class="btn-secondary min-h-9 px-3">Ubah</a>
-                                <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" class="ml-2 inline" onsubmit="return confirm('Hapus menu ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-sm font-medium text-danger">Hapus</button>
-                                </form>
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.menus.edit', $menu) }}" class="btn-secondary btn-sm">Ubah</a>
+                                    <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" onsubmit="return confirm('Hapus menu ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

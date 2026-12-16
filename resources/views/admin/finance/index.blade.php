@@ -8,28 +8,28 @@
     <div class="space-y-5">
         <div>
             <h1 class="text-2xl font-semibold text-ink">Laporan keuangan</h1>
-            <p class="mt-1 text-sm text-ink-muted">Omset, laba kotor, uang masuk, dan catatan kas.</p>
+            <p class="mt-1 text-sm text-ink-muted">Omset, laba bersih, uang masuk, dan catatan kas.</p>
         </div>
 
         <x-date-range-filter :action="route('admin.finance.index')" :from="$from" :to="$to" :preset="$preset" />
 
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Omset bersih</p>
+            <div class="stat-card">
+                <p class="text-sm text-ink-muted">Omset kotor</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink"><x-money :value="$metrics['omzet']" /></p>
                 <p class="mt-1 text-[13px] text-ink-faint">Penjualan setelah diskon.</p>
             </div>
-            <div class="card p-5">
-                <p class="text-sm text-ink-muted">Laba kotor</p>
+            <div class="stat-card">
+                <p class="text-sm text-ink-muted">Laba bersih</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-brand-700"><x-money :value="$metrics['gross_profit']" /></p>
                 <p class="mt-1 text-[13px] text-ink-faint">Omset dikurangi HPP <x-money :value="$metrics['hpp']" />.</p>
             </div>
-            <div class="card p-5">
+            <div class="stat-card">
                 <p class="text-sm text-ink-muted">Belum dibayar</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-warn"><x-money :value="$metrics['unpaid_total']" /></p>
                 <p class="mt-1 text-[13px] text-ink-faint">{{ $metrics['unpaid_count'] }} transaksi.</p>
             </div>
-            <div class="card p-5">
+            <div class="stat-card">
                 <p class="text-sm text-ink-muted">Kas seharusnya</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink"><x-money :value="$metrics['expected_cash']" /></p>
                 <p class="mt-1 text-[13px] text-ink-faint">Tunai diterima + kas masuk - kas keluar.</p>
@@ -37,22 +37,22 @@
         </section>
 
         <section class="grid gap-3 md:grid-cols-3">
-            <div class="card p-5">
+            <div class="stat-card">
                 <p class="text-sm text-ink-muted">Tunai diterima</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums text-ink"><x-money :value="$metrics['cash_received']" /></p>
             </div>
-            <div class="card p-5">
+            <div class="stat-card">
                 <p class="text-sm text-ink-muted">QRIS diterima</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums text-ink"><x-money :value="$metrics['qris_received']" /></p>
             </div>
-            <div class="card p-5">
+            <div class="stat-card">
                 <p class="text-sm text-ink-muted">Transfer diterima</p>
                 <p class="mt-1 text-xl font-semibold tabular-nums text-ink"><x-money :value="$metrics['transfer_received']" /></p>
             </div>
         </section>
 
         <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-            <div class="card p-5">
+            <div class="stat-card">
                 <h2 class="text-base font-semibold text-ink">Catat kas</h2>
                 <p class="mt-1 text-sm text-ink-muted">Catat uang yang ditarik atau dimasukkan ke kas.</p>
                 <p class="mt-2 text-[13px] text-ink-faint">{{ $displayCashLabel }}: <span class="font-semibold text-ink"><x-money :value="$displayCash" /></span></p>
@@ -71,7 +71,7 @@
                     </div>
                     <div>
                         <label for="amount" class="label">Nominal (Rp)</label>
-                        <input id="amount" name="amount" type="number" min="1" step="1" required value="{{ old('amount') }}" class="input">
+                        <input id="amount" name="amount" type="text" inputmode="numeric" required data-money value="{{ old('amount') }}" class="input tabular-nums">
                         @error('amount')
                             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                         @enderror
@@ -88,10 +88,10 @@
             </div>
 
             <div class="card">
-                <div class="border-b border-line px-5 py-4">
-                    <h2 class="text-base font-semibold text-ink">Riwayat kas</h2>
+                <div class="card-header">
+                    <h2 class="section-title">Riwayat kas</h2>
                 </div>
-                <div class="table-wrap border-0 border-t-0">
+                <div class="overflow-x-auto">
                     <table class="table">
                         <thead>
                             <tr>

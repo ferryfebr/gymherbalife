@@ -73,6 +73,11 @@ class VoidService
                 $customer = $locked->customer()->first();
 
                 if ($customer !== null) {
+                    $this->membership->reversePoints(
+                        $customer,
+                        $locked->points_earned,
+                        $locked->paid_at?->year
+                    );
                     $this->membership->recalculate($customer);
                 }
             }

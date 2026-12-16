@@ -79,7 +79,9 @@ class ReceiptTest extends TestCase
 
         $rawbt = $service->rawbtUrl($receipt);
         $this->assertStringStartsWith('rawbt:base64,', $rawbt);
-        $this->assertSame($receipt, base64_decode(substr($rawbt, strlen('rawbt:base64,'))));
+        $payload = base64_decode(substr($rawbt, strlen('rawbt:base64,')));
+        $this->assertStringStartsWith("\x1B@", $payload);
+        $this->assertStringContainsString($receipt, $payload);
     }
 
     public function test_receipt_endpoint_returns_json_and_plain_text(): void

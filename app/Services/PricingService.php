@@ -55,6 +55,7 @@ class PricingService
         $grandTotal = 0;
         $productSpend = 0;
         $menuSpend = 0;
+        $pointsEarned = 0;
 
         foreach ($items as $item) {
             $type = ItemType::tryFrom((string) ($item['type'] ?? ''));
@@ -85,6 +86,7 @@ class PricingService
                 $productId = $product->id;
                 $menuId = null;
                 $variantId = null;
+                $unitPoints = (float) $product->points;
             } else {
                 $menu = $menus->get($id);
 
@@ -138,6 +140,7 @@ class PricingService
                 $productId = null;
                 $menuId = $menu->id;
                 $variantId = $variant->id;
+                $unitPoints = 0;
             }
 
             $addonTotal = collect($addons)->sum('price');
@@ -150,6 +153,7 @@ class PricingService
             }
 
             $lineTotal = $lineSubtotal - $discountAmount;
+            $linePoints = round($unitPoints * $qty, 2);
 
             $pricedItems[] = [
                 'item_type' => $type->value,
@@ -161,6 +165,7 @@ class PricingService
                 'unit_price' => $unitPrice,
                 'cost_price' => $unitCost,
                 'qty' => $qty,
+                'points_earned' => $linePoints,
                 'line_subtotal' => $lineSubtotal,
                 'discount_percent' => $this->bpsToPercent($lineBps),
                 'discount_amount' => $discountAmount,
@@ -172,6 +177,7 @@ class PricingService
             $subtotal += $lineSubtotal;
             $discountTotal += $discountAmount;
             $grandTotal += $lineTotal;
+            $pointsEarned = round($pointsEarned + $linePoints, 2);
 
             if ($type === ItemType::Product) {
                 $productSpend += $lineTotal;
@@ -192,6 +198,7 @@ class PricingService
             'discount_total' => $discountTotal,
             'grand_total' => $grandTotal,
             'spend_amount' => $spendAmount,
+            'points_earned' => $pointsEarned,
             'tier_id' => $tier?->id,
             'discount_percent' => $this->bpsToPercent($tierBps),
         ];

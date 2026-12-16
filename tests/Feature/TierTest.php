@@ -37,6 +37,35 @@ class TierTest extends TestCase
         $this->assertDatabaseCount('member_tiers', 1);
     }
 
+    public function test_min_points_must_increase_for_points_basis(): void
+    {
+        $owner = User::factory()->owner()->create();
+        MemberTier::create([
+            'name' => 'Tier 1',
+            'level' => 1,
+            'min_spend' => 0,
+            'min_points' => 100,
+            'qualification_basis' => 'points',
+            'discount_percent' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->from(route('admin.tiers.index'))
+            ->post(route('admin.tiers.store'), [
+                'name' => 'Tier 2',
+                'level' => 2,
+                'min_spend' => 0,
+                'min_points' => 50,
+                'qualification_basis' => 'points',
+                'discount_percent' => 20,
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('min_points');
+
+        $this->assertDatabaseCount('member_tiers', 1);
+    }
+
     public function test_owner_can_create_and_update_tier(): void
     {
         $owner = User::factory()->owner()->create();

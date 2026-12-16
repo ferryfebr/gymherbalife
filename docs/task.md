@@ -57,7 +57,7 @@ Mengacu ke PRD.md, mvc.md, security.md, seeder.md, agent.md. Kerjakan berurutan;
 
 ## Fase 3 — Tier dan Customer/Member
 
-- [x] Migration `member_tiers`, `member_tier_histories`, `customers`; `MemberTierSeeder` (5 tier dummy).
+- [x] Migration `member_tiers`, `member_tier_histories`, `customers`; `MemberTierSeeder` (4 tier: 25/35/42/50).
 - [x] CRUD tier dengan validasi `min_spend` naik terhadap `level`; larang hapus tier berisi member; banner "angka contoh".
 - [x] `PhoneNormalizer`, `KtpStorage` (validasi mime, re-encode GD, disk privat).
 - [x] CRUD customer/member; **form input member lama** (tier + `opening_spend` + riwayat `import`).
@@ -129,7 +129,7 @@ Mengacu ke PRD.md, mvc.md, security.md, seeder.md, agent.md. Kerjakan berurutan;
 - [ ] Struktur: upload kode ke folder di luar `public_html` (mis. `~/app-gym`), isi `public/` ke `public_html` (atau document root subdomain), sesuaikan path `index.php` (`__DIR__.'/../app-gym/...'`).
 - [ ] Build lokal: `composer install --no-dev -o`, `npm run build`; upload `vendor` bila Composer tidak ada di server.
 - [ ] `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `SESSION_SECURE_COOKIE=true`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=database|file`.
-- [ ] `php artisan migrate --force`, `db:seed --class=ProductionSeeder --force` (atau alternatif import SQL), lalu hapus `SEED_OWNER_PASSWORD` dari `.env`.
+- [ ] `php artisan migrate --force`, `db:seed --class=ProductionSeeder --force` (atau alternatif import SQL), lalu ganti password owner hasil seeder.
 - [ ] `config:cache`, `route:cache`, `view:cache`; atur izin folder (storage 775).
 - [ ] Pasang HTTPS (AutoSSL) + redirect; uji `domain/.env` tidak bisa diakses.
 - [ ] Cron: `* * * * * /usr/local/bin/php /home/USER/app-gym/artisan schedule:run` (bila dipakai) dan backup harian.

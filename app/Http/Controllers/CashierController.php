@@ -39,7 +39,7 @@ class CashierController extends Controller
             'password' => $data['password'],
             'role' => Role::Cashier,
             'is_active' => $request->boolean('is_active'),
-            'must_change_password' => true,
+            'must_change_password' => false,
         ]);
 
         $logger->log('cashier.created', $cashier, 'Akun kasir dibuat');
@@ -73,7 +73,7 @@ class CashierController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         if ($passwordChanged) {
-            $data['must_change_password'] = true;
+            $data['must_change_password'] = false;
         }
 
         $cashier->update($data);

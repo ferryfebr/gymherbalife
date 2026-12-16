@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\TierQualificationBasis;
+use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MemberTier extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPublicId;
 
     /**
      * @var list<string>
@@ -17,6 +19,8 @@ class MemberTier extends Model
         'name',
         'level',
         'min_spend',
+        'min_points',
+        'qualification_basis',
         'discount_percent',
         'is_active',
     ];
@@ -29,6 +33,8 @@ class MemberTier extends Model
         return [
             'level' => 'integer',
             'min_spend' => 'integer',
+            'min_points' => 'decimal:2',
+            'qualification_basis' => TierQualificationBasis::class,
             'discount_percent' => 'decimal:2',
             'is_active' => 'boolean',
         ];

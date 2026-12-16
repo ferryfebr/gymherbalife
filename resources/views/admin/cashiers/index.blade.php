@@ -40,14 +40,16 @@
                             </td>
                             <td class="whitespace-nowrap text-ink-muted">{{ $cashier->last_login_at?->format('d M Y H:i') ?? '-' }}</td>
                             <td class="whitespace-nowrap text-right">
-                                <a href="{{ route('admin.cashiers.edit', $cashier) }}" class="btn-secondary min-h-9 px-3">Ubah</a>
-                                @if ($cashier->is_active)
-                                    <form method="POST" action="{{ route('admin.cashiers.destroy', $cashier) }}" class="ml-2 inline" onsubmit="return confirm('Nonaktifkan akun kasir ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-sm font-medium text-danger">Nonaktifkan</button>
-                                    </form>
-                                @endif
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.cashiers.edit', $cashier) }}" class="btn-secondary btn-sm">Ubah</a>
+                                    @if ($cashier->is_active)
+                                        <form method="POST" action="{{ route('admin.cashiers.destroy', $cashier) }}" onsubmit="return confirm('Nonaktifkan akun kasir ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-danger btn-sm">Nonaktifkan</button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

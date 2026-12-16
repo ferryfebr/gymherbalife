@@ -22,6 +22,7 @@ class ProductFactory extends Factory
             'description' => fake()->sentence(),
             'price' => fake()->numberBetween(10000, 500000),
             'cost' => fake()->numberBetween(5000, 300000),
+            'points' => 0,
             'stock' => fake()->numberBetween(0, 50),
             'is_active' => true,
         ];

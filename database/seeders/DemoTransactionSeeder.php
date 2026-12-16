@@ -23,7 +23,7 @@ class DemoTransactionSeeder extends Seeder
 {
     public function run(): void
     {
-        $cashier = User::query()->where('username', 'kasir1')->first();
+        $cashier = User::query()->where('username', 'kasir')->first();
         $owner = User::query()->where('role', Role::Owner)->first();
 
         if ($cashier === null || $owner === null) {

@@ -44,6 +44,7 @@
                         <th scope="col">Produk</th>
                         <th scope="col" class="text-right">HPP</th>
                         <th scope="col" class="text-right">Harga jual</th>
+                        <th scope="col" class="text-right">Poin</th>
                         <th scope="col" class="text-right">Margin</th>
                         <th scope="col" class="text-right">Stok</th>
                         <th scope="col">Status</th>
@@ -61,6 +62,7 @@
                             </td>
                             <td class="whitespace-nowrap text-right tabular-nums text-ink"><x-money :value="$product->cost" /></td>
                             <td class="whitespace-nowrap text-right tabular-nums text-ink"><x-money :value="$product->price" /></td>
+                            <td class="whitespace-nowrap text-right tabular-nums text-ink"><x-points :value="$product->points" /></td>
                             <td class="whitespace-nowrap text-right tabular-nums text-brand-700">
                                 {{ rtrim(rtrim(number_format($product->profitMargin(), 1, ',', '.'), '0'), ',') }}%
                             </td>
@@ -78,17 +80,19 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">
-                                <a href="{{ route('admin.products.edit', $product) }}" class="btn-secondary min-h-9 px-3">Ubah</a>
-                                <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="ml-2 inline" onsubmit="return confirm('Hapus produk ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-sm font-medium text-danger">Hapus</button>
-                                </form>
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.products.edit', $product) }}" class="btn-secondary btn-sm">Ubah</a>
+                                    <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-6 text-center text-sm text-ink-muted">Belum ada produk.</td>
+                            <td colspan="8" class="py-6 text-center text-sm text-ink-muted">Belum ada produk.</td>
                         </tr>
                     @endforelse
                 </tbody>

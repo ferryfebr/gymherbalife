@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TierChangeReason;
+use App\Enums\TierQualificationBasis;
 use App\Models\Customer;
 use App\Models\MemberTier;
 use App\Models\MemberTierHistory;
@@ -39,6 +40,83 @@ class MembershipService
         });
 
         $customer->refresh();
+    }
+
+    public function applyPoints(
+        Customer $customer,
+        float $points,
+        ?int $transactionId = null,
+        ?User $actor = null
+    ): void {
+        if ($points < 0) {
+            throw new InvalidArgumentException('Points must not be negative.');
+        }
+
+        if ($points === 0.0) {
+            return;
+        }
+
+        DB::transaction(function () use ($customer, $points, $transactionId, $actor) {
+            $locked = Customer::query()->lockForUpdate()->findOrFail($customer->id);
+            $wasMember = $locked->is_member;
+
+            $this->resetPointsIfNewYear($locked);
+            $locked->points = round((float) $locked->points + $points, 2);
+            $locked->save();
+
+            $this->upgradeIfEligible(
+                $locked,
+                $transactionId,
+                $actor,
+                $wasMember ? TierChangeReason::AutoUpgrade : TierChangeReason::AutoJoin
+            );
+        });
+
+        $customer->refresh();
+    }
+
+    public function reversePoints(Customer $customer, float $points, ?int $year = null): void
+    {
+        if ($points <= 0) {
+            return;
+        }
+
+        DB::transaction(function () use ($customer, $points, $year) {
+            $locked = Customer::query()->lockForUpdate()->findOrFail($customer->id);
+            $year ??= now()->year;
+
+            if ((int) $locked->points_year !== $year || $year !== (int) now()->year) {
+                return;
+            }
+
+            $locked->points = round(max(0, (float) $locked->points - $points), 2);
+            $locked->save();
+        });
+
+        $customer->refresh();
+    }
+
+    public function resetAnnualPoints(?int $year = null): int
+    {
+        $year ??= now()->year;
+        $count = 0;
+
+        Customer::query()
+            ->where(function ($query) use ($year) {
+                $query->whereNull('points_year')->orWhere('points_year', '!=', $year);
+            })
+            ->chunkById(100, function ($customers) use ($year, &$count) {
+                foreach ($customers as $customer) {
+                    $customer->forceFill([
+                        'points' => 0,
+                        'points_year' => $year,
+                    ])->save();
+
+                    $count++;
+                }
+            });
+
+        return $count;
     }
 
     public function recalculate(Customer $customer): void
@@ -94,17 +172,42 @@ class MembershipService
         return (int) $customer->opening_spend + $spent;
     }
 
+    private function resetPointsIfNewYear(Customer $customer): void
+    {
+        $year = now()->year;
+
+        if ((int) $customer->points_year === $year) {
+            return;
+        }
+
+        $customer->forceFill([
+            'points' => 0,
+            'points_year' => $year,
+        ])->save();
+    }
+
+    private function qualifiesFor(Customer $customer, MemberTier $tier): bool
+    {
+        if ($tier->qualification_basis === TierQualificationBasis::Points) {
+            return (float) $customer->points >= (float) $tier->min_points;
+        }
+
+        return $customer->lifetime_spend >= $tier->min_spend;
+    }
+
     private function upgradeIfEligible(
         Customer $customer,
         ?int $transactionId,
         ?User $actor,
         TierChangeReason $joinReason
     ): bool {
+        $this->resetPointsIfNewYear($customer);
+
         $highest = MemberTier::query()
             ->where('is_active', true)
-            ->where('min_spend', '<=', $customer->lifetime_spend)
             ->orderByDesc('level')
-            ->first();
+            ->get()
+            ->first(fn (MemberTier $tier) => $this->qualifiesFor($customer, $tier));
 
         if ($highest === null) {
             return false;

@@ -28,6 +28,7 @@ class ProductTest extends TestCase
             'description' => 'Protein bubuk untuk minuman.',
             'cost' => '250000',
             'price' => '350000',
+            'points' => '12.5',
             'stock' => '10',
             'is_active' => '1',
         ]);
@@ -38,6 +39,7 @@ class ProductTest extends TestCase
 
         $this->assertSame(350000, $product->price);
         $this->assertSame(250000, $product->cost);
+        $this->assertSame('12.50', $product->points);
         $this->assertSame(10, $product->stock);
         $this->assertTrue($product->is_active);
         $this->assertSame(28.6, $product->profitMargin());
@@ -63,6 +65,7 @@ class ProductTest extends TestCase
             'description' => 'Deskripsi baru',
             'cost' => '100000',
             'price' => '123000',
+            'points' => '8.75',
             'stock' => '999',
             'is_active' => '1',
         ])->assertRedirect(route('admin.products.index'));
@@ -71,6 +74,7 @@ class ProductTest extends TestCase
         $this->assertSame('Nama Baru', $product->name);
         $this->assertSame(123000, $product->price);
         $this->assertSame(100000, $product->cost);
+        $this->assertSame('8.75', $product->points);
         $this->assertSame(5, $product->stock);
     }
 
@@ -95,7 +99,9 @@ class ProductTest extends TestCase
         $this->actingAs($owner)
             ->get(route('admin.products.edit', $product))
             ->assertOk()
-            ->assertSee('Produk Edit');
+            ->assertSee('Produk Edit')
+            ->assertSee('Laba bersih')
+            ->assertDontSee('Laba kotor');
     }
 
     public function test_low_stock_product_is_marked_on_index(): void

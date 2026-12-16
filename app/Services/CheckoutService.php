@@ -95,6 +95,7 @@ class CheckoutService
                     'discount_total' => $cart['discount_total'],
                     'grand_total' => $cart['grand_total'],
                     'spend_amount' => $cart['spend_amount'],
+                    'points_earned' => $cart['points_earned'],
                     'payment_method' => $paymentMethod,
                     'payment_status' => $data->paymentStatus,
                     'shift_id' => $data->shiftId,
@@ -145,6 +146,13 @@ class CheckoutService
                     $this->membership->applySpend(
                         $customer,
                         $cart['spend_amount'],
+                        $transaction->id,
+                        $cashier
+                    );
+
+                    $this->membership->applyPoints(
+                        $customer,
+                        $cart['points_earned'],
                         $transaction->id,
                         $cashier
                     );

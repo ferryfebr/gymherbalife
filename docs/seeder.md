@@ -34,17 +34,16 @@ Hanya membuat key yang belum ada.
 | `allow_negative_stock` | `0` | |
 | `ktp_required` | `0` | |
 
-## 2. MemberTierSeeder — 5 tier DUMMY
+## 2. MemberTierSeeder — 4 tier
 
 > Semua angka di bawah **dummy**. Owner mengubahnya di **Admin → Tier Member** setelah sistem jalan.
 
 | level | name | min_spend (Rp) | discount_percent |
 |---|---|---|---|
-| 1 | Tier 1 | 600.000 | 22 |
-| 2 | Tier 2 | 3.000.000 | 28 |
-| 3 | Tier 3 | 9.000.000 | 35 |
-| 4 | Tier 4 | 20.000.000 | 42 |
-| 5 | Tier 5 | 40.000.000 | 50 |
+| 1 | Tier 1 | 600.000 | 25 |
+| 2 | Tier 2 | 3.000.000 | 35 |
+| 3 | Tier 3 | 9.000.000 | 42 |
+| 4 | Tier 4 | 20.000.000 | 50 |
 
 Kolom `is_active = true`. Di UI Pengaturan tier tampilkan banner: "Angka awal adalah contoh, silakan sesuaikan."
 
@@ -54,11 +53,10 @@ class MemberTierSeeder extends Seeder
     public function run(): void
     {
         $tiers = [
-            [1, 'Tier 1',    600_000, 22],
-            [2, 'Tier 2',  3_000_000, 28],
-            [3, 'Tier 3',  9_000_000, 35],
-            [4, 'Tier 4', 20_000_000, 42],
-            [5, 'Tier 5', 40_000_000, 50],
+            [1, 'Tier 1',    600_000, 25],
+            [2, 'Tier 2',  3_000_000, 35],
+            [3, 'Tier 3',  9_000_000, 42],
+            [4, 'Tier 4', 20_000_000, 50],
         ];
         foreach ($tiers as [$level, $name, $min, $pct]) {
             MemberTier::firstOrCreate(
@@ -72,50 +70,51 @@ class MemberTierSeeder extends Seeder
 
 ## 3. OwnerSeeder
 
-Password **tidak ditulis di kode**. Diambil dari `.env` saat seeding, lalu wajib diganti saat login pertama.
-
-```env
-SEED_OWNER_USERNAME=owner
-SEED_OWNER_NAME="Owner"
-SEED_OWNER_PASSWORD=   # isi sementara, hapus dari .env setelah seeding
-```
+Password **ditulis langsung di seeder** agar mudah dipakai untuk demo/lokal. Wajib diganti saat dipakai di server.
 
 ```php
 class OwnerSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = env('SEED_OWNER_PASSWORD');
-        if (!$password || strlen($password) < 12) {
-            throw new RuntimeException('Set SEED_OWNER_PASSWORD (min 12 karakter) di .env sebelum seeding.');
-        }
         User::firstOrCreate(
-            ['username' => env('SEED_OWNER_USERNAME', 'owner')],
-            ['name' => env('SEED_OWNER_NAME', 'Owner'), 'password' => Hash::make($password),
-             'role' => Role::Owner, 'is_active' => true, 'must_change_password' => true]
+            ['username' => 'owner'],
+            ['name' => 'Owner', 'password' => 'owner123',
+             'role' => Role::Owner, 'is_active' => true, 'must_change_password' => false]
         );
     }
 }
 ```
-Catatan: tambahkan kolom `must_change_password` (bool) di `users` dan paksa halaman ganti password saat login pertama.
 
 ---
 
 ## 4. DemoSeeder (lokal saja)
 
 ### DemoCashierSeeder
-- 1 kasir: username `kasir1`, password `password-demo-123` (hanya lokal).
+- 1 kasir: username `kasir`, password `kasir123` (hanya lokal).
 
-### CatalogSeeder — produk dummy
+### CatalogSeeder — produk
 
-| SKU | Nama | Harga | Stok | Stok min |
+Harga retail mengikuti daftar harga Inner Nutrition; `cost` diisi harga kolom diskon 50%.
+
+| Nama | VP | Harga retail | Cost (50%) | Stok |
 |---|---|---|---|---|
-| P-001 | Produk Contoh 1 | 350.000 | 20 | 3 |
-| P-002 | Produk Contoh 2 | 280.000 | 15 | 3 |
-| P-003 | Produk Contoh 3 | 120.000 | 40 | 5 |
-| P-004 | Produk Contoh 4 | 95.000 | 30 | 5 |
-| P-005 | Produk Contoh 5 | 60.000 | 50 | 5 |
-| P-006 | Produk Contoh 6 | 45.000 | 2 | 5 | ← uji stok menipis |
+| F1 - Shake | 20,00 | 614.100 | 334.166 | 20 |
+| F2 - Multivitamin | 24,70 | 657.300 | 357.920 | 15 |
+| F3 - PPP | 17,95 | 576.400 | 313.853 | 12 |
+| NRG Instan Tea | 14,75 | 379.300 | 206.516 | 30 |
+| Herbal Concentrate HC Honey Ginger | 21,50 | 577.800 | 314.630 | 12 |
+| Green Tea Pomegranate | 28,25 | 751.900 | 409.368 | 10 |
+| Herbal Aloe Cont. Ori/Mango/Mandarin | 24,95 | 565.500 | 307.914 | 15 |
+| Nutrition Active | 21,95 | 589.900 | 321.179 | 10 |
+| Cell-U-Loss | 15,75 | 345.600 | 188.145 | 15 |
+| Herbalifeline 1000 | 25,75 | 710.100 | 386.669 | 8 |
+| Mixed Fiber - Apple | 22,95 | 507.500 | 276.335 | 10 |
+| Niteworks | 29,90 | 907.100 | 493.950 | 8 |
+| Collagen Plus Powder | 43,55 | 1.235.000 | 672.494 | 6 |
+| Immunoturmeric | 22,30 | 561.100 | 316.406 | 8 |
+| ImmuLift | 26,50 | 681.600 | 371.628 | 6 |
+| H24 - RS Pro | 38,00 | 1.641.800 | 804.362 | 4 |
 
 ### CatalogSeeder — menu dummy
 
@@ -157,10 +156,10 @@ Buat ±40 transaksi 30 hari terakhir **lewat `CheckoutService`** (bukan insert l
 # Lokal (semua)
 php artisan migrate:fresh --seed
 
-# Server produksi (hanya data dasar, SEED_OWNER_PASSWORD terisi)
+# Server produksi (hanya data dasar)
 php artisan migrate --force
 php artisan db:seed --class=ProductionSeeder --force
-# lalu hapus SEED_OWNER_PASSWORD dari .env
+# ganti password owner setelah login pertama
 ```
 
 Jika hosting tidak punya SSH: jalankan seeder lewat route/command sementara yang dilindungi, atau import SQL hasil seeding lokal (tanpa data demo) via phpMyAdmin; hapus route sementara setelahnya.

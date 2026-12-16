@@ -22,7 +22,7 @@
 
     <div>
         <label for="cost" class="label">Harga HPP / modal (Rp)</label>
-        <input id="cost" name="cost" type="number" required min="0" step="1" x-model.number="cost"
+        <input id="cost" name="cost" type="text" inputmode="numeric" required data-money x-money="cost"
             value="{{ old('cost', $product->cost ?? 0) }}" class="input tabular-nums">
         @error('cost')
             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
@@ -31,15 +31,25 @@
 
     <div>
         <label for="price" class="label">Harga jual (Rp)</label>
-        <input id="price" name="price" type="number" required min="0" step="1" x-model.number="price"
+        <input id="price" name="price" type="text" inputmode="numeric" required data-money x-money="price"
             value="{{ old('price', $product->price ?? 0) }}" class="input tabular-nums">
         @error('price')
             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
         @enderror
     </div>
 
+    <div>
+        <label for="points" class="label">Poin per item</label>
+        <input id="points" name="points" type="number" min="0" step="0.01" required
+            value="{{ old('points', $product->points ?? 0) }}" class="input tabular-nums" placeholder="Contoh: 20.00">
+        <p class="mt-1 text-xs text-ink-faint">Poin yang didapat customer setiap item terjual.</p>
+        @error('points')
+            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="sm:col-span-2 rounded-lg border border-line bg-brand-50/60 px-4 py-3 text-sm text-ink-muted">
-        Laba kotor:
+        Laba bersih:
         <span class="font-semibold tabular-nums text-brand-700" x-text="formatMoney(Math.max(0, (Number(price) || 0) - (Number(cost) || 0)))"></span>
          -  Margin:
         <span class="font-semibold tabular-nums text-brand-700"

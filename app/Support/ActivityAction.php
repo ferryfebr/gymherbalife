@@ -56,4 +56,3 @@ class ActivityAction
         return ucfirst(str_replace(['.', '_'], ' ', $action));
     }
 }
-

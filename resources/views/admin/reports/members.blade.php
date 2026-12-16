@@ -12,7 +12,7 @@
                 <p class="mt-1 text-sm text-ink-muted">Data customer dan akumulasi belanja.</p>
             </div>
             <a href="{{ route('admin.export', array_merge(['type' => 'members'], request()->query())) }}"
-                class="min-h-11 rounded-md border border-line px-4 py-2 text-center text-sm font-medium text-ink hover:bg-canvas">
+                class="btn-secondary">
                 Ekspor CSV
             </a>
         </div>
@@ -36,14 +36,8 @@
                 </select>
             </div>
             <div class="sm:col-span-3">
-                <button type="submit"
-                    class="min-h-11 rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
-                    Terapkan
-                </button>
-                <a href="{{ route('admin.reports.members') }}"
-                    class="ml-2 inline-flex min-h-11 items-center rounded-md border border-line px-4 text-sm font-medium text-ink hover:bg-canvas">
-                    Reset
-                </a>
+                <button type="submit" class="btn-primary">Terapkan</button>
+                <a href="{{ route('admin.reports.members') }}" class="btn-secondary ml-2">Reset</a>
             </div>
         </form>
 

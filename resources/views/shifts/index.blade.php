@@ -45,8 +45,8 @@
                     @csrf
                     <div>
                         <label for="closing_cash" class="label">Kas akhir hasil hitung</label>
-                        <input id="closing_cash" name="closing_cash" type="number" min="0" step="1" required
-                            x-model.number="closing" value="{{ old('closing_cash') }}" class="input">
+                        <input id="closing_cash" name="closing_cash" type="text" inputmode="numeric" required data-money
+                            x-money="closing" value="{{ old('closing_cash') }}" class="input tabular-nums">
                         @error('closing_cash')
                             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                         @enderror
@@ -78,8 +78,8 @@
                     @csrf
                     <div>
                         <label for="opening_cash" class="label">Kas awal (Rp)</label>
-                        <input id="opening_cash" name="opening_cash" type="number" min="0" step="1" required
-                            value="{{ old('opening_cash', 0) }}" class="input">
+                        <input id="opening_cash" name="opening_cash" type="text" inputmode="numeric" required data-money
+                            value="{{ old('opening_cash', 0) }}" class="input tabular-nums">
                         @error('opening_cash')
                             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                         @enderror
@@ -108,10 +108,10 @@
         @endif
 
         <section class="card">
-            <div class="border-b border-line px-5 py-4">
-                <h2 class="text-base font-semibold text-ink">Riwayat shift</h2>
+            <div class="card-header">
+                <h2 class="section-title">Riwayat shift</h2>
             </div>
-            <div class="table-wrap border-0 border-t-0">
+            <div class="overflow-x-auto">
                 <table class="table">
                     <thead>
                         <tr>
