@@ -46,7 +46,7 @@ class ReceiptTest extends TestCase
         $lines = preg_split('/\r?\n/', $receipt);
 
         foreach ($lines as $line) {
-            $this->assertLessThanOrEqual(32, mb_strlen($line));
+            $this->assertLessThanOrEqual(48, mb_strlen($line));
         }
 
         $this->assertStringContainsString('Herbalife Test', $receipt);
@@ -62,15 +62,17 @@ class ReceiptTest extends TestCase
         $this->assertStringContainsString('18.000', $receipt);
         $this->assertStringContainsString('Akses gym', $receipt);
         $this->assertStringContainsString('Terima kasih', $receipt);
+        $this->assertStringContainsString('Created by: Masakseni', $receipt);
         $this->assertStringNotContainsStringIgnoringCase('ktp', $receipt);
     }
 
     public function test_receipt_supports_48_columns_and_rawbt_url(): void
     {
-        app(SettingService::class)->set('receipt_width', '48', null);
         [$transaction] = $this->makeTransaction();
 
         $service = app(ReceiptService::class);
+        $this->assertSame(48, $service->width());
+
         $receipt = $service->render($transaction);
 
         foreach (preg_split('/\r?\n/', $receipt) as $line) {
@@ -81,7 +83,31 @@ class ReceiptTest extends TestCase
         $this->assertStringStartsWith('rawbt:base64,', $rawbt);
         $payload = base64_decode(substr($rawbt, strlen('rawbt:base64,')));
         $this->assertStringStartsWith("\x1B@", $payload);
-        $this->assertStringContainsString($receipt, $payload);
+        $this->assertStringContainsString("\x1D\x57\x40\x02", $payload);
+        $this->assertStringContainsString("\x1B!\x18", $payload);
+        $this->assertStringContainsString("\x1B!\x08", $payload);
+        $this->assertStringContainsString('Created by: Masakseni', $payload);
+        $this->assertStringEndsWith("\x1B\x64\x03\x1D\x56\x42\x00", $payload);
+        $stripped = str_replace(["\x1B!\x18", "\x1B!\x08", "\x1B!\x00"], '', $payload);
+        $this->assertStringContainsString($receipt, $stripped);
+    }
+
+    public function test_receipt_supports_58mm_width_and_rawbt_url(): void
+    {
+        app(SettingService::class)->set('receipt_width', '32', null);
+        [$transaction] = $this->makeTransaction();
+
+        $service = app(ReceiptService::class);
+        $this->assertSame(32, $service->width());
+
+        $receipt = $service->render($transaction);
+
+        foreach (preg_split('/\r?\n/', $receipt) as $line) {
+            $this->assertLessThanOrEqual(32, mb_strlen($line));
+        }
+
+        $payload = base64_decode(substr($service->rawbtUrl($receipt), strlen('rawbt:base64,')));
+        $this->assertStringContainsString("\x1D\x57\x80\x01", $payload);
     }
 
     public function test_receipt_endpoint_returns_json_and_plain_text(): void
@@ -90,8 +116,10 @@ class ReceiptTest extends TestCase
 
         $json = $this->actingAs($cashier)->getJson(route('transactions.receipt', $transaction));
         $json->assertOk()
-            ->assertJsonStructure(['receipt', 'width', 'rawbt_url'])
-            ->assertJsonPath('width', 32);
+            ->assertJsonStructure(['receipt', 'receipt_html', 'width', 'rawbt_url'])
+            ->assertJsonPath('width', 48);
+        $this->assertStringContainsString('receipt-store-line', (string) $json->json('receipt_html'));
+        $this->assertStringContainsString('receipt-total-line', (string) $json->json('receipt_html'));
 
         $text = $this->actingAs($cashier)->get(route('transactions.receipt', $transaction));
         $text->assertOk();

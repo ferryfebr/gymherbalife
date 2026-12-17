@@ -95,26 +95,27 @@ class OwnerSeeder extends Seeder
 
 ### CatalogSeeder — produk
 
-Harga retail mengikuti daftar harga Inner Nutrition; `cost` diisi harga kolom diskon 50%.
+Harga retail mengikuti daftar harga Inner Nutrition **16 Desember 2026**; `cost` diisi harga kolom diskon 50%.
 
 | Nama | VP | Harga retail | Cost (50%) | Stok |
 |---|---|---|---|---|
-| F1 - Shake | 20,00 | 614.100 | 334.166 | 20 |
-| F2 - Multivitamin | 24,70 | 657.300 | 357.920 | 15 |
-| F3 - PPP | 17,95 | 576.400 | 313.853 | 12 |
-| NRG Instan Tea | 14,75 | 379.300 | 206.516 | 30 |
-| Herbal Concentrate HC Honey Ginger | 21,50 | 577.800 | 314.630 | 12 |
-| Green Tea Pomegranate | 28,25 | 751.900 | 409.368 | 10 |
-| Herbal Aloe Cont. Ori/Mango/Mandarin | 24,95 | 565.500 | 307.914 | 15 |
-| Nutrition Active | 21,95 | 589.900 | 321.179 | 10 |
-| Cell-U-Loss | 15,75 | 345.600 | 188.145 | 15 |
-| Herbalifeline 1000 | 25,75 | 710.100 | 386.669 | 8 |
-| Mixed Fiber - Apple | 22,95 | 507.500 | 276.335 | 10 |
-| Niteworks | 29,90 | 907.100 | 493.950 | 8 |
-| Collagen Plus Powder | 43,55 | 1.235.000 | 672.494 | 6 |
-| Immunoturmeric | 22,30 | 561.100 | 316.406 | 8 |
-| ImmuLift | 26,50 | 681.600 | 371.628 | 6 |
-| H24 - RS Pro | 38,00 | 1.641.800 | 804.362 | 4 |
+| F1 - Shake | 23,95 | 625.710 | 345.821 | 20 |
+| F2 - Multivitamin | 24,70 | 669.660 | 364.691 | 15 |
+| F3 - PPP | 17,95 | 587.300 | 319.791 | 12 |
+| NRG Instan Tea | 14,75 | 386.500 | 210.456 | 30 |
+| Herbal Concentrate HC Honey Ginger | 21,50 | 588.740 | 320.624 | 12 |
+| Green Tea Pomegranate | 28,25 | 766.120 | 417.194 | 10 |
+| Herbal Aloe Cont. Ori/Mango/Mandarin | 24,95 | 576.200 | 313.797 | 15 |
+| Nutrition Active | 21,95 | 601.070 | 327.284 | 10 |
+| Cell-U-Loss | 15,75 | 352.090 | 191.753 | 15 |
+| Herbalifeline 1000 | 25,75 | 723.610 | 394.050 | 8 |
+| Mixed Fiber - Apple | 22,95 | 517.150 | 281.607 | 10 |
+| Niteworks | 29,90 | 924.300 | 503.330 | 8 |
+| Collagen Plus Powder | 43,55 | 1.258.410 | 685.259 | 6 |
+| Immunoturmeric | 22,30 | 592.070 | 322.400 | 8 |
+| ImmuLift | 26,50 | 694.530 | 378.732 | 6 |
+| Sharppearmint | 15,75 | 151.790 | 81.922 | 10 |
+| H24 - RS Pro | 39,65 | 1.370.960 | 819.624 | 4 |
 
 ### CatalogSeeder — menu dummy
 

@@ -10,8 +10,10 @@
             <div>
                 <h1 class="text-2xl font-semibold text-ink">Transaksi selesai</h1>
                 <p class="mt-1 text-sm text-ink-muted">
-                    {{ number_format($totalCount, 0, ',', '.') }} transaksi  -  omzet
-                    <span class="font-medium tabular-nums text-ink"><x-money :value="$totalAmount" /></span>
+                    {{ number_format($totalCount, 0, ',', '.') }} transaksi
+                    @if (auth()->user()->isOwner())
+                        -  omzet <span class="font-medium tabular-nums text-ink"><x-money :value="$totalAmount" /></span>
+                    @endif
                      -  belum lunas <span class="font-medium tabular-nums text-warn"><x-money :value="$unpaidTotal" /></span>
                 </p>
             </div>

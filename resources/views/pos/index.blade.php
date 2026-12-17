@@ -439,9 +439,15 @@
                             Akses gym berlaku hari ini sampai {{ $settings['gym_close_time'] }}.
                         </p>
 
-                        <div x-show="success.receipt" class="receipt-scroll mt-3 max-h-72 overflow-auto rounded-lg bg-canvas p-3">
-                            <div class="receipt-shell">
-                                <pre x-text="success.receipt" class="receipt-print receipt-paper"></pre>
+                        <div x-show="success.receipt" class="mt-3">
+                            <div class="mb-2 flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+                                <span>Preview struk</span>
+                                <span x-text="(success && Number(success.receipt_width) === 32 ? '58 mm' : '80 mm') + ' · Auto-cut'"></span>
+                            </div>
+                            <div class="receipt-scroll max-h-72 overflow-auto rounded-xl bg-canvas px-3 pb-5 pt-4">
+                                <div class="receipt-shell">
+                                    <pre x-html="success.receipt_html || success.receipt" class="receipt-print receipt-paper"></pre>
+                                </div>
                             </div>
                         </div>
                     </div>

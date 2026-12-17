@@ -166,50 +166,83 @@
     display: none !important;
 }
 
-.receipt-paper {
-    margin-left: auto;
-    margin-right: auto;
-    width: max-content;
-    max-width: 100%;
-    white-space: pre;
-    text-align: left;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.55;
-    color: #1f1a1c;
+.receipt-scroll {
+    background-image: radial-gradient(circle at 1px 1px, rgb(43 26 34 / 0.08) 1px, transparent 0);
+    background-size: 14px 14px;
 }
 
 .receipt-shell {
     position: relative;
     margin-inline: auto;
     width: fit-content;
-    max-width: 100%;
-    padding: 1.25rem 1.25rem 1.5rem;
-    border-radius: 10px;
-    border: 1px solid var(--color-line);
-    background-color: #ffffff;
-    box-shadow: 0 1px 2px rgb(43 26 34 / 0.05), 0 18px 40px -28px rgb(43 26 34 / 0.5);
-}
-
-.receipt-shell::before,
-.receipt-shell::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    height: 0;
-    border-top: 1px dashed var(--color-line-strong);
+    max-width: none;
+    padding: 1.5rem 1.15rem 1.75rem;
+    border: 1px solid rgb(43 26 34 / 0.08);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background-color: #fffdf7;
+    box-shadow:
+        0 1px 2px rgb(43 26 34 / 0.06),
+        0 22px 40px -24px rgb(43 26 34 / 0.5);
 }
 
 .receipt-shell::before {
-    top: 8px;
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    right: 14px;
+    height: 0;
+    border-top: 1px dashed rgb(43 26 34 / 0.18);
 }
 
 .receipt-shell::after {
-    bottom: 8px;
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: -8px;
+    height: 8px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23fffdf7'/%3E%3C/svg%3E");
+    background-size: 12px 8px;
+    background-repeat: repeat-x;
+}
+
+.receipt-paper {
+    margin-inline: auto;
+    width: max-content;
+    max-width: none;
+    white-space: pre;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+    font-size: 10.5px;
+    font-variant-ligatures: none;
+    line-height: 1.55;
+    letter-spacing: 0;
+    color: #231c1f;
+    tab-size: 1;
+}
+
+.receipt-store-line {
+    font-weight: 700;
+    font-size: 1.28em;
+}
+
+.receipt-total-line {
+    font-weight: 700;
+}
+
+@page {
+    size: 80mm auto;
+    margin: 0;
 }
 
 @media print {
+    html,
+    body {
+        background: #ffffff !important;
+    }
+
     body * {
         visibility: hidden;
     }
@@ -220,15 +253,21 @@
     }
 
     .receipt-scroll {
+        position: static;
         max-height: none !important;
         overflow: visible !important;
         background: #ffffff !important;
+        background-image: none !important;
         padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
     }
 
     .receipt-shell {
         position: static;
-        width: max-content;
+        width: auto;
+        max-width: none;
+        margin: 0;
         padding: 0;
         border: 0;
         border-radius: 0;
@@ -244,18 +283,22 @@
     .receipt-print {
         position: absolute;
         top: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: max-content;
+        left: 0;
+        box-sizing: border-box;
+        width: 80mm;
+        max-width: none;
         max-height: none;
         overflow: visible;
+        margin: 0;
+        padding: 2mm 4mm 4mm;
         border: 0;
         background: #ffffff;
         color: #000000;
-        padding: 0;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
+        font-size: 2.5mm;
+        font-variant-ligatures: none;
         line-height: 1.35;
+        letter-spacing: 0;
         white-space: pre;
     }
 }

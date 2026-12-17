@@ -106,21 +106,88 @@ class ReceiptService
             $this->centerWrapped($lines, $footer, $width);
         }
 
+        $this->centerWrapped($lines, 'Created by: Masakseni', $width);
+
         return implode("\n", $lines);
+    }
+
+    public function renderHtml(string $receipt): string
+    {
+        $lines = preg_split('/\r?\n/', $receipt) ?: [];
+        $storeLineCount = $this->storeNameLineCount();
+        $html = [];
+
+        foreach ($lines as $index => $line) {
+            $class = null;
+
+            if ($index < $storeLineCount) {
+                $class = 'receipt-store-line';
+            } elseif (preg_match('/^\s*TOTAL\b/', $line) === 1) {
+                $class = 'receipt-total-line';
+            }
+
+            $escaped = e($line);
+
+            $html[] = $class === null
+                ? $escaped
+                : '<span class="'.$class.'">'.$escaped.'</span>';
+        }
+
+        return implode("\n", $html);
     }
 
     public function rawbtUrl(string $receipt): string
     {
-        $payload = "\x1B@".$receipt."\n\n\n";
+        $width = $this->width();
+        $dots = $width === 48 ? 576 : 384;
+        $widthCommand = chr($dots & 0xFF).chr(($dots >> 8) & 0xFF);
+        $formattedReceipt = $this->formatForRawbt($receipt);
+
+        // ESC/POS: init, font normal, rata kiri, line spacing default, lebar area cetak.
+        // Di akhir: feed 3 baris lalu GS V 66 0 = feed ke posisi pisau + potong otomatis (partial cut).
+        $payload = "\x1B@"
+            ."\x1B\x21\x00"
+            ."\x1B\x61\x00"
+            ."\x1B\x32"
+            ."\x1D\x57".$widthCommand
+            .$formattedReceipt
+            ."\x1B\x64\x03"
+            ."\x1D\x56\x42\x00";
 
         return 'rawbt:base64,'.base64_encode($payload);
     }
 
+    private function formatForRawbt(string $receipt): string
+    {
+        $lines = preg_split('/\r?\n/', $receipt) ?: [];
+        $storeLineCount = $this->storeNameLineCount();
+
+        foreach ($lines as $index => $line) {
+            if ($index < $storeLineCount) {
+                // Bold + tinggi 2x untuk nama perusahaan, lebar kolom tetap.
+                $lines[$index] = "\x1B!\x18".$line."\x1B!\x00";
+            } elseif (preg_match('/^\s*TOTAL\b/', $line) === 1) {
+                // Bold untuk baris TOTAL.
+                $lines[$index] = "\x1B!\x08".$line."\x1B!\x00";
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    private function storeNameLineCount(): int
+    {
+        $storeName = (string) $this->settings->get('store_name', config('app.name'));
+        $wrapped = explode("\n", wordwrap($storeName, $this->width(), "\n", true));
+
+        return max(1, count($wrapped));
+    }
+
     public function width(): int
     {
-        $width = (int) $this->settings->get('receipt_width', 32);
+        $width = (int) $this->settings->get('receipt_width', 48);
 
-        return in_array($width, [32, 48], true) ? $width : 32;
+        return in_array($width, [32, 48], true) ? $width : 48;
     }
 
     /**

@@ -14,7 +14,7 @@ class SettingSeeder extends Seeder
             'store_address' => '',
             'store_phone' => '',
             'receipt_footer' => 'Terima kasih',
-            'receipt_width' => '32',
+            'receipt_width' => '48',
             'gym_bonus_min_total' => '65000',
             'gym_close_time' => '21:00',
             'gym_bonus_requires_product' => '0',

@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\CashierController;
+use App\Http\Controllers\CashierDashboardController;
 use App\Http\Controllers\CustomerQuickController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::middleware(['auth', 'role:owner,cashier'])->group(function () {
+    Route::get('/cashier/dashboard', [CashierDashboardController::class, 'index'])->name('cashier.dashboard');
+
     Route::get('/shift', [ShiftController::class, 'index'])->name('shifts.index');
     Route::post('/shift/open', [ShiftController::class, 'open'])->name('shifts.open');
     Route::post('/shift/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');

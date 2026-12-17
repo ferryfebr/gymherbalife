@@ -10,7 +10,9 @@
             open: false,
             loading: false,
             receipt: '',
+            receiptHtml: '',
             rawbt: '',
+            width: 48,
             error: '',
             printSuccessOpen: false,
             markPrinted() {
@@ -27,7 +29,9 @@
                     });
                     const data = await response.json();
                     this.receipt = data.receipt;
+                    this.receiptHtml = data.receipt_html || data.receipt;
                     this.rawbt = data.rawbt_url;
+                    this.width = Number(data.width) || 48;
                 } catch {
                     this.error = 'Struk gagal dimuat.';
                 } finally {
@@ -233,7 +237,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-semibold text-ink">Preview struk</h2>
-                        <p class="mt-0.5 text-[13px] text-ink-faint">Tampilan seperti struk cetak.</p>
+                        <p class="mt-0.5 text-[13px] text-ink-faint" x-text="loading ? 'Memuat struk...' : (width === 32 ? 'Kertas termal 58 mm · 32 karakter · Auto-cut' : 'Kertas termal 80 mm · 48 karakter · Auto-cut')"></p>
                     </div>
                     <button type="button" x-on:click="open = false" class="btn-ghost btn-sm btn-icon" aria-label="Tutup">
                         <x-icon name="close" class="size-5" />
@@ -243,19 +247,19 @@
                 <p x-show="loading" class="mt-3 text-sm text-ink-muted">Memuat...</p>
                 <p x-show="error" x-text="error" class="mt-3 text-sm text-danger"></p>
 
-                <div x-show="!loading" class="receipt-scroll mt-4 max-h-[52vh] overflow-auto rounded-lg bg-canvas p-3">
+                <div x-show="!loading && receipt !== ''" class="receipt-scroll mt-4 max-h-[55vh] overflow-auto rounded-xl bg-canvas px-3 pb-5 pt-4">
                     <div class="receipt-shell">
-                        <pre x-text="receipt" class="receipt-print receipt-paper"></pre>
+                        <pre x-html="receiptHtml" class="receipt-print receipt-paper"></pre>
                     </div>
                 </div>
 
-                <div class="mt-4 flex flex-wrap justify-end gap-2">
+                <div class="mt-5 flex flex-wrap justify-end gap-2">
                     <a x-bind:href="rawbt || '#'" x-bind:class="rawbt ? '' : 'pointer-events-none opacity-50'"
-                        x-on:click="markPrinted" class="btn-secondary">
+                        x-on:click="markPrinted" class="btn-primary">
                         <x-icon name="print" class="size-4" />
                         Cetak Struk
                     </a>
-                    <button type="button" x-on:click="open = false" class="btn-primary">Kembali</button>
+                    <button type="button" x-on:click="open = false" class="btn-secondary">Kembali</button>
                 </div>
             </div>
         </div>

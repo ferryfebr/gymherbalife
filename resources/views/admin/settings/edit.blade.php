@@ -52,9 +52,10 @@
                     <label for="receipt_width" class="block text-sm font-medium text-ink">Lebar kertas struk</label>
                     <select id="receipt_width" name="receipt_width" required
                         class="input">
+                        <option value="48" @selected(old('receipt_width', $values['receipt_width']) === '48')>80 mm (48 karakter) — disarankan</option>
                         <option value="32" @selected(old('receipt_width', $values['receipt_width']) === '32')>58 mm (32 karakter)</option>
-                        <option value="48" @selected(old('receipt_width', $values['receipt_width']) === '48')>80 mm (48 karakter)</option>
                     </select>
+                    <p class="mt-1 text-xs text-ink-faint">Sesuaikan dengan lebar kertas roll printer. Kertas 80 mm gunakan 48 karakter.</p>
                 </div>
 
                 <div class="sm:col-span-2">

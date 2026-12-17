@@ -70,7 +70,8 @@ class FinancialController extends Controller
             $type,
             (int) $data['amount'],
             $data['note'] ?? null,
-            $request->user()
+            $request->user(),
+            $activeShift
         );
 
         $logger->log('cash.movement', $movement, $type->label(), [

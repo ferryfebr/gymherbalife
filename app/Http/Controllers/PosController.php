@@ -155,6 +155,7 @@ class PosController extends Controller
                 'payment_status' => $transaction->payment_status->value,
                 'gym_pass_expires_at' => $transaction->gymPass?->expires_at?->toIso8601String(),
                 'receipt' => $receipt,
+                'receipt_html' => $receipts->renderHtml($receipt),
                 'receipt_width' => $receipts->width(),
                 'rawbt_url' => $receipts->rawbtUrl($receipt),
                 'items' => $transaction->items->map(fn ($item) => [

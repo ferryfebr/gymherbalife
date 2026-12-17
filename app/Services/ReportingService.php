@@ -120,6 +120,39 @@ class ReportingService
         ];
     }
 
+    /**
+     * Total transaksi lunas per metode pembayaran pada rentang tanggal (berdasarkan tanggal transaksi).
+     *
+     * @return array<string, array{label: string, count: int, total: int}>
+     */
+    public function paymentBreakdown(string $from, string $to): array
+    {
+        $rows = DB::table('transactions')
+            ->where('status', TransactionStatus::Completed->value)
+            ->where('payment_status', PaymentStatus::Paid->value)
+            ->whereNotNull('payment_method')
+            ->whereDate('paid_at', '>=', $from)
+            ->whereDate('paid_at', '<=', $to)
+            ->selectRaw('payment_method, COUNT(*) as transaction_count, SUM(grand_total) as total')
+            ->groupBy('payment_method')
+            ->get()
+            ->keyBy('payment_method');
+
+        $breakdown = [];
+
+        foreach (PaymentMethod::cases() as $method) {
+            $row = $rows->get($method->value);
+
+            $breakdown[$method->value] = [
+                'label' => $method->label(),
+                'count' => (int) ($row->transaction_count ?? 0),
+                'total' => (int) ($row->total ?? 0),
+            ];
+        }
+
+        return $breakdown;
+    }
+
     public function cashBalance(): int
     {
         $cashReceived = (int) Transaction::query()

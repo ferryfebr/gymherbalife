@@ -96,7 +96,7 @@ class StockService
 
         DB::transaction(function () use ($lines, $type, $referenceType, $referenceId, $user, $note) {
             foreach ($lines as $line) {
-                $product = Product::query()->lockForUpdate()->find($line['product_id']);
+                $product = Product::withTrashed()->lockForUpdate()->find($line['product_id']);
 
                 if ($product === null) {
                     throw ValidationException::withMessages([

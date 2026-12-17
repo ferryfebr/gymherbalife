@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('points:reset')->yearlyOn(1, 1, '00:00');
+Schedule::command('system:prune')->hourlyAt(15);

@@ -43,7 +43,16 @@ class TransactionPageTest extends TestCase
         $this->actingAs($cashier)
             ->get(route('transactions.index'))
             ->assertOk()
-            ->assertSee($transaction->invoice_no);
+            ->assertSee($transaction->invoice_no)
+            ->assertSee('belum lunas')
+            ->assertDontSee('omzet');
+
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)
+            ->get(route('transactions.index'))
+            ->assertOk()
+            ->assertSee('omzet');
 
         $this->actingAs($cashier)
             ->get(route('transactions.show', $transaction))

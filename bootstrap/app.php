@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureShiftOpen;
+use App\Http\Middleware\PruneSystemDataIfDue;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsureActiveUser::class,
             EnsurePasswordChanged::class,
+            PruneSystemDataIfDue::class,
         ]);
 
         $middleware->append(SecurityHeaders::class);

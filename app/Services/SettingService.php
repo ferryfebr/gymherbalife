@@ -39,7 +39,7 @@ class SettingService
         'store_address' => '',
         'store_phone' => '',
         'receipt_footer' => '',
-        'receipt_width' => '32',
+        'receipt_width' => '48',
         'gym_bonus_min_total' => '',
         'gym_close_time' => '',
         'gym_bonus_requires_product' => '0',

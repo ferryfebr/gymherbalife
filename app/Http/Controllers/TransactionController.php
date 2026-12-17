@@ -169,6 +169,7 @@ class TransactionController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'receipt' => $receipt,
+                'receipt_html' => $receipts->renderHtml($receipt),
                 'width' => $receipts->width(),
                 'rawbt_url' => $receipts->rawbtUrl($receipt),
             ]);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\GymPassStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\ActivityLog;
 use App\Models\Customer;
@@ -52,6 +53,7 @@ class ExportController extends Controller
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'q' => ['nullable', 'string', 'max:100'],
             'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+            'payment_status' => ['nullable', Rule::enum(PaymentStatus::class)],
             'status' => ['nullable', Rule::enum(TransactionStatus::class)],
             'customer_type' => ['nullable', 'in:member,general'],
             'gym_pass_today' => ['nullable', 'boolean'],
@@ -82,6 +84,7 @@ class ExportController extends Controller
                 });
             })
             ->when($data['payment_method'] ?? null, fn (Builder $query, $value) => $query->where('payment_method', $value))
+            ->when($data['payment_status'] ?? null, fn (Builder $query, $value) => $query->where('payment_status', $value))
             ->when($data['status'] ?? null, fn (Builder $query, $value) => $query->where('status', $value))
             ->when(($data['customer_type'] ?? null) === 'member', fn (Builder $query) => $query
                 ->whereHas('customer', fn ($query) => $query->where('is_member', true)))
@@ -98,7 +101,7 @@ class ExportController extends Controller
             ->orderBy('id');
 
         $rows = (function () use ($query) {
-            foreach ($query->lazyById(500) as $transaction) {
+            foreach ($query->lazy(500) as $transaction) {
                 yield [
                     $transaction->invoice_no,
                     $transaction->paid_at?->format('Y-m-d H:i:s'),
@@ -121,7 +124,7 @@ class ExportController extends Controller
 
         return $csv->stream('transaksi-'.$from.'-'.$to.'.csv', [
             'Invoice', 'Waktu', 'Kasir', 'Customer', 'HP', 'Tier', 'Subtotal', 'Diskon',
-            'Total', 'Spend', 'Metode', 'Status', 'Pass gym', 'Alasan void',
+            'Total', 'Spend', 'Status bayar', 'Metode', 'Status', 'Pass gym', 'Alasan void',
         ], $rows);
     }
 
@@ -143,7 +146,7 @@ class ExportController extends Controller
             ->orderBy('id');
 
         $rows = (function () use ($query) {
-            foreach ($query->lazyById(500) as $customer) {
+            foreach ($query->lazy(500) as $customer) {
                 yield [
                     $customer->name,
                     $customer->phone,
@@ -212,7 +215,7 @@ class ExportController extends Controller
             ->orderBy('id');
 
         $rows = (function () use ($query) {
-            foreach ($query->lazyById(500) as $log) {
+            foreach ($query->lazy(500) as $log) {
                 yield [
                     $log->created_at?->format('Y-m-d H:i:s'),
                     $log->user?->name,
@@ -247,7 +250,7 @@ class ExportController extends Controller
             ->orderBy('id');
 
         $rows = (function () use ($query) {
-            foreach ($query->lazyById(500) as $movement) {
+            foreach ($query->lazy(500) as $movement) {
                 yield [
                     $movement->created_at?->format('Y-m-d H:i:s'),
                     $movement->product?->name,

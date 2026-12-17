@@ -88,7 +88,7 @@ class ShiftController extends Controller
             ->orderBy('opened_at');
 
         $rows = (function () use ($query) {
-            foreach ($query->lazyById(500) as $shift) {
+            foreach ($query->lazy(500) as $shift) {
                 yield [
                     $shift->opened_at?->format('Y-m-d H:i'),
                     $shift->closed_at?->format('Y-m-d H:i'),
