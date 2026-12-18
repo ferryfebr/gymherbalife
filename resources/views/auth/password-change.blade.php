@@ -6,11 +6,7 @@
     <div class="rounded-2xl border border-line bg-surface p-6 shadow-sm">
         <h1 class="text-xl font-semibold text-ink">Ganti password</h1>
         <p class="mt-1 text-sm text-ink-muted">
-            @if (auth()->user()->isOwner())
-                Minimal 12 karakter.
-            @else
-                Minimal 10 karakter.
-            @endif
+            Minimal 8 karakter.
         </p>
 
         <form method="POST" action="{{ route('password.update') }}" class="mt-5 space-y-4">

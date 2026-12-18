@@ -17,7 +17,7 @@ class OwnerSeeder extends Seeder
                 'password' => 'owner123',
                 'role' => Role::Owner,
                 'is_active' => true,
-                'must_change_password' => false,
+                'must_change_password' => app()->isProduction(),
             ]
         );
     }

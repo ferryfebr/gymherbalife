@@ -6,7 +6,7 @@ Mengacu ke PRD.md dan mvc.md. Data sensitif utama: **foto KTP**, nomor HP, riway
 
 ## 1. Autentikasi dan Sesi
 
-- [ ] Password di-hash (`Hash::make`, bcrypt/argon2 bawaan Laravel). Minimal 10 karakter untuk kasir, 12 untuk owner.
+- [ ] Password di-hash (`Hash::make`, bcrypt/argon2 bawaan Laravel). Minimal 8 karakter untuk semua akun.
 - [ ] Login rate limit: 5 percobaan/menit per kombinasi username+IP, lalu lockout sementara.
 - [ ] Pesan error login generik ("username atau password salah").
 - [ ] `session()->regenerate()` setelah login; invalidasi sesi + regenerate token saat logout.

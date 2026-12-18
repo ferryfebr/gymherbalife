@@ -17,11 +17,9 @@ class ChangePasswordRequest extends FormRequest
      */
     public function rules(): array
     {
-        $minimum = $this->user()?->isOwner() ? 12 : 10;
-
         return [
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', 'confirmed', Password::min($minimum)],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)],
         ];
     }
 }

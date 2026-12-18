@@ -21,8 +21,8 @@ class CashierRequest extends FormRequest
         $cashier = $this->route('cashier');
 
         $passwordRules = $this->isMethod('post')
-            ? ['required', 'string', 'confirmed', Password::min(10)]
-            : ['nullable', 'string', 'confirmed', Password::min(10)];
+            ? ['required', 'string', 'confirmed', Password::min(8)]
+            : ['nullable', 'string', 'confirmed', Password::min(8)];
 
         return [
             'name' => ['required', 'string', 'max:100'],

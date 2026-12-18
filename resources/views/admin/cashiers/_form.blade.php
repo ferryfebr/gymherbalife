@@ -31,7 +31,7 @@
     <div>
         <label for="password" class="label">{{ $isEdit ? 'Password baru (opsional)' : 'Password' }}</label>
         <input id="password" name="password" type="password" @required(! $isEdit) autocomplete="new-password" class="input">
-        <p class="mt-1 text-xs text-ink-faint">Minimal 10 karakter. Kasir dapat langsung login dengan password ini.</p>
+        <p class="mt-1 text-xs text-ink-faint">Minimal 8 karakter. Kasir dapat langsung login dengan password ini.</p>
         @error('password')
             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
         @enderror
