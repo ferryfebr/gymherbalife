@@ -71,7 +71,7 @@ class CustomerRequest extends FormRequest
                 if ($openingSpend > 0 && ! $this->filled('member_tier_id')) {
                     $validator->errors()->add(
                         'member_tier_id',
-                        'Pilih tier untuk member lama yang memiliki opening spend.'
+                        'Pilih diskon untuk member lama yang memiliki total belanja sebelumnya.'
                     );
                 }
 
@@ -88,7 +88,7 @@ class CustomerRequest extends FormRequest
                 if ($willBeMember && ! $hasKtp) {
                     $validator->errors()->add(
                         'ktp_photo',
-                        'Foto KTP wajib dilampirkan saat customer menjadi member.'
+                        'Foto KTP wajib dilampirkan saat member diberi diskon.'
                     );
                 }
             },

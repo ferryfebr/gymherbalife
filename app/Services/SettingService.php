@@ -34,6 +34,24 @@ class SettingService
      *
      * @var array<string, string>
      */
+    /**
+     * Settings yang boleh diubah dari halaman Pengaturan Diskon.
+     * Identitas usaha dan struk sengaja tidak diedit dari form.
+     *
+     * @var list<string>
+     */
+    public const EDITABLE_KEYS = [
+        'gym_bonus_min_total',
+        'gym_close_time',
+        'gym_bonus_requires_product',
+        'spend_includes_menu',
+        'low_stock_threshold',
+        'ktp_required',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
     public const FALLBACKS = [
         'store_name' => '',
         'store_address' => '',

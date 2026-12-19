@@ -46,7 +46,7 @@
             <div>
                 <a href="{{ route('transactions.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800">
                     <x-icon name="arrow-right" class="size-4 rotate-180" />
-                    Kembali ke transaksi
+                    Kembali ke Riwayat Transaksi
                 </a>
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                     <h1 class="font-mono text-lg font-semibold text-ink sm:text-xl">{{ $transaction->invoice_no }}</h1>
@@ -77,9 +77,9 @@
                     <p class="text-sm text-ink-muted">{{ $transaction->customer->phoneDisplay() }}</p>
                 @endif
                 @if ($transaction->memberTier)
-                    <x-badge tone="brand" class="mt-2">{{ $transaction->memberTier->name }}</x-badge>
+                    <x-badge tone="brand" class="mt-2">{{ $transaction->memberTier->discountLabel() }}</x-badge>
                 @else
-                    <x-badge class="mt-2">Non-member</x-badge>
+                    <x-badge class="mt-2">Tanpa diskon</x-badge>
                 @endif
             </section>
 
@@ -218,7 +218,7 @@
         @elseif (auth()->user()->isOwner())
             <section class="card border-danger/20 p-5">
                 <h2 class="section-title">Batalkan transaksi</h2>
-                <p class="mt-1 text-sm text-ink-muted">Stok dikembalikan, spend dihitung ulang, pass gym dibatalkan, dan tier tidak turun.</p>
+                <p class="mt-1 text-base text-ink-muted">Stok dikembalikan, total belanja dihitung ulang, akses gym dibatalkan, dan diskon member tidak turun.</p>
 
                 <form method="POST" action="{{ route('admin.transactions.void', $transaction) }}" class="mt-3" onsubmit="return confirm('Batalkan transaksi {{ $transaction->invoice_no }}?')">
                     @csrf

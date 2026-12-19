@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\MenuOptionKind;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Requests\CheckoutRequest;
@@ -105,8 +104,6 @@ class PosController extends Controller
                 'type' => $item['type'],
                 'id' => (int) $item['id'],
                 'qty' => (int) $item['qty'],
-                'variant_id' => isset($item['variant_id']) ? (int) $item['variant_id'] : null,
-                'addon_ids' => array_map('intval', $item['addon_ids'] ?? []),
             ])
             ->values()
             ->all();
@@ -199,48 +196,20 @@ class PosController extends Controller
 
         if ($type === null || $type === 'menu') {
             $menus = Menu::query()
-                ->with(['options' => fn ($query) => $query
-                    ->where('is_active', true)
-                    ->orderBy('sort_order')
-                    ->orderBy('id')])
                 ->where('is_active', true)
                 ->when($term !== '', fn ($query) => $query->search($term))
                 ->orderBy('name')
                 ->limit($term === '' ? 100 : 30)
                 ->get()
-                ->map(function (Menu $menu) {
-                    $variants = $menu->options
-                        ->where('kind', MenuOptionKind::Variant)
-                        ->values()
-                        ->map(fn ($option) => [
-                            'id' => $option->id,
-                            'name' => $option->name,
-                            'price' => $option->price,
-                        ])
-                        ->all();
-
-                    $addons = $menu->options
-                        ->where('kind', MenuOptionKind::Addon)
-                        ->values()
-                        ->map(fn ($option) => [
-                            'id' => $option->id,
-                            'name' => $option->name,
-                            'price' => $option->price,
-                        ])
-                        ->all();
-
-                    return [
-                        'key' => 'm-'.$menu->id,
-                        'type' => 'menu',
-                        'id' => $menu->id,
-                        'name' => $menu->name,
-                        'description' => $menu->description,
-                        'variants' => $variants,
-                        'addons' => $addons,
-                        'price_from' => collect($variants)->min('price'),
-                    ];
-                })
-                ->filter(fn (array $menu) => count($menu['variants']) > 0)
+                ->map(fn (Menu $menu) => [
+                    'key' => 'm-'.$menu->id,
+                    'type' => 'menu',
+                    'id' => $menu->id,
+                    'name' => $menu->name,
+                    'description' => $menu->description,
+                    'price' => $menu->price,
+                    'stock' => $menu->stock,
+                ])
                 ->values();
         }
 
@@ -263,7 +232,7 @@ class PosController extends Controller
             'phone_display' => $customer->phoneDisplay(),
             'is_member' => $customer->is_member,
             'tier_id' => $customer->member_tier_id,
-            'tier' => $customer->memberTier?->name,
+            'tier' => $customer->memberTier?->discountLabel(),
             'discount_percent' => (string) ($customer->memberTier?->discount_percent ?? '0'),
             'points' => $customer->points,
             'points_year' => $customer->points_year,

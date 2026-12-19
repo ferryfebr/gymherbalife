@@ -14,6 +14,7 @@ class VoidService
 {
     public function __construct(
         private readonly StockService $stock,
+        private readonly MenuStockService $menuStock,
         private readonly MembershipService $membership,
         private readonly GymPassService $gymPass,
         private readonly CashLedgerService $cashLedger,
@@ -63,6 +64,28 @@ class VoidService
 
             if ($lines !== []) {
                 $this->stock->restore($lines, 'transaction', $locked->id, $owner);
+            }
+
+            $hasMenuStockMovements = DB::table('menu_stock_movements')
+                ->where('reference_type', 'transaction')
+                ->where('reference_id', $locked->id)
+                ->exists();
+
+            if ($hasMenuStockMovements) {
+                $menuLines = $locked->items()
+                    ->where('item_type', ItemType::Menu->value)
+                    ->get()
+                    ->filter(fn ($item) => $item->menu_id !== null)
+                    ->map(fn ($item) => [
+                        'menu_id' => $item->menu_id,
+                        'qty' => $item->qty,
+                    ])
+                    ->values()
+                    ->all();
+
+                if ($menuLines !== []) {
+                    $this->menuStock->restore($menuLines, 'transaction', $locked->id, $owner);
+                }
             }
 
             $this->cashLedger->recordVoidRefund($locked, $owner);

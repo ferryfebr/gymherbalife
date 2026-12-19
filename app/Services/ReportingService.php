@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\CashMovement;
 use App\Models\Customer;
+use App\Models\Menu;
 use App\Models\Product;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,7 +61,27 @@ class ReportingService
                 ->lowStock($lowStockThreshold)
                 ->orderBy('stock')
                 ->limit(5)
-                ->get(),
+                ->get()
+                ->map(fn (Product $product) => (object) [
+                    'name' => $product->name,
+                    'stock' => $product->stock,
+                    'type' => 'Produk',
+                ])
+                ->concat(
+                    Menu::query()
+                        ->lowStock($lowStockThreshold)
+                        ->orderBy('stock')
+                        ->limit(5)
+                        ->get()
+                        ->map(fn (Menu $menu) => (object) [
+                            'name' => $menu->name,
+                            'stock' => $menu->stock,
+                            'type' => 'Menu',
+                        ])
+                )
+                ->sortBy('stock')
+                ->take(5)
+                ->values(),
         ];
     }
 

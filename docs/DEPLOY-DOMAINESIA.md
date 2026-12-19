@@ -25,8 +25,12 @@ Hasil pengecekan proyek:
 
 File pendukung di repo:
 
-- `docs/deploy/database-production.sql` — skema lengkap + data awal produksi (30 migration,
-  11 setting, 4 tier, akun owner). Produk/menu masih kosong; isi lewat menu Admin.
+- `docs/deploy/database-production.sql` — skema lengkap + data awal produksi (35 migration,
+  11 setting, 4 aturan diskon, akun owner, 17 produk Inner Nutrition, 13 menu Darling Team).
+- `docs/deploy/update-2026-12-19-hosting.sql` — patch SQL untuk database yang **sudah berjalan**
+  (tier → diskon, harga produk baru CAPSLOCK, menu tanpa varian + stok, modal & stok dikosongkan).
+- `docs/deploy/update-2026-12-19-zero-modal-stok.sql` — patch tambahan bila patch di atas sudah
+  pernah di-import sebelumnya (mengosongkan modal/HPP dan stok produk & menu).
 - `docs/deploy/public_html-index.php` — template `public_html/index.php`.
 - `.env.production.example` — contoh isi `.env` produksi.
 
@@ -164,8 +168,9 @@ Proses kompresi bisa memakan sekitar 1 menit karena jumlah file di `vendor/` ban
 7. Buka tabel `users` untuk memastikan ada 1 baris `username = owner`, `role = owner`,
    `must_change_password = 1`.
 
-Isi data awal pada SQL ini: pengaturan default (11 key), 4 tier member, akun owner awal.
-Produk dan menu sengaja kosong; nanti diisi dari menu Admin sesuai data usaha.
+Isi data awal pada SQL ini: pengaturan default (11 key), 4 aturan diskon member (Diskon 25%,
+35%, 42%, 50%), akun owner awal, 17 produk Inner Nutrition (nama CAPSLOCK), dan 13 menu
+Darling Team (harga jual; modal/HPP dan stok dikosongkan dulu). Semua tetap bisa diubah dari menu Admin.
 
 > Alternatif bagi yang punya SSH/Cron Jobs: tidak perlu impor SQL, cukup jalankan
 > `php artisan migrate --force` lalu `php artisan db:seed --class=ProductionSeeder --force`
@@ -285,12 +290,13 @@ RETENTION_AUTO_PRUNE_INTERVAL_HOURS=24
 4. Karena `must_change_password = 1`, sistem akan langsung meminta ganti password.
    Buat password owner baru yang kuat (minimal 8 karakter) dan unik. Jangan lewati langkah ini.
 5. Setelah masuk Admin:
-   - **Pengaturan**: isi nama usaha, alamat, telepon, footer struk, lebar struk (80mm = 48),
-     jam tutup gym, threshold bonus gym, dan opsi lain sesuai usaha.
-   - **Tier Member**: sesuaikan level, min spend, diskon, poin.
-   - **Produk** & **Menu**: data masih kosong — tambahkan produk (harga, cost, poin, stok) dan menu
-     (varian/add-on) sesuai usaha. Harga contoh Inner Nutrition ada di `database/seeders/CatalogSeeder.php`
-     sebagai referensi.
+   - **Pengaturan Diskon**: atur besar diskon member (25%, 35%, 42%, 50%, dst), minimal belanja,
+     jam tutup gym, akses gym gratis, batas stok menipis, dan opsi KTP. Identitas usaha & struk
+     sudah paten dan tidak perlu diatur lagi dari form.
+   - **Pengaturan Diskon → Atur Besar Diskon Member**: sesuaikan aturan diskon member.
+   - **Produk** & **Menu**: katalog sudah terisi. Produk memakai nama CAPSLOCK; menu langsung berisi
+     harga jual, HPP (modal), dan stok (tanpa varian/add-on). Stok otomatis berkurang saat checkout.
+     Owner juga bisa mengubah diskon langsung dari halaman detail member.
    - **Kasir**: buat akun kasir.
 6. Uji fitur: buka shift → transaksi POS (produk + menu, member/non-member, bayar cash/QRIS/transfer) →
    lihat struk, void transaksi oleh owner, laporan harian/keuangan, export CSV, upload foto KTP
@@ -332,6 +338,10 @@ Jika cPanel paket Anda menyediakan **Cron Jobs**:
   Pantau **Disk Space Usage** di cPanel, jaga pemakaian di bawah 80%.
 - **Update aplikasi** di kemudian hari: build aset di lokal (`npm run build`), siapkan ZIP,
   upload & timpa folder aplikasi (jangan timpa `.env` dan `storage/`), lalu cek log.
+  Jika ada migration baru dan server tidak punya SSH: buka phpMyAdmin → database → tab **Import** →
+  impor file patch SQL di `docs/deploy/` (untuk update 19 Desember 2026: `update-2026-12-19-hosting.sql`),
+  lalu hapus cache config/view jika ada (`bootstrap/cache/*.php` boleh dihapus lewat File Manager).
+  Jika punya SSH: cukup `php artisan migrate --force`.
 - Jika suatu saat upgrade ke **Nimbus Go/Plus** (ada SSH), Anda bisa menjalankan `php artisan optimize`
   (config/route/view cache) dan composer langsung di server. Di Nimbus One, aplikasi tetap berjalan normal
   tanpa cache tersebut.
@@ -351,5 +361,5 @@ Jika cPanel paket Anda menyediakan **Cron Jobs**:
 8. Buat `.env` di `/home/USER/gymherbalife/.env` (template D + `APP_KEY` dari `php artisan key:generate --show`).
 9. Set permission `storage` dan `bootstrap/cache` → 775 recursive; hapus ZIP.
 10. Buka `https://domainanda.com` → login `owner` / `owner123` → ganti password (wajib) →
-    atur Pengaturan, Tier, Produk, Menu, Kasir → uji transaksi.
+    atur Pengaturan Diskon, Produk, Menu, Kasir → uji transaksi.
 11. Opsional: pasang Cron Jobs scheduler; siapkan rutinitas backup.

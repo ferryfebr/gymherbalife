@@ -71,27 +71,27 @@ class TierTest extends TestCase
         $owner = User::factory()->owner()->create();
 
         $this->actingAs($owner)->post(route('admin.tiers.store'), [
-            'name' => 'Tier 1',
-            'level' => 1,
             'min_spend' => 600000,
             'discount_percent' => 22,
             'is_active' => '1',
         ])->assertRedirect(route('admin.tiers.index'));
 
         $tier = MemberTier::query()->where('level', 1)->firstOrFail();
+        $this->assertSame('Diskon 22%', $tier->name);
+        $this->assertSame('Diskon 22%', $tier->discountLabel());
 
         $this->actingAs($owner)->put(route('admin.tiers.update', $tier), [
-            'name' => 'Tier Satu',
-            'level' => 1,
             'min_spend' => 650000,
             'discount_percent' => 23.5,
             'is_active' => '0',
         ])->assertRedirect(route('admin.tiers.index'));
 
         $tier->refresh();
-        $this->assertSame('Tier Satu', $tier->name);
+        $this->assertSame('Diskon 23,5%', $tier->name);
+        $this->assertSame('Diskon 23,5%', $tier->discountLabel());
         $this->assertSame(650000, $tier->min_spend);
         $this->assertSame('23.50', $tier->discount_percent);
+        $this->assertSame(1, $tier->level);
         $this->assertFalse($tier->is_active);
         $this->assertDatabaseHas('activity_logs', ['action' => 'tier.created']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'tier.updated']);

@@ -145,6 +145,57 @@ class CustomerTest extends TestCase
             ->assertSee('0812-0000-0002');
     }
 
+    public function test_owner_can_change_member_discount_from_detail_page(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $discount25 = MemberTier::factory()->create([
+            'name' => 'Diskon 25%',
+            'level' => 1,
+            'min_spend' => 600000,
+            'discount_percent' => 25,
+            'is_active' => true,
+        ]);
+        $discount50 = MemberTier::factory()->create([
+            'name' => 'Diskon 50%',
+            'level' => 2,
+            'min_spend' => 20000000,
+            'discount_percent' => 50,
+            'is_active' => true,
+        ]);
+        $customer = Customer::factory()->create([
+            'created_by' => $owner->id,
+            'is_member' => true,
+            'member_tier_id' => $discount25->id,
+            'member_since' => today(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.members.show', $customer))
+            ->assertOk()
+            ->assertSee('Atur Diskon Member')
+            ->assertSee('Diskon 25%');
+
+        $this->actingAs($owner)->put(route('admin.members.discount.update', $customer), [
+            'member_tier_id' => $discount50->id,
+        ])->assertRedirect(route('admin.members.show', $customer));
+
+        $this->assertSame($discount50->id, $customer->fresh()->member_tier_id);
+        $this->assertDatabaseHas('member_tier_histories', [
+            'customer_id' => $customer->id,
+            'from_tier_id' => $discount25->id,
+            'to_tier_id' => $discount50->id,
+            'reason' => 'manual',
+        ]);
+
+        $this->actingAs($owner)->put(route('admin.members.discount.update', $customer), [
+            'member_tier_id' => '',
+        ])->assertRedirect(route('admin.members.show', $customer));
+
+        $this->assertFalse($customer->fresh()->is_member);
+        $this->assertNull($customer->fresh()->member_tier_id);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'customer.updated']);
+    }
+
     public function test_owner_can_upload_and_view_ktp_privately(): void
     {
         $owner = User::factory()->owner()->create();

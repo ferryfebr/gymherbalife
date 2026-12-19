@@ -20,6 +20,9 @@ class Menu extends Model
     protected $fillable = [
         'name',
         'description',
+        'price',
+        'cost',
+        'stock',
         'is_active',
     ];
 
@@ -29,6 +32,9 @@ class Menu extends Model
     protected function casts(): array
     {
         return [
+            'price' => 'integer',
+            'cost' => 'integer',
+            'stock' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -46,12 +52,14 @@ class Menu extends Model
             ->orderBy('id');
     }
 
-    public function addons(): HasMany
+    public function menuStockMovements(): HasMany
     {
-        return $this->hasMany(MenuOption::class)
-            ->where('kind', MenuOptionKind::Addon->value)
-            ->orderBy('sort_order')
-            ->orderBy('id');
+        return $this->hasMany(MenuStockMovement::class)->latest('created_at')->latest('id');
+    }
+
+    public function transactionItems(): HasMany
+    {
+        return $this->hasMany(TransactionItem::class);
     }
 
     public function scopeSearch(Builder $query, string $term): Builder
@@ -64,8 +72,23 @@ class Menu extends Model
         });
     }
 
-    public function hasActiveVariant(): bool
+    public function scopeLowStock(Builder $query, int $threshold = 5): Builder
     {
-        return $this->variants()->where('is_active', true)->exists();
+        return $query->where('is_active', true)
+            ->where('stock', '<', max(1, $threshold));
+    }
+
+    public function isLowStock(int $threshold = 5): bool
+    {
+        return $this->is_active && $this->stock < max(1, $threshold);
+    }
+
+    public function profitMargin(): float
+    {
+        if ($this->price <= 0) {
+            return 0.0;
+        }
+
+        return round((($this->price - $this->cost) / $this->price) * 100, 1);
     }
 }

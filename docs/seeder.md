@@ -4,9 +4,9 @@ Mengacu ke PRD.md dan mvc.md. Dua jalur: **ProductionSeeder** (aman dijalankan d
 
 ```
 DatabaseSeeder
- ├─ ProductionSeeder   → SettingSeeder, MemberTierSeeder, OwnerSeeder
+ ├─ ProductionSeeder   → SettingSeeder, MemberTierSeeder, OwnerSeeder, CatalogSeeder
  └─ DemoSeeder         → hanya jika app()->environment('local')
-      → DemoCashierSeeder, CatalogSeeder, DemoCustomerSeeder, DemoTransactionSeeder
+      → DemoCashierSeeder, DemoCustomerSeeder, DemoTransactionSeeder
 ```
 
 Aturan umum:
@@ -34,39 +34,18 @@ Hanya membuat key yang belum ada.
 | `allow_negative_stock` | `0` | |
 | `ktp_required` | `0` | |
 
-## 2. MemberTierSeeder — 4 tier
+## 2. MemberTierSeeder — 4 aturan diskon
 
-> Semua angka di bawah **dummy**. Owner mengubahnya di **Admin → Tier Member** setelah sistem jalan.
+> Nama tier sekarang langsung memakai besar diskon. Owner mengubahnya di **Admin → Pengaturan → Atur Diskon Member**.
 
 | level | name | min_spend (Rp) | discount_percent |
 |---|---|---|---|
-| 1 | Tier 1 | 600.000 | 25 |
-| 2 | Tier 2 | 3.000.000 | 35 |
-| 3 | Tier 3 | 9.000.000 | 42 |
-| 4 | Tier 4 | 20.000.000 | 50 |
+| 1 | Diskon 25% | 600.000 | 25 |
+| 2 | Diskon 35% | 3.000.000 | 35 |
+| 3 | Diskon 42% | 9.000.000 | 42 |
+| 4 | Diskon 50% | 20.000.000 | 50 |
 
-Kolom `is_active = true`. Di UI Pengaturan tier tampilkan banner: "Angka awal adalah contoh, silakan sesuaikan."
-
-```php
-class MemberTierSeeder extends Seeder
-{
-    public function run(): void
-    {
-        $tiers = [
-            [1, 'Tier 1',    600_000, 25],
-            [2, 'Tier 2',  3_000_000, 35],
-            [3, 'Tier 3',  9_000_000, 42],
-            [4, 'Tier 4', 20_000_000, 50],
-        ];
-        foreach ($tiers as [$level, $name, $min, $pct]) {
-            MemberTier::firstOrCreate(
-                ['level' => $level],
-                ['name' => $name, 'min_spend' => $min, 'discount_percent' => $pct, 'is_active' => true]
-            );
-        }
-    }
-}
-```
+Kolom `is_active = true`. Nama tier otomatis mengikuti besar diskon saat disimpan dari halaman admin.
 
 ## 3. OwnerSeeder
 
@@ -95,59 +74,61 @@ class OwnerSeeder extends Seeder
 
 ### CatalogSeeder — produk
 
-Harga retail mengikuti daftar harga Inner Nutrition **16 Desember 2026**; `cost` diisi harga kolom diskon 50%.
+Nama produk disimpan **HURUF BESAR (CAPSLOCK)**. Harga retail mengikuti daftar harga Inner Nutrition **16 Desember 2026**. Modal (HPP) dan stok sengaja dikosongkan (0) dulu; owner mengisinya lewat halaman Produk.
 
-| Nama | VP | Harga retail | Cost (50%) | Stok |
+| Nama | VP | Harga retail | Cost | Stok |
 |---|---|---|---|---|
-| F1 - Shake | 23,95 | 625.710 | 345.821 | 20 |
-| F2 - Multivitamin | 24,70 | 669.660 | 364.691 | 15 |
-| F3 - PPP | 17,95 | 587.300 | 319.791 | 12 |
-| NRG Instan Tea | 14,75 | 386.500 | 210.456 | 30 |
-| Herbal Concentrate HC Honey Ginger | 21,50 | 588.740 | 320.624 | 12 |
-| Green Tea Pomegranate | 28,25 | 766.120 | 417.194 | 10 |
-| Herbal Aloe Cont. Ori/Mango/Mandarin | 24,95 | 576.200 | 313.797 | 15 |
-| Nutrition Active | 21,95 | 601.070 | 327.284 | 10 |
-| Cell-U-Loss | 15,75 | 352.090 | 191.753 | 15 |
-| Herbalifeline 1000 | 25,75 | 723.610 | 394.050 | 8 |
-| Mixed Fiber - Apple | 22,95 | 517.150 | 281.607 | 10 |
-| Niteworks | 29,90 | 924.300 | 503.330 | 8 |
-| Collagen Plus Powder | 43,55 | 1.258.410 | 685.259 | 6 |
-| Immunoturmeric | 22,30 | 592.070 | 322.400 | 8 |
-| ImmuLift | 26,50 | 694.530 | 378.732 | 6 |
-| Sharppearmint | 15,75 | 151.790 | 81.922 | 10 |
-| H24 - RS Pro | 39,65 | 1.370.960 | 819.624 | 4 |
+| F1 SHAKE | 23,95 | 625.710 | 0 | 0 |
+| F2 MULTIVITAMIN | 24,70 | 669.660 | 0 | 0 |
+| F3 PPP | 17,95 | 587.300 | 0 | 0 |
+| NRG INSTANT TEA | 14,75 | 386.500 | 0 | 0 |
+| HERBAL CONCENTRATE HC HONEY GINGER | 21,50 | 588.740 | 0 | 0 |
+| GREEN TEA POMEGRANATE | 28,25 | 766.120 | 0 | 0 |
+| HERBAL ALOE CONT. ORI/MANGO/MANDARIN | 24,95 | 576.200 | 0 | 0 |
+| NUTRITION ACTIVE | 21,95 | 601.070 | 0 | 0 |
+| CELL-U-LOSS | 15,75 | 352.090 | 0 | 0 |
+| HERBALIFELINE 1000 | 25,75 | 723.610 | 0 | 0 |
+| MIXED FIBER APPLE | 22,95 | 517.150 | 0 | 0 |
+| NITEWORKS | 29,90 | 924.300 | 0 | 0 |
+| COLLAGEN PLUS POWDER | 43,55 | 1.258.410 | 0 | 0 |
+| IMMUNO TURMERIC | 22,30 | 592.070 | 0 | 0 |
+| IMMU LIFT | 26,50 | 694.530 | 0 | 0 |
+| SHARPSPEARMINT | 15,75 | 191.760 | 0 | 0 |
+| H24 RS PRO | 39,65 | 1.370.960 | 0 | 0 |
 
-### CatalogSeeder — menu dummy
+### CatalogSeeder — menu Darling Team
 
-**Menu "Paket Shake + Teh (Contoh)"**
-| kind | name | price |
-|---|---|---|
-| variant | Paket Shake + Teh | 40.000 |
-| variant | Shake saja | 28.000 |
-| variant | Teh saja | 15.000 |
-| addon | Extra Protein | 8.000 |
-| addon | Tambah Es | 2.000 |
+Menu tidak memakai varian/add-on. Setiap menu langsung punya harga jual, HPP (modal), dan stok. Modal dan stok awal sengaja dikosongkan (0) dulu; owner mengisinya lewat halaman Menu.
 
-**Menu "Teh Herbal (Contoh)"**
-| kind | name | price |
-|---|---|---|
-| variant | Teh Regular | 15.000 |
-| variant | Teh Large | 20.000 |
-| addon | Tambah Madu | 3.000 |
+| Menu | Harga Jual | Modal (HPP) | Stok awal |
+|---|---|---|---|
+| Paket Sarapan | 70.000 | 0 | 0 |
+| Paket 10 Hari | 650.000 | 0 | 0 |
+| Smoothies | 55.000 | 0 | 0 |
+| Power Drink | 35.000 | 0 | 0 |
+| Fat Killer / Jet Drink | 50.000 | 0 | 0 |
+| Beauty Drink | 60.000 | 0 | 0 |
+| Nutrisi Jantung | 65.000 | 0 | 0 |
+| Protein Waffle | 63.000 | 0 | 0 |
+| Paket Protein Dimsum | 65.000 | 0 | 0 |
+| Dimsum | 60.000 | 0 | 0 |
+| Imunitas Booster | 50.000 | 0 | 0 |
+| Sport Nutrition | 70.000 | 0 | 0 |
+| RS Pro 10 Hari | 700.000 | 0 | 0 |
 
 ### DemoCustomerSeeder
 
 | Nama | HP | Kondisi |
 |---|---|---|
 | Budi Contoh | 6281200000001 | Non-member, spend 0 |
-| Sari Contoh | 6281200000002 | Member Tier 1, opening_spend 600.000 |
-| Andi Contoh | 6281200000003 | Member Tier 3, opening_spend 9.500.000 (member lama) |
+| Sari Contoh | 6281200000002 | Member Diskon 25%, opening_spend 600.000 |
+| Andi Contoh | 6281200000003 | Member Diskon 42%, opening_spend 9.500.000 (member lama) |
 | Dewi Contoh | 6281200000004 | Non-member, spend 550.000 (hampir jadi member) |
 
 Isi `member_tier_histories` dengan reason `import` untuk member lama.
 
 ### DemoTransactionSeeder
-Buat ±40 transaksi 30 hari terakhir **lewat `CheckoutService`** (bukan insert langsung) agar spend, tier, pass gym, stok, dan log ikut tervalidasi. Variasikan: member/non-member, produk/menu/campuran, tiga metode bayar, 2 transaksi di-void.
+Buat ±40 transaksi 30 hari terakhir **lewat `CheckoutService`** (bukan insert langsung) agar spend, tier, pass gym, stok, dan log ikut tervalidasi. Variasikan: member/non-member, produk/menu/campuran, tiga metode bayar, 2 transaksi di-void. Karena katalog produksi berstok 0, seeder demo lokal mengisi stok sementara lebih dulu agar transaksi demo bisa berjalan.
 
 ---
 
@@ -160,6 +141,7 @@ php artisan migrate:fresh --seed
 # Server produksi (hanya data dasar)
 php artisan migrate --force
 php artisan db:seed --class=ProductionSeeder --force
+# ProductionSeeder sekarang ikut mengisi katalog produk & menu Darling Team (idempoten, tidak menimpa data yang sudah ada)
 # ganti password owner setelah login pertama
 ```
 

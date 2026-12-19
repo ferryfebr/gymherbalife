@@ -22,12 +22,6 @@ window.posApp = (items = [], settings = {}) => ({
     quickErrors: '',
     quickForm: { name: '', phone: '' },
 
-    menuOpen: false,
-    selectedMenu: null,
-    menuVariantId: null,
-    menuAddonIds: [],
-    menuQty: 1,
-
     paymentStatus: 'paid',
     paymentMethod: 'cash',
     amountPaid: '',
@@ -44,8 +38,8 @@ window.posApp = (items = [], settings = {}) => ({
         return this.items.filter((item) => {
             const matchesType = this.filter === 'all' || item.type === this.filter;
             const matchesTerm = term === ''
-                || item.name.toLowerCase().includes(term)
-                || (item.description ?? '').toLowerCase().includes(term);
+                || String(item.name ?? '').toLowerCase().includes(term)
+                || String(item.description ?? '').toLowerCase().includes(term);
 
             return matchesType && matchesTerm;
         });
@@ -115,39 +109,13 @@ window.posApp = (items = [], settings = {}) => ({
         return true;
     },
 
-    get selectedVariant() {
-        if (!this.selectedMenu) {
-            return null;
-        }
-
-        return this.selectedMenu.variants.find((variant) => Number(variant.id) === Number(this.menuVariantId)) ?? null;
-    },
-
-    get selectedAddons() {
-        if (!this.selectedMenu) {
-            return [];
-        }
-
-        return this.selectedMenu.addons.filter((addon) => this.menuAddonIds.includes(Number(addon.id)));
-    },
-
-    get menuPreviewTotal() {
-        if (!this.selectedVariant) {
-            return 0;
-        }
-
-        const addonTotal = this.selectedAddons.reduce((total, addon) => total + Number(addon.price), 0);
-
-        return (Number(this.selectedVariant.price) + addonTotal) * Math.max(1, Number(this.menuQty) || 1);
-    },
-
     formatMoney(value) {
         return money(value);
     },
 
     lineData(line) {
-        const subtotal = (Number(line.unitPrice) + Number(line.addonsPrice)) * line.qty;
-        const percent = line.type === 'product' ? this.discountPercent : 0;
+        const subtotal = Number(line.unitPrice) * line.qty;
+        const percent = this.discountPercent;
         const discount = Math.round(subtotal * percent / 100);
 
         return {
@@ -157,100 +125,47 @@ window.posApp = (items = [], settings = {}) => ({
         };
     },
 
-    canAddProduct(item) {
-        return Number(item.stock) > 0;
+    cartQty(item) {
+        const key = this.itemKey(item);
+
+        return this.cart.find((line) => line.key === key)?.qty ?? 0;
     },
 
-    addProduct(item) {
-        if (!this.canAddProduct(item)) {
+    itemKey(item) {
+        return `${item.type === 'product' ? 'p' : 'm'}-${item.id}`;
+    },
+
+    canAddItem(item) {
+        return Number(item.stock) > this.cartQty(item);
+    },
+
+    addItem(item) {
+        if (!this.canAddItem(item)) {
             return;
         }
 
-        const key = `p-${item.id}`;
+        const key = this.itemKey(item);
         const existing = this.cart.find((line) => line.key === key);
 
         if (existing) {
-            if (existing.qty < Number(item.stock)) {
-                existing.qty++;
-            }
+            existing.qty++;
 
             return;
         }
 
         this.cart.push({
             key,
-            type: 'product',
+            type: item.type,
             id: item.id,
             name: item.name,
-            variantId: null,
-            variantName: null,
-            addons: [],
-            addonsPrice: 0,
             unitPrice: Number(item.price),
             qty: 1,
             stock: Number(item.stock),
         });
     },
 
-    openMenu(menu) {
-        this.selectedMenu = menu;
-        this.menuVariantId = menu.variants[0]?.id ?? null;
-        this.menuAddonIds = [];
-        this.menuQty = 1;
-        this.menuOpen = true;
-    },
-
-    toggleAddon(addonId) {
-        const id = Number(addonId);
-
-        if (this.menuAddonIds.includes(id)) {
-            this.menuAddonIds = this.menuAddonIds.filter((item) => item !== id);
-        } else {
-            this.menuAddonIds.push(id);
-        }
-    },
-
-    addMenuToCart() {
-        if (!this.selectedMenu || !this.selectedVariant) {
-            return;
-        }
-
-        const variant = this.selectedVariant;
-        const addons = this.selectedAddons.map((addon) => ({
-            id: Number(addon.id),
-            name: addon.name,
-            price: Number(addon.price),
-        }));
-        const addonIds = addons.map((addon) => addon.id).sort((a, b) => a - b);
-        const key = `m-${this.selectedMenu.id}-v${variant.id}-a${addonIds.join('-')}`;
-        const addonsPrice = addons.reduce((total, addon) => total + addon.price, 0);
-        const qty = Math.max(1, Number(this.menuQty) || 1);
-        const existing = this.cart.find((line) => line.key === key);
-
-        if (existing) {
-            existing.qty += qty;
-        } else {
-            this.cart.push({
-                key,
-                type: 'menu',
-                id: this.selectedMenu.id,
-                name: this.selectedMenu.name,
-                variantId: Number(variant.id),
-                variantName: variant.name,
-                addons,
-                addonsPrice,
-                unitPrice: Number(variant.price),
-                qty,
-                stock: null,
-            });
-        }
-
-        this.menuOpen = false;
-        this.tab = 'cart';
-    },
-
     increment(line) {
-        if (line.type === 'product' && line.qty >= line.stock) {
+        if (line.qty >= line.stock) {
             return;
         }
 
@@ -260,6 +175,7 @@ window.posApp = (items = [], settings = {}) => ({
     decrement(line) {
         if (line.qty <= 1) {
             this.removeLine(line);
+
             return;
         }
 
@@ -285,6 +201,7 @@ window.posApp = (items = [], settings = {}) => ({
 
         if (term.length < 2) {
             this.customerResults = [];
+
             return;
         }
 
@@ -331,6 +248,7 @@ window.posApp = (items = [], settings = {}) => ({
 
             if (!response.ok) {
                 this.quickErrors = this.collectErrors(data);
+
                 return;
             }
 
@@ -338,7 +256,7 @@ window.posApp = (items = [], settings = {}) => ({
             this.quickOpen = false;
             this.tab = 'cart';
         } catch {
-            this.quickErrors = 'Customer gagal disimpan. Coba lagi.';
+            this.quickErrors = 'Pelanggan gagal disimpan. Coba lagi.';
         } finally {
             this.quickSubmitting = false;
         }
@@ -361,19 +279,11 @@ window.posApp = (items = [], settings = {}) => ({
     },
 
     payload() {
-        const items = this.cart.map((line) => {
-            if (line.type === 'product') {
-                return { type: 'product', id: line.id, qty: line.qty };
-            }
-
-            return {
-                type: 'menu',
-                id: line.id,
-                qty: line.qty,
-                variant_id: line.variantId,
-                addon_ids: line.addons.map((addon) => addon.id),
-            };
-        });
+        const items = this.cart.map((line) => ({
+            type: line.type,
+            id: line.id,
+            qty: line.qty,
+        }));
 
         const payload = {
             client_token: this.clientToken(),
@@ -402,6 +312,16 @@ window.posApp = (items = [], settings = {}) => ({
         return `pos-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     },
 
+    deductLocalStock() {
+        this.cart.forEach((line) => {
+            const item = this.items.find((candidate) => candidate.type === line.type && Number(candidate.id) === Number(line.id));
+
+            if (item) {
+                item.stock = Math.max(0, Number(item.stock) - line.qty);
+            }
+        });
+    },
+
     async submitCheckout() {
         if (!this.canCheckout) {
             return;
@@ -424,9 +344,11 @@ window.posApp = (items = [], settings = {}) => ({
 
             if (!response.ok) {
                 this.errorMessage = this.collectErrors(data);
+
                 return;
             }
 
+            this.deductLocalStock();
             this.success = data.transaction;
             this.successOpen = true;
             this.cart = [];
@@ -464,10 +386,7 @@ window.posApp = (items = [], settings = {}) => ({
 
     closeModals() {
         this.quickOpen = false;
-        this.menuOpen = false;
         this.successOpen = false;
         this.printSuccessOpen = false;
     },
 });
-
-

@@ -10,6 +10,7 @@ use App\Models\MemberTierHistory;
 use App\Services\ActivityLogger;
 use App\Services\KtpStorage;
 use App\Services\PhoneNormalizer;
+use App\Services\SettingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -142,6 +143,7 @@ class MemberController extends Controller
 
         return view('admin.members.show', [
             'customer' => $customer,
+            'tiers' => MemberTier::query()->orderBy('level')->get(),
             'transactions' => $customer->transactions()->latest('paid_at')->latest('id')->limit(20)->get(),
             'unpaidTotal' => (int) $customer->transactions()
                 ->where('status', 'completed')
@@ -223,6 +225,55 @@ class MemberController extends Controller
         return redirect()
             ->route('admin.members.show', $customer)
             ->with('status', 'Data customer berhasil diperbarui.');
+    }
+
+    public function updateDiscount(
+        Request $request,
+        Customer $customer,
+        SettingService $settings,
+        ActivityLogger $logger
+    ): RedirectResponse {
+        $data = $request->validate([
+            'member_tier_id' => ['nullable', 'integer', 'exists:member_tiers,id'],
+        ]);
+
+        $tierId = isset($data['member_tier_id']) ? (int) $data['member_tier_id'] : null;
+        $tier = $tierId === null ? null : MemberTier::query()->findOrFail($tierId);
+
+        if ($tier !== null && $settings->boolean('ktp_required') && $customer->ktp_photo_path === null) {
+            return redirect()
+                ->route('admin.members.show', $customer)
+                ->with('error', 'Unggah foto KTP terlebih dahulu sebelum memberi diskon member.');
+        }
+
+        $oldTierId = $customer->member_tier_id;
+
+        DB::transaction(function () use ($customer, $tier, $oldTierId, $request, $logger) {
+            $customer->update([
+                'is_member' => $tier !== null,
+                'member_tier_id' => $tier?->id,
+                'member_since' => $tier === null ? null : ($customer->member_since ?? today()),
+            ]);
+
+            if ($tier !== null && $oldTierId !== $tier->id) {
+                MemberTierHistory::create([
+                    'customer_id' => $customer->id,
+                    'from_tier_id' => $oldTierId,
+                    'to_tier_id' => $tier->id,
+                    'reason' => TierChangeReason::Manual,
+                    'changed_by' => $request->user()->id,
+                    'created_at' => now(),
+                ]);
+            }
+
+            $logger->log('customer.updated', $customer, 'Diskon member diubah');
+        });
+
+        return redirect()
+            ->route('admin.members.show', $customer)
+            ->with('status', $tier === null
+                ? 'Diskon member dihapus.'
+                : "Diskon member berhasil diatur ke {$tier->discountLabel()}.");
     }
 
     public function destroy(

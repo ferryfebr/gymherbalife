@@ -3,10 +3,8 @@
 namespace App\Services;
 
 use App\Enums\ItemType;
-use App\Enums\MenuOptionKind;
 use App\Models\Customer;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Models\Product;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +13,7 @@ class PricingService
     public function __construct(private readonly SettingService $settings) {}
 
     /**
-     * @param  array<int, array{type: string, id: int, qty: int, variant_id?: int|null, addon_ids?: array<int, int>}>  $items
+     * @param  array<int, array{type: string, id: int, qty: int}>  $items
      * @return array<string, mixed>
      */
     public function price(array $items, ?Customer $customer): array
@@ -44,7 +42,6 @@ class PricingService
             ->keyBy('id');
 
         $menus = Menu::query()
-            ->with(['options' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')])
             ->whereIn('id', $menuIds)
             ->get()
             ->keyBy('id');
@@ -96,50 +93,15 @@ class PricingService
                     ]);
                 }
 
-                $activeOptions = $menu->options->where('is_active', true)->values();
-                $variantIdInput = isset($item['variant_id']) ? (int) $item['variant_id'] : null;
-
-                $variant = $variantIdInput === null
-                    ? null
-                    : $activeOptions->first(fn (MenuOption $option) => $option->id === $variantIdInput
-                        && $option->kind === MenuOptionKind::Variant);
-
-                if ($variant === null) {
-                    throw ValidationException::withMessages([
-                        'items' => "Pilih varian aktif untuk menu {$menu->name}.",
-                    ]);
-                }
-
-                $addonIds = collect($item['addon_ids'] ?? [])
-                    ->map(fn ($addonId) => (int) $addonId)
-                    ->unique()
-                    ->values();
-
-                $addons = $addonIds->map(function (int $addonId) use ($activeOptions, $menu) {
-                    $addon = $activeOptions->first(fn (MenuOption $option) => $option->id === $addonId
-                        && $option->kind === MenuOptionKind::Addon);
-
-                    if ($addon === null) {
-                        throw ValidationException::withMessages([
-                            'items' => "Add-on tidak valid untuk menu {$menu->name}.",
-                        ]);
-                    }
-
-                    return [
-                        'menu_option_id' => $addon->id,
-                        'name_snapshot' => $addon->name,
-                        'price' => $addon->price,
-                        'cost_price' => $addon->cost,
-                    ];
-                })->all();
-
                 $name = $menu->name;
-                $unitPrice = $variant->price;
-                $unitCost = $variant->cost;
-                $discountable = false;
+                $unitPrice = $menu->price;
+                $unitCost = $menu->cost;
+                $variant = null;
+                $addons = [];
+                $discountable = true;
                 $productId = null;
                 $menuId = $menu->id;
-                $variantId = $variant->id;
+                $variantId = null;
                 $unitPoints = 0;
             }
 

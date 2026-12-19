@@ -25,7 +25,7 @@ class DemoCustomerSeeder extends Seeder
         $tierThree = MemberTier::query()->where('level', 3)->first();
 
         if ($tierOne === null || $tierThree === null) {
-            throw new RuntimeException('Tier 1 dan Tier 3 harus tersedia sebelum DemoCustomerSeeder.');
+            throw new RuntimeException('Diskon 25% dan Diskon 42% harus tersedia sebelum DemoCustomerSeeder.');
         }
 
         $customers = [

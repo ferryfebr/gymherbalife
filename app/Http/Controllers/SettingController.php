@@ -32,7 +32,7 @@ class SettingController extends Controller
         $changes = [];
 
         DB::transaction(function () use ($data, $settings, $request, &$changes): void {
-            foreach (SettingService::KEYS as $key) {
+            foreach (SettingService::EDITABLE_KEYS as $key) {
                 $old = (string) $settings->get($key);
                 $new = (string) ($data[$key] ?? '');
 

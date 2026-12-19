@@ -4,10 +4,17 @@ namespace Tests\Feature;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\ActivityLog;
+use App\Models\Customer;
+use App\Models\MemberTier;
+use App\Models\Menu;
 use App\Models\Product;
+use App\Models\Shift;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\CheckoutData;
 use App\Services\CheckoutService;
+use App\Services\CsvExporter;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -43,14 +50,17 @@ class ExportWhiteboxTest extends TestCase
 
         $this->assertCount(15, $header);
         $this->assertCount(15, $row);
-        $this->assertSame('Status bayar', $header[10]);
-        $this->assertSame('Metode', $header[11]);
-        $this->assertSame('Status', $header[12]);
-        $this->assertSame('Pass gym', $header[13]);
-        $this->assertSame('Alasan void', $header[14]);
+        $this->assertSame('No. Invoice', $header[0]);
+        $this->assertSame('Subtotal (Rp)', $header[6]);
+        $this->assertSame('Status Pembayaran', $header[10]);
+        $this->assertSame('Metode Pembayaran', $header[11]);
+        $this->assertSame('Status Transaksi', $header[12]);
+        $this->assertSame('Pass Gym', $header[13]);
+        $this->assertSame('Alasan Batal', $header[14]);
         $this->assertSame('Lunas', $row[10]);
         $this->assertSame('Tunai', $row[11]);
         $this->assertSame('Selesai', $row[12]);
+        $this->assertMatchesRegularExpression('#^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$#', $row[1]);
     }
 
     public function test_transactions_csv_applies_payment_status_filter(): void
@@ -125,6 +135,151 @@ class ExportWhiteboxTest extends TestCase
         $this->assertStringContainsString('INV-TEST-0505', $content);
     }
 
+    public function test_all_export_types_return_tidy_csv_with_matching_columns(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $cashier = User::factory()->cashier()->create();
+        $shift = Shift::create([
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
+            'opening_cash' => 50000,
+            'status' => 'open',
+        ]);
+        $tier = MemberTier::create([
+            'name' => 'Diskon 25%',
+            'level' => 1,
+            'min_spend' => 600000,
+            'discount_percent' => 25,
+            'is_active' => true,
+        ]);
+        $customer = Customer::factory()->create([
+            'name' => 'Member Ekspor',
+            'phone' => '6281200000099',
+            'is_member' => true,
+            'member_tier_id' => $tier->id,
+            'opening_spend' => 600000,
+            'lifetime_spend' => 600000,
+            'member_since' => today(),
+            'created_by' => $owner->id,
+        ]);
+        $product = Product::factory()->create(['name' => 'PRODUK EKSPOR', 'price' => 100000, 'stock' => 10]);
+        $menu = Menu::factory()->create(['name' => 'Menu Ekspor', 'price' => 50000, 'cost' => 0, 'stock' => 10, 'is_active' => true]);
+
+        app(CheckoutService::class)->complete(
+            new CheckoutData(
+                clientToken: Str::uuid()->toString(),
+                items: [
+                    ['type' => 'product', 'id' => $product->id, 'qty' => 1],
+                    ['type' => 'menu', 'id' => $menu->id, 'qty' => 1],
+                ],
+                paymentMethod: PaymentMethod::Cash,
+                customerId: $customer->id,
+                amountPaid: 150000,
+                shiftId: $shift->id,
+            ),
+            $cashier
+        );
+
+        ActivityLog::create([
+            'user_id' => $owner->id,
+            'action' => 'product.updated',
+            'description' => "Catatan baris pertama\nbaris kedua",
+            'ip_address' => '127.0.0.1',
+            'created_at' => now(),
+        ]);
+
+        $types = ['transactions', 'members', 'daily', 'top-products', 'activity-logs', 'stock'];
+
+        foreach ($types as $type) {
+            $response = $this->actingAs($owner)->get(route('admin.export', [
+                'type' => $type,
+                'preset' => 'month',
+            ]));
+
+            $response->assertOk();
+            $response->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+
+            $content = $response->streamedContent();
+            $this->assertStringStartsWith("\xEF\xBB\xBF", $content, "BOM hilang pada ekspor {$type}");
+            $this->assertStringContainsString("\r\n", $content, "Baris CSV {$type} harus CRLF");
+
+            $lines = preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
+            $header = str_getcsv($lines[0]);
+
+            $this->assertGreaterThanOrEqual(3, count($header), "Header {$type} tidak lengkap");
+
+            foreach ($lines as $line) {
+                $this->assertCount(count($header), str_getcsv($line), "Jumlah kolom tidak sama pada ekspor {$type}");
+            }
+
+            if ($type === 'transactions') {
+                $this->assertStringContainsString('Diskon 25%', $content);
+                $this->assertStringContainsString('150000', $content);
+            }
+
+            if ($type === 'members') {
+                $this->assertStringContainsString('Member Ekspor', $content);
+                $this->assertStringContainsString('Diskon 25%', $content);
+                $this->assertStringContainsString('0812-0000-0099', $content);
+            }
+
+            if ($type === 'top-products') {
+                $this->assertStringContainsString('PRODUK EKSPOR', $content);
+            }
+
+            if ($type === 'activity-logs') {
+                $this->assertStringContainsString('Produk diubah', $content);
+                $this->assertStringContainsString('Catatan baris pertama baris kedua', $content);
+            }
+
+            if ($type === 'stock') {
+                $this->assertStringContainsString('PRODUK EKSPOR', $content);
+                $this->assertStringContainsString('Menu Ekspor', $content);
+                $this->assertStringContainsString('Terjual', $content);
+            }
+        }
+    }
+
+    public function test_shift_export_is_tidy_and_forbidden_for_cashier(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $cashier = User::factory()->cashier()->create();
+        Shift::create([
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
+            'opening_cash' => 50000,
+            'status' => 'open',
+        ]);
+
+        $response = $this->actingAs($owner)->get(route('admin.shifts.export'));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+
+        $lines = preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
+        $header = str_getcsv($lines[0]);
+        $row = str_getcsv($lines[1]);
+
+        $this->assertSame('Waktu Buka', $header[0]);
+        $this->assertSame('Kas Awal (Rp)', $header[3]);
+        $this->assertCount(count($header), $row);
+        $this->assertMatchesRegularExpression('#^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$#', $row[0]);
+        $this->assertSame('50000', $row[3]);
+
+        $this->actingAs($cashier)
+            ->get(route('admin.shifts.export'))
+            ->assertForbidden();
+    }
+
+    public function test_csv_exporter_keeps_cells_on_one_line(): void
+    {
+        $csv = app(CsvExporter::class);
+
+        $this->assertSame('baris satu baris dua', $csv->sanitize("baris satu\r\nbaris dua"));
+        $this->assertSame("'=1+1", $csv->sanitize('=1+1'));
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      */
@@ -133,7 +288,7 @@ class ExportWhiteboxTest extends TestCase
         int $productId,
         PaymentStatus $status,
         array $overrides = []
-    ): \App\Models\Transaction {
+    ): Transaction {
         // Helper mengembalikan transaksi yang baru dibuat lewat service resmi.
         return app(CheckoutService::class)->complete(
             new CheckoutData(

@@ -17,7 +17,7 @@ class EnsureShiftOpen
         $shift = $user === null ? null : $this->shifts->activeFor($user);
 
         $message = match (true) {
-            $shift === null => 'Buka shift dan isi kas awal sebelum memakai kasir.',
+            $shift === null => 'Buka shift dan isi kas awal sebelum mulai jualan.',
             ! $shift->isFromToday() => 'Shift kemarin belum ditutup. Tutup shift terlebih dahulu.',
             default => null,
         };

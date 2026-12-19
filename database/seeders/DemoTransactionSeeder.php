@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\MenuOptionKind;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\Role;
@@ -31,14 +30,10 @@ class DemoTransactionSeeder extends Seeder
         }
 
         $customers = Customer::query()->orderBy('id')->get();
-        $menus = Menu::query()
-            ->with(['options' => fn ($query) => $query->where('is_active', true)])
-            ->where('is_active', true)
-            ->get()
-            ->filter(fn (Menu $menu) => $menu->options
-                ->where('kind', MenuOptionKind::Variant)
-                ->isNotEmpty())
-            ->values();
+
+        // Stok katalog produksi sengaja dikosongkan; untuk data demo lokal beri stok sementara.
+        Product::query()->where('stock', '<=', 0)->update(['stock' => 100]);
+        Menu::query()->where('stock', '<=', 0)->update(['stock' => 50]);
 
         $checkout = app(CheckoutService::class);
         $pricing = app(PricingService::class);
@@ -69,29 +64,20 @@ class DemoTransactionSeeder extends Seeder
                 }
             }
 
-            if ($scenario !== 0 && $menus->isNotEmpty()) {
-                $menu = $menus[$i % $menus->count()];
-                $variants = $menu->options
-                    ->where('kind', MenuOptionKind::Variant)
-                    ->values();
-                $addons = $menu->options
-                    ->where('kind', MenuOptionKind::Addon)
-                    ->values();
+            if ($scenario !== 0) {
+                $availableMenus = Menu::query()
+                    ->where('is_active', true)
+                    ->where('stock', '>', 0)
+                    ->orderBy('id')
+                    ->get();
 
-                if ($variants->isNotEmpty()) {
-                    $variant = $variants[$i % $variants->count()];
-                    $addonIds = $addons
-                        ->take($i % 3)
-                        ->pluck('id')
-                        ->map(fn ($id) => (int) $id)
-                        ->all();
+                if ($availableMenus->isNotEmpty()) {
+                    $menu = $availableMenus[$i % $availableMenus->count()];
 
                     $items[] = [
                         'type' => 'menu',
                         'id' => $menu->id,
                         'qty' => 1,
-                        'variant_id' => $variant->id,
-                        'addon_ids' => $addonIds,
                     ];
                 }
             }

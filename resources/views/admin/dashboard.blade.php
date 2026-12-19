@@ -1,15 +1,22 @@
 @extends('layouts.app')
 
-@section('header_heading', 'Dashboard')
+@section('header_heading', 'Beranda')
 
 @section('content')
     <div class="space-y-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-ink">Dashboard</h1>
-                <p class="mt-1 text-sm text-ink-muted">Ringkasan penjualan dan kondisi usaha.</p>
+                <h1 class="text-2xl font-bold text-ink">Beranda</h1>
+                <p class="mt-1 text-base text-ink-muted">Ringkasan penjualan dan kondisi usaha.</p>
             </div>
             <p class="text-sm text-ink-faint">{{ $from }} sampai {{ $to }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <a href="{{ route('pos.index') }}" class="btn-primary min-h-14 text-lg">Buka Kasir</a>
+            <a href="{{ route('admin.members.create') }}" class="btn-secondary min-h-14">Tambah Member</a>
+            <a href="{{ route('admin.tiers.index') }}" class="btn-secondary min-h-14">Atur Diskon</a>
+            <a href="{{ route('shifts.index') }}" class="btn-secondary min-h-14">Shift</a>
         </div>
 
         <x-date-range-filter :action="route('admin.dashboard')" :from="$from" :to="$to" :preset="$preset" />
@@ -88,13 +95,16 @@
                     </div>
                 </div>
                 <div class="divide-y divide-line">
-                    @forelse ($metrics['low_stock'] as $product)
-                        <div class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                            <p class="font-medium text-ink">{{ $product->name }}</p>
-                            <p class="font-semibold tabular-nums text-warn">Sisa {{ $product->stock }}</p>
+                    @forelse ($metrics['low_stock'] as $item)
+                        <div class="flex items-center justify-between gap-3 px-5 py-3 text-base">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-ink">{{ $item->name }}</p>
+                                <p class="text-sm text-ink-faint">{{ $item->type }}</p>
+                            </div>
+                            <p class="shrink-0 font-semibold tabular-nums text-warn">Sisa {{ $item->stock }}</p>
                         </div>
                     @empty
-                        <p class="px-5 py-6 text-center text-sm text-ink-muted">Semua stok aman.</p>
+                        <p class="px-5 py-6 text-center text-base text-ink-muted">Semua stok aman.</p>
                     @endforelse
                 </div>
             </section>

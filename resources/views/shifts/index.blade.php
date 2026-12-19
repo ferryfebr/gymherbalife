@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('header_heading', 'Shift kasir')
+@section('header_heading', 'Shift')
 
 @section('title', 'Shift')
 
@@ -8,8 +8,8 @@
     <div class="space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-ink">Shift</h1>
-                <p class="mt-1 text-sm text-ink-muted">Buka shift sebelum memakai kasir. Tutup shift dengan menghitung kas tunai.</p>
+                <h1 class="text-2xl font-bold text-ink">Shift</h1>
+                <p class="mt-1 text-base text-ink-muted">Buka shift sebelum mulai jualan. Tutup shift setelah menghitung uang tunai di laci.</p>
             </div>
             @if (auth()->user()->isOwner())
                 <a href="{{ route('admin.shifts.export', request()->query()) }}" class="btn-secondary">Ekspor CSV</a>
@@ -21,7 +21,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base font-semibold text-ink">Shift sedang terbuka</h2>
+                            <h2 class="text-lg font-semibold text-ink">Shift sedang terbuka</h2>
                             <x-badge tone="brand">Buka</x-badge>
                         </div>
                         <p class="mt-1 text-sm text-ink-muted">
@@ -65,13 +65,13 @@
                         @enderror
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="btn-primary">Tutup shift</button>
+                        <button type="submit" class="btn-primary">Tutup Shift</button>
                     </div>
                 </form>
             </section>
         @else
             <section class="card p-5">
-                <h2 class="text-base font-semibold text-ink">Buka shift</h2>
+                <h2 class="text-lg font-semibold text-ink">Buka Shift</h2>
                 <p class="mt-1 text-sm text-ink-muted">Masukkan jumlah uang tunai awal di kas.</p>
 
                 <form method="POST" action="{{ route('shifts.open') }}" class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,240px)_auto] sm:items-end">
@@ -84,7 +84,7 @@
                             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                         @enderror
                     </div>
-                    <button type="submit" class="btn-primary">Buka shift</button>
+                    <button type="submit" class="btn-primary">Buka Shift</button>
                 </form>
             </section>
         @endif
@@ -109,7 +109,7 @@
 
         <section class="card">
             <div class="card-header">
-                <h2 class="section-title">Riwayat shift</h2>
+                <h2 class="section-title">Riwayat Shift</h2>
             </div>
             <div class="overflow-x-auto">
                 <table class="table">

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\MenuOptionKind;
+use App\Enums\StockMovementType;
 use App\Http\Requests\MenuRequest;
+use App\Http\Requests\MenuStockRequest;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Services\ActivityLogger;
+use App\Services\MenuStockService;
+use App\Services\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,23 +16,18 @@ use Illuminate\View\View;
 
 class MenuController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SettingService $settings): View
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
+            'low_stock' => ['nullable', 'boolean'],
         ]);
 
+        $threshold = $settings->integer('low_stock_threshold');
+
         $menus = Menu::query()
-            ->withCount([
-                'options as variants_count' => fn ($query) => $query
-                    ->where('kind', MenuOptionKind::Variant->value),
-                'options as addons_count' => fn ($query) => $query
-                    ->where('kind', MenuOptionKind::Addon->value),
-                'options as active_variants_count' => fn ($query) => $query
-                    ->where('kind', MenuOptionKind::Variant->value)
-                    ->where('is_active', true),
-            ])
             ->when($filters['q'] ?? null, fn ($query, $value) => $query->search($value))
+            ->when($request->boolean('low_stock'), fn ($query) => $query->lowStock($threshold))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -38,6 +35,8 @@ class MenuController extends Controller
         return view('admin.menus.index', [
             'menus' => $menus,
             'filters' => $filters,
+            'lowStockCount' => Menu::query()->lowStock($threshold)->count(),
+            'lowStockThreshold' => $threshold,
         ]);
     }
 
@@ -45,32 +44,80 @@ class MenuController extends Controller
     {
         return view('admin.menus.create', [
             'menu' => new Menu,
-            'initialVariants' => [
-                ['id' => null, 'name' => '', 'price' => 0, 'cost' => 0, 'is_active' => true],
-            ],
-            'initialAddons' => [],
         ]);
     }
 
-    public function store(MenuRequest $request, ActivityLogger $logger): RedirectResponse
-    {
+    public function store(
+        MenuRequest $request,
+        MenuStockService $stock,
+        ActivityLogger $logger
+    ): RedirectResponse {
         $data = $request->validated();
-        $menu = $this->persist(new Menu, $data, $request);
+        $initialStock = (int) $data['stock'];
+        unset($data['stock']);
+        $data['is_active'] = $request->boolean('is_active');
 
-        $logger->log('menu.created', $menu, 'Menu dibuat');
+        $menu = DB::transaction(function () use ($data, $initialStock, $request, $stock, $logger) {
+            $menu = Menu::create($data + ['stock' => 0]);
+
+            if ($initialStock > 0) {
+                $stock->adjust(
+                    $menu,
+                    $initialStock,
+                    'Stok awal',
+                    $request->user(),
+                    StockMovementType::In
+                );
+            }
+
+            $logger->log('menu.created', $menu, 'Menu dibuat');
+
+            return $menu;
+        });
 
         return redirect()
             ->route('admin.menus.index')
             ->with('status', "Menu {$menu->name} berhasil dibuat.");
     }
 
-    public function edit(Menu $menu): View
+    public function edit(Menu $menu, SettingService $settings): View
     {
+        $menu->load([
+            'menuStockMovements' => fn ($query) => $query->limit(25),
+        ]);
+
         return view('admin.menus.edit', [
             'menu' => $menu,
-            'initialVariants' => $this->optionRows($menu, MenuOptionKind::Variant),
-            'initialAddons' => $this->optionRows($menu, MenuOptionKind::Addon),
+            'lowStockThreshold' => $settings->integer('low_stock_threshold'),
         ]);
+    }
+
+    public function adjustStock(
+        MenuStockRequest $request,
+        Menu $menu,
+        MenuStockService $stock,
+        ActivityLogger $logger
+    ): RedirectResponse {
+        $data = $request->validated();
+        $qty = (int) $data['qty'] * ($data['direction'] === 'out' ? -1 : 1);
+
+        $movement = $stock->adjust(
+            $menu,
+            $qty,
+            $data['note'],
+            $request->user(),
+            $data['direction'] === 'out' ? StockMovementType::Adjustment : StockMovementType::In
+        );
+
+        $logger->log('menu.stock_adjusted', $menu, 'Stok menu disesuaikan', [
+            'qty' => $movement->qty,
+            'stock_after' => $movement->stock_after,
+            'note' => $data['note'],
+        ]);
+
+        return redirect()
+            ->route('admin.menus.edit', $menu)
+            ->with('status', "Stok {$menu->name} berhasil disesuaikan.");
     }
 
     public function update(
@@ -79,7 +126,10 @@ class MenuController extends Controller
         ActivityLogger $logger
     ): RedirectResponse {
         $data = $request->validated();
-        $this->persist($menu, $data, $request);
+        unset($data['stock']);
+        $data['is_active'] = $request->boolean('is_active');
+
+        $menu->update($data);
 
         $logger->log('menu.updated', $menu, 'Menu diubah');
 
@@ -97,81 +147,5 @@ class MenuController extends Controller
         return redirect()
             ->route('admin.menus.index')
             ->with('status', 'Menu berhasil dihapus.');
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function persist(Menu $menu, array $data, Request $request): Menu
-    {
-        return DB::transaction(function () use ($menu, $data, $request) {
-            $menu->fill([
-                'name' => $data['name'],
-                'description' => $data['description'] ?? null,
-                'is_active' => $request->boolean('is_active'),
-            ])->save();
-
-            $this->syncOptions($menu, $data['variants'], MenuOptionKind::Variant);
-            $this->syncOptions($menu, $data['addons'] ?? [], MenuOptionKind::Addon);
-
-            return $menu;
-        });
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $options
-     */
-    private function syncOptions(Menu $menu, array $options, MenuOptionKind $kind): void
-    {
-        $keptIds = [];
-
-        foreach ($options as $index => $option) {
-            $payload = [
-                'name' => $option['name'],
-                'price' => (int) $option['price'],
-                'cost' => (int) ($option['cost'] ?? 0),
-                'is_active' => filter_var($option['is_active'] ?? false, FILTER_VALIDATE_BOOL),
-                'sort_order' => $index,
-            ];
-
-            $id = ! empty($option['id']) ? (int) $option['id'] : null;
-            $existing = $id === null
-                ? null
-                : $menu->options()->whereKey($id)->where('kind', $kind->value)->first();
-
-            if ($existing !== null) {
-                $existing->update($payload);
-                $keptIds[] = $existing->id;
-            } else {
-                $created = $menu->options()->create($payload + ['kind' => $kind]);
-                $keptIds[] = $created->id;
-            }
-        }
-
-        $stale = $menu->options()->where('kind', $kind->value);
-
-        if ($keptIds === []) {
-            $stale->update(['is_active' => false]);
-        } else {
-            $stale->whereNotIn('id', $keptIds)->update(['is_active' => false]);
-        }
-    }
-
-    /**
-     * @return array<int, array{id: int, name: string, price: int, is_active: bool}>
-     */
-    private function optionRows(Menu $menu, MenuOptionKind $kind): array
-    {
-        return $menu->options()
-            ->where('kind', $kind->value)
-            ->get()
-            ->map(fn (MenuOption $option) => [
-                'id' => $option->id,
-                'name' => $option->name,
-                'price' => $option->price,
-                'cost' => $option->cost,
-                'is_active' => $option->is_active,
-            ])
-            ->all();
     }
 }

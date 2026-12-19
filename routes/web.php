@@ -91,11 +91,14 @@ Route::middleware(['auth', 'role:owner'])
 
         Route::post('/products/{product}/stock', [ProductController::class, 'adjustStock'])->name('products.stock');
         Route::resource('products', ProductController::class)->except(['show']);
+        Route::post('/menus/{menu}/stock', [MenuController::class, 'adjustStock'])->name('menus.stock');
         Route::resource('menus', MenuController::class)->except(['show']);
         Route::get('/stock', fn () => redirect()->route('admin.products.index'))->name('stock.index');
 
         Route::get('/members/{customer}/ktp', [MemberKtpController::class, 'show'])
             ->name('members.ktp');
+        Route::put('/members/{customer}/discount', [MemberController::class, 'updateDiscount'])
+            ->name('members.discount.update');
         Route::resource('members', MemberController::class)
             ->parameters(['members' => 'customer']);
         Route::resource('tiers', TierController::class)

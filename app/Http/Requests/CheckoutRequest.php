@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -40,28 +39,6 @@ class CheckoutRequest extends FormRequest
             'items.*.type' => ['required', 'in:product,menu'],
             'items.*.id' => ['required', 'integer', 'min:1'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
-            'items.*.variant_id' => ['nullable', 'integer', 'min:1'],
-            'items.*.addon_ids' => ['nullable', 'array', 'max:20'],
-            'items.*.addon_ids.*' => ['integer', 'min:1', 'distinct'],
-        ];
-    }
-
-    /**
-     * @return array<int, callable>
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator) {
-                foreach ((array) $this->input('items', []) as $index => $item) {
-                    if (($item['type'] ?? null) === 'menu' && empty($item['variant_id'])) {
-                        $validator->errors()->add(
-                            "items.{$index}.variant_id",
-                            'Varian menu wajib dipilih.'
-                        );
-                    }
-                }
-            },
         ];
     }
 }

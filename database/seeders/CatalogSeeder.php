@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\MenuOptionKind;
 use App\Models\Menu;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
@@ -13,129 +12,144 @@ class CatalogSeeder extends Seeder
     {
         $products = [
             [
-                'name' => 'F1 - Shake',
+                'name' => 'F1 SHAKE',
                 'description' => 'VP 23,95. Shake nutrisi Formula 1.',
                 'price' => 625710,
-                'cost' => 345821,
-                'stock' => 20,
+                'cost' => 0,
+                'points' => 23.95,
+                'stock' => 0,
             ],
             [
-                'name' => 'F2 - Multivitamin',
+                'name' => 'F2 MULTIVITAMIN',
                 'description' => 'VP 24,70. Multivitamin Formula 2.',
                 'price' => 669660,
-                'cost' => 364691,
-                'stock' => 15,
+                'cost' => 0,
+                'points' => 24.70,
+                'stock' => 0,
             ],
             [
-                'name' => 'F3 - PPP',
+                'name' => 'F3 PPP',
                 'description' => 'VP 17,95. Personal Protein Powder.',
                 'price' => 587300,
-                'cost' => 319791,
-                'stock' => 12,
+                'cost' => 0,
+                'points' => 17.95,
+                'stock' => 0,
             ],
             [
-                'name' => 'NRG Instan Tea',
+                'name' => 'NRG INSTANT TEA',
                 'description' => 'VP 14,75. Teh instan NRG.',
                 'price' => 386500,
-                'cost' => 210456,
-                'stock' => 30,
+                'cost' => 0,
+                'points' => 14.75,
+                'stock' => 0,
             ],
             [
-                'name' => 'Herbal Concentrate HC Honey Ginger',
+                'name' => 'HERBAL CONCENTRATE HC HONEY GINGER',
                 'description' => 'VP 21,50. Herbal Concentrate rasa honey ginger.',
                 'price' => 588740,
-                'cost' => 320624,
-                'stock' => 12,
+                'cost' => 0,
+                'points' => 21.50,
+                'stock' => 0,
             ],
             [
-                'name' => 'Green Tea Pomegranate',
+                'name' => 'GREEN TEA POMEGRANATE',
                 'description' => 'VP 28,25. Teh hijau rasa pomegranate.',
                 'price' => 766120,
-                'cost' => 417194,
-                'stock' => 10,
+                'cost' => 0,
+                'points' => 28.25,
+                'stock' => 0,
             ],
             [
-                'name' => 'Herbal Aloe Cont. Ori/Mango/Mandarin',
+                'name' => 'HERBAL ALOE CONT. ORI/MANGO/MANDARIN',
                 'description' => 'VP 24,95. Herbal Aloe Concentrate varian original, mango, atau mandarin.',
                 'price' => 576200,
-                'cost' => 313797,
-                'stock' => 15,
+                'cost' => 0,
+                'points' => 24.95,
+                'stock' => 0,
             ],
             [
-                'name' => 'Nutrition Active',
+                'name' => 'NUTRITION ACTIVE',
                 'description' => 'VP 21,95. Nutrition Active.',
                 'price' => 601070,
-                'cost' => 327284,
-                'stock' => 10,
+                'cost' => 0,
+                'points' => 21.95,
+                'stock' => 0,
             ],
             [
-                'name' => 'Cell-U-Loss',
+                'name' => 'CELL-U-LOSS',
                 'description' => 'VP 15,75. Cell-U-Loss.',
                 'price' => 352090,
-                'cost' => 191753,
-                'stock' => 15,
+                'cost' => 0,
+                'points' => 15.75,
+                'stock' => 0,
             ],
             [
-                'name' => 'Herbalifeline 1000',
+                'name' => 'HERBALIFELINE 1000',
                 'description' => 'VP 25,75. Herbalifeline 1000.',
                 'price' => 723610,
-                'cost' => 394050,
-                'stock' => 8,
+                'cost' => 0,
+                'points' => 25.75,
+                'stock' => 0,
             ],
             [
-                'name' => 'Mixed Fiber - Apple',
+                'name' => 'MIXED FIBER APPLE',
                 'description' => 'VP 22,95. Mixed Fiber rasa apple.',
                 'price' => 517150,
-                'cost' => 281607,
-                'stock' => 10,
+                'cost' => 0,
+                'points' => 22.95,
+                'stock' => 0,
             ],
             [
-                'name' => 'Niteworks',
+                'name' => 'NITEWORKS',
                 'description' => 'VP 29,90. Niteworks.',
                 'price' => 924300,
-                'cost' => 503330,
-                'stock' => 8,
+                'cost' => 0,
+                'points' => 29.90,
+                'stock' => 0,
             ],
             [
-                'name' => 'Collagen Plus Powder',
+                'name' => 'COLLAGEN PLUS POWDER',
                 'description' => 'VP 43,55. Collagen Plus Powder.',
                 'price' => 1258410,
-                'cost' => 685259,
-                'stock' => 6,
+                'cost' => 0,
+                'points' => 43.55,
+                'stock' => 0,
             ],
             [
-                'name' => 'Immunoturmeric',
+                'name' => 'IMMUNO TURMERIC',
                 'description' => 'VP 22,30. Immunoturmeric.',
                 'price' => 592070,
-                'cost' => 322400,
-                'stock' => 8,
+                'cost' => 0,
+                'points' => 22.30,
+                'stock' => 0,
             ],
             [
-                'name' => 'ImmuLift',
+                'name' => 'IMMU LIFT',
                 'description' => 'VP 26,50. ImmuLift.',
                 'price' => 694530,
-                'cost' => 378732,
-                'stock' => 6,
+                'cost' => 0,
+                'points' => 26.50,
+                'stock' => 0,
             ],
             [
-                'name' => 'Sharppearmint',
-                'description' => 'VP 15,75. Sharppearmint.',
-                'price' => 151790,
-                'cost' => 81922,
-                'stock' => 10,
+                'name' => 'SHARPSPEARMINT',
+                'description' => 'VP 15,75. Sharpspearmint.',
+                'price' => 191760,
+                'cost' => 0,
+                'points' => 15.75,
+                'stock' => 0,
             ],
             [
-                'name' => 'H24 - RS Pro',
+                'name' => 'H24 RS PRO',
                 'description' => 'VP 39,65. H24 Rebuild Strength Pro.',
                 'price' => 1370960,
-                'cost' => 819624,
-                'stock' => 4,
+                'cost' => 0,
+                'points' => 39.65,
+                'stock' => 0,
             ],
         ];
 
         foreach ($products as $product) {
-            $product['points'] = $this->pointsFromDescription($product['description']);
-
             Product::withTrashed()->firstOrCreate(
                 ['name' => $product['name']],
                 $product + ['is_active' => true]
@@ -143,53 +157,26 @@ class CatalogSeeder extends Seeder
         }
 
         $menus = [
-            [
-                'name' => 'Shake Vanila',
-                'description' => 'Shake Herbalife rasa vanila, cocok untuk sarapan cepat.',
-                'options' => [
-                    [MenuOptionKind::Variant, 'Regular', 28000, 17000],
-                    [MenuOptionKind::Variant, 'Large', 35000, 21000],
-                    [MenuOptionKind::Addon, 'Extra Protein', 8000, 5000],
-                    [MenuOptionKind::Addon, 'Tambah Es', 2000, 500],
-                ],
-            ],
-            [
-                'name' => 'Teh Herbal Lemon',
-                'description' => 'Teh herbal lemon hangat atau dingin.',
-                'options' => [
-                    [MenuOptionKind::Variant, 'Hangat', 15000, 7000],
-                    [MenuOptionKind::Variant, 'Dingin', 18000, 8000],
-                    [MenuOptionKind::Addon, 'Tambah Madu', 3000, 1500],
-                ],
-            ],
+            ['name' => 'Paket Sarapan', 'description' => 'Shake, teh & aloe.', 'price' => 70000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Paket 10 Hari', 'description' => 'Mix rasa. Rp65.000 per hari.', 'price' => 650000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Smoothies', 'description' => '6 pilihan rasa. Choco, Berry, Vanila, Cookies & Cream, Mint, dan Café Latte.', 'price' => 55000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Power Drink', 'description' => '1 Aloe + 1 Teh.', 'price' => 35000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Fat Killer / Jet Drink', 'description' => '1 Mix + 1 Aloe + 1 Teh.', 'price' => 50000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Beauty Drink', 'description' => '2 Collagen + 1 Aloe.', 'price' => 60000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Nutrisi Jantung', 'description' => '2 NO + 1 Aloe.', 'price' => 65000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Protein Waffle', 'description' => '', 'price' => 63000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Paket Protein Dimsum', 'description' => 'Dengan teh.', 'price' => 65000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Dimsum', 'description' => 'Tanpa teh.', 'price' => 60000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Imunitas Booster', 'description' => '1 Immulift + 1 Aloe.', 'price' => 50000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'Sport Nutrition', 'description' => '2 RS Pro.', 'price' => 70000, 'cost' => 0, 'stock' => 0],
+            ['name' => 'RS Pro 10 Hari', 'description' => '', 'price' => 700000, 'cost' => 0, 'stock' => 0],
         ];
 
-        foreach ($menus as $menuData) {
-            $menu = Menu::withTrashed()->firstOrCreate(
-                ['name' => $menuData['name']],
-                ['description' => $menuData['description'], 'is_active' => true]
+        foreach ($menus as $menu) {
+            Menu::withTrashed()->firstOrCreate(
+                ['name' => $menu['name']],
+                $menu + ['is_active' => true]
             );
-
-            foreach ($menuData['options'] as $index => [$kind, $name, $price, $cost]) {
-                $menu->options()->firstOrCreate(
-                    ['kind' => $kind, 'name' => $name],
-                    [
-                        'price' => $price,
-                        'cost' => $cost,
-                        'is_active' => true,
-                        'sort_order' => $index,
-                    ]
-                );
-            }
         }
-    }
-
-    private function pointsFromDescription(string $description): float
-    {
-        if (preg_match('/VP\s*([0-9]+(?:[.,][0-9]+)?)/i', $description, $matches) !== 1) {
-            return 0.0;
-        }
-
-        return round((float) str_replace(',', '.', $matches[1]), 2);
     }
 }

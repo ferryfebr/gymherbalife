@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+@section('header_heading', 'Member')
 @section('title', 'Member')
 
 @section('content')
@@ -10,8 +11,8 @@
     <div class="space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-xl font-semibold text-ink sm:text-2xl">Member</h1>
-                <p class="mt-1 text-sm text-ink-muted">Data customer dan member berjenjang.</p>
+                <h1 class="text-2xl font-bold text-ink">Member</h1>
+                <p class="mt-1 text-base text-ink-muted">Data pelanggan, total belanja, dan diskon member.</p>
             </div>
 
             <div class="flex flex-wrap gap-2">
@@ -22,21 +23,21 @@
                 </a>
                 <a href="{{ route('admin.members.create') }}" class="btn-primary">
                     <x-icon name="member" class="size-4" />
-                    Tambah member
+                    Tambah Member
                 </a>
             </div>
         </div>
 
         <div class="overflow-x-auto border-b border-line">
-            <nav class="flex min-w-max gap-5 text-sm">
+            <nav class="flex min-w-max gap-5 text-base">
                 <a href="{{ route('admin.members.index', array_filter(['q' => $filters['q'] ?? null])) }}"
-                    class="border-b-2 pb-2 {{ $activeTier === null ? 'border-brand-700 font-semibold text-ink' : 'border-transparent text-ink-muted' }}">
+                    class="border-b-2 pb-2.5 {{ $activeTier === null ? 'border-brand-700 font-semibold text-ink' : 'border-transparent text-ink-muted' }}">
                     Semua <span class="text-ink-faint">({{ $allCount }})</span>
                 </a>
                 @foreach ($tiers as $tier)
                     <a href="{{ route('admin.members.index', array_filter(['tier' => $tier->id, 'q' => $filters['q'] ?? null])) }}"
-                        class="border-b-2 pb-2 {{ (string) $activeTier === (string) $tier->id ? 'border-brand-700 font-semibold text-ink' : 'border-transparent text-ink-muted' }}">
-                        {{ $tier->name }} <span class="text-ink-faint">({{ $tier->members_count }})</span>
+                        class="border-b-2 pb-2.5 {{ (string) $activeTier === (string) $tier->id ? 'border-brand-700 font-semibold text-ink' : 'border-transparent text-ink-muted' }}">
+                        {{ $tier->discountLabel() }} <span class="text-ink-faint">({{ $tier->members_count }})</span>
                     </a>
                 @endforeach
             </nav>
@@ -48,7 +49,7 @@
             @endif
             <div class="flex-1">
                 <label for="q" class="label">Cari nama atau nomor HP</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" inputmode="search" class="input">
+                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" inputmode="search" class="input" placeholder="Ketik nama atau nomor HP">
             </div>
             <div class="flex gap-2">
                 <button type="submit" class="btn-secondary">
@@ -59,11 +60,11 @@
             </div>
         </form>
 
-        <p class="text-sm text-ink-muted">
+        <p class="text-base text-ink-muted">
             @if ($members->total() > 0)
-                Menampilkan {{ $members->firstItem() }}–{{ $members->lastItem() }} dari {{ $members->total() }} customer
+                Menampilkan {{ $members->firstItem() }}–{{ $members->lastItem() }} dari {{ $members->total() }} pelanggan
             @else
-                Tidak ada customer pada filter ini.
+                Tidak ada pelanggan pada filter ini.
             @endif
         </p>
 
@@ -73,8 +74,8 @@
                     <tr>
                         <th scope="col">Nama</th>
                         <th scope="col">Nomor HP</th>
-                        <th scope="col">Tier</th>
-                        <th scope="col" class="text-right">Total belanja</th>
+                        <th scope="col">Diskon</th>
+                        <th scope="col" class="text-right">Total Belanja</th>
                         <th scope="col">Sejak</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
@@ -84,15 +85,15 @@
                         <tr>
                             <td>
                                 <div class="flex items-center gap-3">
-                                    <div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-xs font-semibold text-ink-muted">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-sm font-semibold text-ink-muted">
                                         {{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <a href="{{ route('admin.members.show', $member) }}" class="font-medium text-ink hover:text-brand-700">
+                                        <a href="{{ route('admin.members.show', $member) }}" class="font-semibold text-ink hover:text-brand-700">
                                             {{ $member->name }}
                                         </a>
                                         @if (($member->unpaid_total ?? 0) > 0)
-                                            <span class="mt-1 block w-fit rounded-md border border-warn/20 bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
+                                            <span class="mt-1 block w-fit rounded-lg border border-warn/20 bg-warn-50 px-2 py-0.5 text-sm font-medium text-warn">
                                                 Belum bayar <x-money :value="$member->unpaid_total" />
                                             </span>
                                         @endif
@@ -102,14 +103,14 @@
                             <td>
                                 <p class="text-ink-muted">{{ $member->phoneDisplay() }}</p>
                                 @if ($member->is_member && $member->ktp_photo_path === null)
-                                    <p class="text-[13px] text-ink-faint">KTP belum ada</p>
+                                    <p class="text-sm text-ink-faint">KTP belum ada</p>
                                 @endif
                             </td>
                             <td>
                                 @if ($member->memberTier)
-                                    <x-badge tone="brand">{{ $member->memberTier->name }}</x-badge>
+                                    <x-badge tone="brand">{{ $member->memberTier->discountLabel() }}</x-badge>
                                 @else
-                                    <span class="text-ink-faint">Non-member</span>
+                                    <span class="text-ink-faint">Tanpa diskon</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right tabular-nums text-ink">
@@ -132,8 +133,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-6 text-center text-sm text-ink-muted">
-                                Belum ada customer. Tambah customer untuk mulai mencatat spend.
+                            <td colspan="6" class="px-4 py-8 text-center text-base text-ink-muted">
+                                Belum ada pelanggan.
                             </td>
                         </tr>
                     @endforelse
@@ -143,35 +144,35 @@
 
         <div class="space-y-3 sm:hidden">
             @forelse ($members as $member)
-                <div class="card card-hover p-4">
+                <div class="card p-4">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3">
-                            <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-sm font-semibold text-ink-muted">
+                            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-base font-semibold text-ink-muted">
                                 {{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}
                             </div>
                             <div>
-                                <a href="{{ route('admin.members.show', $member) }}" class="font-semibold text-ink">
+                                <a href="{{ route('admin.members.show', $member) }}" class="text-base font-semibold text-ink">
                                     {{ $member->name }}
                                 </a>
                                 @if (($member->unpaid_total ?? 0) > 0)
-                                    <span class="mt-1 block w-fit rounded-md border border-warn/20 bg-warn-50 px-2 py-0.5 text-xs font-medium text-warn">
+                                    <span class="mt-1 block w-fit rounded-lg border border-warn/20 bg-warn-50 px-2 py-0.5 text-sm font-medium text-warn">
                                         Belum bayar <x-money :value="$member->unpaid_total" />
                                     </span>
                                 @endif
                                 <p class="mt-0.5 text-sm text-ink-muted">{{ $member->phoneDisplay() }}</p>
                                 @if ($member->is_member && $member->ktp_photo_path === null)
-                                    <p class="text-[13px] text-ink-faint">KTP belum ada</p>
+                                    <p class="text-sm text-ink-faint">KTP belum ada</p>
                                 @endif
                             </div>
                         </div>
                         @if ($member->memberTier)
-                            <x-badge tone="brand">{{ $member->memberTier->name }}</x-badge>
+                            <x-badge tone="brand">{{ $member->memberTier->discountLabel() }}</x-badge>
                         @else
-                            <span class="text-sm text-ink-faint">Non-member</span>
+                            <span class="text-sm text-ink-faint">Tanpa diskon</span>
                         @endif
                     </div>
 
-                    <div class="mt-3 flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2 text-sm">
+                    <div class="mt-3 flex items-center justify-between rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-base">
                         <span class="text-ink-muted">Total belanja</span>
                         <span class="font-semibold tabular-nums text-ink">
                             <x-money :value="$member->lifetime_spend" />
@@ -189,8 +190,8 @@
                     </div>
                 </div>
             @empty
-                <p class="card p-4 text-sm text-ink-muted">
-                    Belum ada customer. Tambah customer untuk mulai mencatat spend.
+                <p class="card p-4 text-base text-ink-muted">
+                    Belum ada pelanggan.
                 </p>
             @endforelse
         </div>

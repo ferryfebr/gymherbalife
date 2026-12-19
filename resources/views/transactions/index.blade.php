@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('header_heading', 'Transaksi selesai')
+@section('header_heading', 'Riwayat Transaksi')
 
-@section('title', 'Transaksi Selesai')
+@section('title', 'Riwayat Transaksi')
 
 @section('content')
     <div class="space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-ink">Transaksi selesai</h1>
+                <h1 class="text-2xl font-semibold text-ink">Riwayat Transaksi</h1>
                 <p class="mt-1 text-sm text-ink-muted">
                     {{ number_format($totalCount, 0, ',', '.') }} transaksi
                     @if (auth()->user()->isOwner())
@@ -113,11 +113,11 @@
                                 <td>
                                     <p class="font-medium text-ink">{{ $transaction->customer_label ?? 'Umum' }}</p>
                                     @if ($transaction->memberTier)
-                                        <x-badge tone="brand" class="mt-1">{{ $transaction->memberTier->name }}</x-badge>
+                                        <x-badge tone="brand" class="mt-1">{{ $transaction->memberTier->discountLabel() }}</x-badge>
                                     @elseif ($transaction->customer_id === null)
-                                        <p class="text-[13px] text-ink-faint">Tanpa customer</p>
+                                        <p class="text-sm text-ink-faint">Tanpa pelanggan</p>
                                     @else
-                                        <p class="text-[13px] text-ink-faint">Non-member</p>
+                                        <p class="text-sm text-ink-faint">Tanpa diskon</p>
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap text-right font-medium tabular-nums text-ink"><x-money :value="$transaction->grand_total" /></td>

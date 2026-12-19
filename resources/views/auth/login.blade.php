@@ -3,12 +3,12 @@
 @section('title', 'Masuk')
 
 @section('content')
-    <div class="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <div class="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-7">
         <div class="mb-5 flex items-center gap-3">
-            <span class="flex size-11 items-center justify-center rounded-xl bg-brand-100 text-sm font-bold text-brand-700">HF</span>
+            <span class="flex size-12 items-center justify-center rounded-xl bg-brand-100 text-base font-bold text-brand-700">HF</span>
             <div>
-                <h1 class="text-xl font-semibold text-ink">{{ config('app.name') }}</h1>
-                <p class="text-sm text-ink-muted">Masuk untuk melanjutkan.</p>
+                <h1 class="text-xl font-bold text-ink">{{ config('app.name') }}</h1>
+                <p class="text-base text-ink-muted">Silakan masuk untuk mulai memakai aplikasi.</p>
             </div>
         </div>
 
@@ -16,10 +16,10 @@
             @csrf
 
             <div>
-                <label for="username" class="label">Username</label>
-                <input id="username" name="username" type="text" value="{{ old('username') }}" required autofocus autocomplete="username" class="input">
+                <label for="username" class="label">Nama Pengguna</label>
+                <input id="username" name="username" type="text" value="{{ old('username') }}" required autofocus autocomplete="username" class="input" placeholder="Contoh: owner">
                 @error('username')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
+                    <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -27,11 +27,11 @@
                 <label for="password" class="label">Password</label>
                 <input id="password" name="password" type="password" required autocomplete="current-password" class="input">
                 @error('password')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
+                    <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
-            <button type="submit" class="btn-primary w-full">Masuk</button>
+            <button type="submit" class="btn-primary min-h-13 w-full text-lg">Masuk</button>
         </form>
     </div>
 @endsection

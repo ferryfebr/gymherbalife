@@ -57,12 +57,18 @@ class PurgeDemoData extends Command
             ->whereIn('reference_id', $transactionIds)
             ->count();
 
+        $menuStockMovementCount = DB::table('menu_stock_movements')
+            ->where('reference_type', 'transaction')
+            ->whereIn('reference_id', $transactionIds)
+            ->count();
+
         $summary = [
             'transaksi_demo' => count($transactionIds),
             'item_transaksi_demo' => count($itemIds),
             'customer_demo' => count($customerIds),
             'menu_demo' => count($menuIds),
             'mutasi_stok_demo' => $stockMovementCount,
+            'mutasi_stok_menu_demo' => $menuStockMovementCount,
         ];
 
         if ($dryRun) {
@@ -93,6 +99,21 @@ class PurgeDemoData extends Command
                     }
                 }
 
+                $demoMenuDeltas = DB::table('menu_stock_movements')
+                    ->where('reference_type', 'transaction')
+                    ->whereIn('reference_id', $transactionIds)
+                    ->selectRaw('menu_id, SUM(qty) as total_qty')
+                    ->groupBy('menu_id')
+                    ->get();
+
+                foreach ($demoMenuDeltas as $delta) {
+                    $menu = Menu::withTrashed()->lockForUpdate()->find($delta->menu_id);
+
+                    if ($menu !== null) {
+                        $menu->forceFill(['stock' => $menu->stock - (int) $delta->total_qty])->save();
+                    }
+                }
+
                 if ($itemIds !== []) {
                     DB::table('transaction_item_addons')->whereIn('transaction_item_id', $itemIds)->delete();
                 }
@@ -104,11 +125,16 @@ class PurgeDemoData extends Command
                     ->where('reference_type', 'transaction')
                     ->whereIn('reference_id', $transactionIds)
                     ->delete();
+                DB::table('menu_stock_movements')
+                    ->where('reference_type', 'transaction')
+                    ->whereIn('reference_id', $transactionIds)
+                    ->delete();
                 DB::table('transactions')->whereIn('id', $transactionIds)->delete();
             }
 
             foreach (Menu::withTrashed()->whereIn('id', $menuIds)->get() as $menu) {
                 $menu->options()->delete();
+                DB::table('menu_stock_movements')->where('menu_id', $menu->id)->delete();
                 $menu->forceDelete();
             }
 

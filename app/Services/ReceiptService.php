@@ -46,7 +46,7 @@ class ReceiptService
         $this->wrap($lines, 'Kasir: '.($transaction->cashier?->name ?? '-').'  '.$timeline, $width);
 
         $customerLabel = $transaction->customer_label ?: 'Umum';
-        $tierName = $transaction->memberTier?->name;
+        $tierName = $transaction->memberTier?->discountLabel();
 
         $this->wrap($lines, 'Customer: '.$customerLabel.($tierName !== null ? " ({$tierName})" : ''), $width);
         $lines[] = str_repeat('-', $width);

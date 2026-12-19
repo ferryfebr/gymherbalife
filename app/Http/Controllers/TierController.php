@@ -26,15 +26,17 @@ class TierController extends Controller
     public function store(TierRequest $request, ActivityLogger $logger): RedirectResponse
     {
         $data = $request->validated();
+        $data['level'] = $data['level'] ?? ((int) MemberTier::query()->max('level') + 1);
+        $data['name'] = MemberTier::labelForPercent((float) $data['discount_percent']);
         $data['is_active'] = $request->boolean('is_active');
 
         $tier = MemberTier::create($data);
 
-        $logger->log('tier.created', $tier, 'Tier member dibuat');
+        $logger->log('tier.created', $tier, 'Aturan diskon member dibuat');
 
         return redirect()
             ->route('admin.tiers.index')
-            ->with('status', "Tier {$tier->name} berhasil dibuat.");
+            ->with('status', "{$tier->discountLabel()} berhasil ditambahkan.");
     }
 
     public function update(
@@ -43,19 +45,21 @@ class TierController extends Controller
         ActivityLogger $logger
     ): RedirectResponse {
         $data = $request->validated();
+        $data['level'] = $data['level'] ?? $tier->level;
+        $data['name'] = MemberTier::labelForPercent((float) $data['discount_percent']);
         $data['is_active'] = $request->boolean('is_active');
 
         $before = $tier->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']);
         $tier->update($data);
 
-        $logger->log('tier.updated', $tier, 'Tier member diubah', [
+        $logger->log('tier.updated', $tier, 'Aturan diskon member diubah', [
             'before' => $before,
             'after' => $tier->fresh()->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']),
         ]);
 
         return redirect()
             ->route('admin.tiers.index')
-            ->with('status', "Tier {$tier->name} berhasil diperbarui.");
+            ->with('status', "{$tier->discountLabel()} berhasil diperbarui.");
     }
 
     public function destroy(MemberTier $tier, ActivityLogger $logger): RedirectResponse
@@ -63,7 +67,7 @@ class TierController extends Controller
         if ($tier->customers()->exists()) {
             return redirect()
                 ->route('admin.tiers.index')
-                ->with('error', 'Tier masih memiliki member. Pindahkan member terlebih dahulu.');
+                ->with('error', 'Diskon ini masih dipakai member. Pindahkan member terlebih dahulu.');
         }
 
         $hasHistory = MemberTierHistory::query()
@@ -74,16 +78,16 @@ class TierController extends Controller
         if ($hasHistory) {
             return redirect()
                 ->route('admin.tiers.index')
-                ->with('error', 'Tier memiliki riwayat perubahan. Nonaktifkan tier ini.');
+                ->with('error', 'Diskon ini memiliki riwayat perubahan. Nonaktifkan saja.');
         }
 
-        $name = $tier->name;
+        $label = $tier->discountLabel();
         $tier->delete();
 
-        $logger->log('tier.deleted', null, 'Tier member dihapus', ['name' => $name]);
+        $logger->log('tier.deleted', null, 'Aturan diskon member dihapus', ['name' => $label]);
 
         return redirect()
             ->route('admin.tiers.index')
-            ->with('status', "Tier {$name} berhasil dihapus.");
+            ->with('status', "{$label} berhasil dihapus.");
     }
 }

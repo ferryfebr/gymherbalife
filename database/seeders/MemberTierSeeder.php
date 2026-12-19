@@ -10,10 +10,10 @@ class MemberTierSeeder extends Seeder
     public function run(): void
     {
         $tiers = [
-            [1, 'Tier 1', 600_000, 25],
-            [2, 'Tier 2', 3_000_000, 35],
-            [3, 'Tier 3', 9_000_000, 42],
-            [4, 'Tier 4', 20_000_000, 50],
+            [1, 'Diskon 25%', 600_000, 25],
+            [2, 'Diskon 35%', 3_000_000, 35],
+            [3, 'Diskon 42%', 9_000_000, 42],
+            [4, 'Diskon 50%', 20_000_000, 50],
         ];
 
         foreach ($tiers as [$level, $name, $minSpend, $percent]) {

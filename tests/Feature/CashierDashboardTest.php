@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Product;
 use App\Models\Shift;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\CheckoutData;
 use App\Services\CheckoutService;
@@ -109,7 +110,7 @@ class CashierDashboardTest extends TestCase
             ->get(route('pos.index'))
             ->assertOk()
             ->assertSee(route('cashier.dashboard'), false)
-            ->assertSee('Dashboard')
+            ->assertSee('Beranda')
             ->assertDontSee(route('admin.settings.edit'), false);
     }
 
@@ -120,7 +121,7 @@ class CashierDashboardTest extends TestCase
         PaymentStatus $status,
         ?PaymentMethod $method,
         Carbon $paidAt
-    ): \App\Models\Transaction {
+    ): Transaction {
         $amountPaid = null;
 
         if ($status === PaymentStatus::Paid && $method === PaymentMethod::Cash) {

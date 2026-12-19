@@ -42,8 +42,16 @@
 }
 
 @layer base {
+    html {
+        font-size: 17px;
+    }
+
+    body {
+        line-height: 1.55;
+    }
+
     :focus-visible {
-        outline: 2px solid var(--color-brand-600);
+        outline: 3px solid var(--color-brand-600);
         outline-offset: 2px;
     }
 
@@ -82,7 +90,7 @@
     .btn-secondary,
     .btn-danger,
     .btn-ghost {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
     }
 
     .btn-primary {
@@ -102,15 +110,15 @@
     }
 
     .btn-sm {
-        @apply min-h-9 rounded-md px-3 text-[13px];
+        @apply min-h-10 rounded-lg px-4 text-sm;
     }
 
     .btn-icon {
-        @apply min-w-9 px-0;
+        @apply min-w-11 px-0 text-lg;
     }
 
     .card {
-        @apply rounded-xl border border-line bg-surface shadow-card;
+        @apply rounded-2xl border border-line bg-surface shadow-card;
     }
 
     .card-hover {
@@ -126,39 +134,39 @@
     }
 
     .input {
-        @apply mt-1 block min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-sm placeholder:text-ink-faint hover:border-brand-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
+        @apply mt-1.5 block min-h-12 w-full rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-base text-ink shadow-sm placeholder:text-ink-faint hover:border-brand-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
     }
 
     .label {
-        @apply block text-sm font-medium text-ink;
+        @apply block text-base font-semibold text-ink;
     }
 
     .hint {
-        @apply mt-1 text-[13px] text-ink-faint;
+        @apply mt-1.5 text-sm text-ink-muted;
     }
 
     .table-wrap {
-        @apply overflow-x-auto rounded-xl border border-line bg-surface shadow-card;
+        @apply overflow-x-auto rounded-2xl border border-line bg-surface shadow-card;
     }
 
     .table {
-        @apply min-w-full divide-y divide-line text-sm;
+        @apply min-w-full divide-y divide-line text-[15px];
     }
 
     .table thead {
-        @apply bg-brand-50/60 text-left text-[13px] font-medium text-ink-muted;
+        @apply bg-brand-50/60 text-left text-sm font-semibold text-ink-muted;
     }
 
     .table th {
-        @apply whitespace-nowrap px-4 py-3;
+        @apply whitespace-nowrap px-4 py-3.5;
     }
 
     .table td {
-        @apply px-4 py-3 align-middle;
+        @apply px-4 py-3.5 align-middle;
     }
 
     .section-title {
-        @apply text-base font-semibold text-ink;
+        @apply text-lg font-semibold text-ink;
     }
 }
 

@@ -2,12 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Enums\MenuOptionKind;
 use App\Enums\PaymentMethod;
 use App\Models\Customer;
 use App\Models\MemberTier;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
@@ -52,14 +50,14 @@ class ReceiptTest extends TestCase
         $this->assertStringContainsString('Herbalife Test', $receipt);
         $this->assertStringContainsString($transaction->invoice_no, $receipt);
         $this->assertStringContainsString('Kasir: '.$cashier->name, $receipt);
-        $this->assertStringContainsString('Customer: Member Uji (Tier 1)', $receipt);
+        $this->assertStringContainsString('Customer: Member Uji (Diskon 22%)', $receipt);
         $this->assertStringContainsString('Produk Uji', $receipt);
         $this->assertStringContainsString('Menu Uji', $receipt);
-        $this->assertStringContainsString('Extra Uji', $receipt);
         $this->assertStringContainsString('Diskon 22%', $receipt);
         $this->assertStringContainsString('66.000', $receipt);
-        $this->assertStringContainsString('282.000', $receipt);
-        $this->assertStringContainsString('18.000', $receipt);
+        $this->assertStringContainsString('8.800', $receipt);
+        $this->assertStringContainsString('265.200', $receipt);
+        $this->assertStringContainsString('34.800', $receipt);
         $this->assertStringContainsString('Akses gym', $receipt);
         $this->assertStringContainsString('Terima kasih', $receipt);
         $this->assertStringContainsString('Created by: Masakseni', $receipt);
@@ -142,7 +140,7 @@ class ReceiptTest extends TestCase
     {
         $cashier = User::factory()->cashier()->create(['name' => 'Kasir Uji']);
         $tier = MemberTier::create([
-            'name' => 'Tier 1',
+            'name' => 'Diskon 22%',
             'level' => 1,
             'min_spend' => 600000,
             'discount_percent' => 22,
@@ -162,18 +160,11 @@ class ReceiptTest extends TestCase
             'price' => 300000,
             'stock' => 5,
         ]);
-        $menu = Menu::factory()->create(['name' => 'Menu Uji', 'is_active' => true]);
-        $variant = MenuOption::factory()->create([
-            'menu_id' => $menu->id,
-            'kind' => MenuOptionKind::Variant,
-            'name' => 'Varian Uji',
+        $menu = Menu::factory()->create([
+            'name' => 'Menu Uji',
             'price' => 40000,
-            'is_active' => true,
-        ]);
-        $addon = MenuOption::factory()->addon()->create([
-            'menu_id' => $menu->id,
-            'name' => 'Extra Uji',
-            'price' => 8000,
+            'cost' => 20000,
+            'stock' => 5,
             'is_active' => true,
         ]);
 
@@ -182,13 +173,7 @@ class ReceiptTest extends TestCase
                 clientToken: 'receipt-test-token',
                 items: [
                     ['type' => 'product', 'id' => $product->id, 'qty' => 1],
-                    [
-                        'type' => 'menu',
-                        'id' => $menu->id,
-                        'qty' => 1,
-                        'variant_id' => $variant->id,
-                        'addon_ids' => [$addon->id],
-                    ],
+                    ['type' => 'menu', 'id' => $menu->id, 'qty' => 1],
                 ],
                 paymentMethod: PaymentMethod::Cash,
                 customerId: $customer->id,

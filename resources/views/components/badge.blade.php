@@ -10,6 +10,6 @@
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium {$toneClasses}"]) }}>
+<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-lg border px-2.5 py-1 text-[13px] font-semibold {$toneClasses}"]) }}>
     {{ $slot }}
 </span>

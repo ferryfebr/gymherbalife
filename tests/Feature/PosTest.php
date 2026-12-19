@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Models\Product;
 use App\Models\Shift;
 use App\Models\User;
@@ -80,23 +79,19 @@ class PosTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'customer.created']);
     }
 
-    public function test_item_search_returns_products_and_menus(): void
+    public function test_item_search_returns_products_and_menus_with_direct_price_and_stock(): void
     {
         $cashier = $this->cashier();
-        Product::factory()->create(['name' => 'Produk Cari', 'price' => 100000, 'points' => 15.25]);
-        $menu = Menu::factory()->create(['name' => 'Menu Cari']);
-        MenuOption::factory()->create([
-            'menu_id' => $menu->id,
-            'name' => 'Varian Cari',
-            'price' => 20000,
-        ]);
+        Product::factory()->create(['name' => 'PRODUK CARI', 'price' => 100000, 'stock' => 6, 'points' => 15.25]);
+        Menu::factory()->create(['name' => 'Menu Cari', 'price' => 20000, 'cost' => 10000, 'stock' => 9]);
 
         $response = $this->actingAs($cashier)->getJson(
             route('pos.items.search', ['q' => 'Cari'])
         );
 
         $response->assertOk()
-            ->assertJsonFragment(['name' => 'Produk Cari', 'points' => '15.25'])
-            ->assertJsonFragment(['name' => 'Menu Cari']);
+            ->assertJsonFragment(['name' => 'PRODUK CARI', 'points' => '15.25', 'stock' => 6])
+            ->assertJsonFragment(['name' => 'Menu Cari', 'price' => 20000, 'stock' => 9])
+            ->assertJsonMissingPath('items.1.variants');
     }
 }

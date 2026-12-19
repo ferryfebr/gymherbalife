@@ -12,6 +12,7 @@ class ProductionSeeder extends Seeder
             SettingSeeder::class,
             MemberTierSeeder::class,
             OwnerSeeder::class,
+            CatalogSeeder::class,
         ]);
     }
 }

@@ -90,7 +90,7 @@ class Customer extends Model
 
     public function tierLabel(): string
     {
-        return $this->memberTier?->name ?? 'Non-member';
+        return $this->memberTier?->discountLabel() ?? 'Non-member';
     }
 
     public function discountPercent(): string

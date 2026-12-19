@@ -8,14 +8,17 @@ use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\ActivityLog;
 use App\Models\Customer;
+use App\Models\MenuStockMovement;
 use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Services\ActivityLogger;
 use App\Services\CsvExporter;
 use App\Services\ReportingService;
+use App\Support\ActivityAction;
 use App\Support\DateRange;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -70,7 +73,7 @@ class ExportController extends Controller
         $term = trim((string) ($data['q'] ?? ''));
 
         $query = Transaction::query()
-            ->with(['cashier:id,name', 'customer:id,name,phone,is_member', 'memberTier:id,name', 'gymPass'])
+            ->with(['cashier:id,name', 'customer:id,name,phone,is_member', 'memberTier:id,name,discount_percent', 'gymPass'])
             ->whereDate('paid_at', '>=', $from)
             ->whereDate('paid_at', '<=', $to)
             ->when($term !== '', function (Builder $query) use ($term) {
@@ -104,27 +107,28 @@ class ExportController extends Controller
             foreach ($query->lazy(500) as $transaction) {
                 yield [
                     $transaction->invoice_no,
-                    $transaction->paid_at?->format('Y-m-d H:i:s'),
-                    $transaction->cashier?->name,
+                    $transaction->paid_at?->format('d/m/Y H:i') ?? '-',
+                    $transaction->cashier?->name ?? '-',
                     $transaction->customer_label ?? 'Umum',
-                    $transaction->customer?->phone,
-                    $transaction->memberTier?->name,
+                    $transaction->customer?->phoneDisplay() ?? '-',
+                    $transaction->memberTier?->discountLabel() ?? 'Tanpa diskon',
                     $transaction->subtotal,
                     $transaction->discount_total,
                     $transaction->grand_total,
                     $transaction->spend_amount,
                     $transaction->payment_status->label(),
-                    $transaction->payment_method?->label(),
+                    $transaction->payment_method?->label() ?? '-',
                     $transaction->status->label(),
-                    $transaction->gymPass?->status->label(),
-                    $transaction->void_reason,
+                    $transaction->gymPass?->status->label() ?? '-',
+                    $transaction->void_reason ?? '-',
                 ];
             }
         })();
 
         return $csv->stream('transaksi-'.$from.'-'.$to.'.csv', [
-            'Invoice', 'Waktu', 'Kasir', 'Customer', 'HP', 'Tier', 'Subtotal', 'Diskon',
-            'Total', 'Spend', 'Status bayar', 'Metode', 'Status', 'Pass gym', 'Alasan void',
+            'No. Invoice', 'Tanggal', 'Kasir', 'Pelanggan', 'No. HP', 'Diskon Member',
+            'Subtotal (Rp)', 'Diskon (Rp)', 'Total (Rp)', 'Total Belanja Member (Rp)',
+            'Status Pembayaran', 'Metode Pembayaran', 'Status Transaksi', 'Pass Gym', 'Alasan Batal',
         ], $rows);
     }
 
@@ -138,7 +142,7 @@ class ExportController extends Controller
         $term = trim((string) ($data['q'] ?? ''));
 
         $query = Customer::query()
-            ->with(['memberTier:id,name', 'creator:id,name'])
+            ->with(['memberTier:id,name,discount_percent', 'creator:id,name'])
             ->when($data['tier'] ?? null, fn (Builder $query, $value) => $query
                 ->where('member_tier_id', $value))
             ->when($term !== '', fn (Builder $query) => $query->search($term))
@@ -149,19 +153,20 @@ class ExportController extends Controller
             foreach ($query->lazy(500) as $customer) {
                 yield [
                     $customer->name,
-                    $customer->phone,
-                    $customer->memberTier?->name,
+                    $customer->phoneDisplay(),
+                    $customer->memberTier?->discountLabel() ?? 'Tanpa diskon',
                     $customer->lifetime_spend,
                     $customer->opening_spend,
-                    $customer->member_since?->format('Y-m-d'),
-                    $customer->creator?->name,
+                    $customer->member_since?->format('d/m/Y') ?? '-',
+                    $customer->creator?->name ?? '-',
                     $customer->ktp_photo_path !== null ? 'Ada' : 'Belum ada',
                 ];
             }
         })();
 
         return $csv->stream('member-'.now()->format('Ymd').'.csv', [
-            'Nama', 'Nomor HP', 'Tier', 'Total belanja', 'Opening spend', 'Member sejak', 'Dibuat oleh', 'KTP',
+            'Nama', 'No. HP', 'Diskon', 'Total Belanja (Rp)', 'Belanja Sebelum Aplikasi (Rp)',
+            'Member Sejak', 'Dibuat Oleh', 'Foto KTP',
         ], $rows);
     }
 
@@ -170,7 +175,7 @@ class ExportController extends Controller
         [$from, $to] = $this->range($request);
 
         $rows = $reporting->daily($from, $to)->map(fn ($row) => [
-            $row->day,
+            Carbon::parse($row->day)->format('d/m/Y'),
             $row->transaction_count,
             $row->subtotal,
             $row->discount_total,
@@ -178,7 +183,7 @@ class ExportController extends Controller
         ]);
 
         return $csv->stream('penjualan-harian-'.$from.'-'.$to.'.csv', [
-            'Tanggal', 'Transaksi', 'Subtotal', 'Diskon', 'Total',
+            'Tanggal', 'Jumlah Transaksi', 'Subtotal (Rp)', 'Diskon (Rp)', 'Total (Rp)',
         ], $rows);
     }
 
@@ -193,7 +198,7 @@ class ExportController extends Controller
         ]);
 
         return $csv->stream('produk-terlaris-'.$from.'-'.$to.'.csv', [
-            'Produk', 'Qty', 'Nilai',
+            'Produk', 'Terjual (Qty)', 'Nilai Penjualan (Rp)',
         ], $rows);
     }
 
@@ -217,18 +222,18 @@ class ExportController extends Controller
         $rows = (function () use ($query) {
             foreach ($query->lazy(500) as $log) {
                 yield [
-                    $log->created_at?->format('Y-m-d H:i:s'),
-                    $log->user?->name,
-                    $log->user?->username,
-                    $log->action,
+                    $log->created_at?->format('d/m/Y H:i:s') ?? '-',
+                    $log->user?->name ?? 'Sistem',
+                    $log->user?->username ?? '-',
+                    ActivityAction::label($log->action),
                     $log->description,
-                    $log->ip_address,
+                    $log->ip_address ?? '-',
                 ];
             }
         })();
 
         return $csv->stream('log-aktivitas-'.$from.'-'.$to.'.csv', [
-            'Waktu', 'User', 'Username', 'Aksi', 'Deskripsi', 'IP',
+            'Waktu', 'Nama Pengguna', 'Username', 'Aksi', 'Keterangan', 'Alamat IP',
         ], $rows);
     }
 
@@ -237,36 +242,65 @@ class ExportController extends Controller
         [$from, $to] = $this->range($request);
         $data = $request->validate([
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'menu_id' => ['nullable', 'integer', 'exists:menus,id'],
             'type' => ['nullable', 'in:in,sale,adjustment,void_return'],
         ]);
 
-        $query = StockMovement::query()
+        $productMovements = StockMovement::query()
             ->with(['product:id,name', 'user:id,name'])
             ->whereDate('created_at', '>=', $from)
             ->whereDate('created_at', '<=', $to)
             ->when($data['product_id'] ?? null, fn (Builder $query, $value) => $query->where('product_id', $value))
             ->when($data['type'] ?? null, fn (Builder $query, $value) => $query->where('type', $value))
-            ->orderBy('created_at')
-            ->orderBy('id');
-
-        $rows = (function () use ($query) {
-            foreach ($query->lazy(500) as $movement) {
-                yield [
-                    $movement->created_at?->format('Y-m-d H:i:s'),
-                    $movement->product?->name,
+            ->get()
+            ->map(fn (StockMovement $movement) => [
+                'sort' => sprintf('%s-%010d', $movement->created_at?->format('Y-m-d H:i:s'), $movement->id),
+                'row' => [
+                    $movement->created_at?->format('d/m/Y H:i') ?? '-',
+                    'Produk',
+                    $movement->product?->name ?? '-',
                     $movement->type->label(),
                     $movement->qty,
                     $movement->stock_after,
-                    $movement->note,
-                    $movement->user?->name,
-                    $movement->reference_type,
-                    $movement->reference_id,
-                ];
-            }
-        })();
+                    $movement->note ?? '-',
+                    $movement->user?->name ?? '-',
+                    $movement->reference_type ?? '-',
+                    $movement->reference_id ?? '-',
+                ],
+            ]);
+
+        $menuMovements = MenuStockMovement::query()
+            ->with(['menu:id,name', 'user:id,name'])
+            ->whereDate('created_at', '>=', $from)
+            ->whereDate('created_at', '<=', $to)
+            ->when($data['menu_id'] ?? null, fn (Builder $query, $value) => $query->where('menu_id', $value))
+            ->when($data['type'] ?? null, fn (Builder $query, $value) => $query->where('type', $value))
+            ->get()
+            ->map(fn (MenuStockMovement $movement) => [
+                'sort' => sprintf('%s-%010d', $movement->created_at?->format('Y-m-d H:i:s'), $movement->id),
+                'row' => [
+                    $movement->created_at?->format('d/m/Y H:i') ?? '-',
+                    'Menu',
+                    $movement->menu?->name ?? '-',
+                    $movement->type->label(),
+                    $movement->qty,
+                    $movement->stock_after,
+                    $movement->note ?? '-',
+                    $movement->user?->name ?? '-',
+                    $movement->reference_type ?? '-',
+                    $movement->reference_id ?? '-',
+                ],
+            ]);
+
+        $rows = $productMovements
+            ->concat($menuMovements)
+            ->sortBy('sort')
+            ->pluck('row')
+            ->values();
 
         return $csv->stream('pergerakan-stok-'.$from.'-'.$to.'.csv', [
-            'Waktu', 'Produk', 'Jenis', 'Qty', 'Stok akhir', 'Catatan', 'User', 'Referensi', 'ID referensi',
+            'Waktu', 'Jenis Item', 'Nama Item', 'Jenis Pergerakan', 'Jumlah', 'Stok Akhir',
+            'Catatan', 'Pengguna', 'Referensi', 'ID Referensi',
         ], $rows);
     }
 

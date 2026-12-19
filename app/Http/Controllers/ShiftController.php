@@ -50,7 +50,7 @@ class ShiftController extends Controller
 
         return redirect()
             ->route('pos.index')
-            ->with('status', 'Shift dibuka.');
+            ->with('status', 'Shift berhasil dibuka.');
     }
 
     public function close(
@@ -74,7 +74,7 @@ class ShiftController extends Controller
 
         return redirect()
             ->route('shifts.index')
-            ->with('status', 'Shift ditutup.');
+            ->with('status', 'Shift berhasil ditutup.');
     }
 
     public function export(Request $request): StreamedResponse
@@ -90,21 +90,22 @@ class ShiftController extends Controller
         $rows = (function () use ($query) {
             foreach ($query->lazy(500) as $shift) {
                 yield [
-                    $shift->opened_at?->format('Y-m-d H:i'),
-                    $shift->closed_at?->format('Y-m-d H:i'),
-                    $shift->user?->name,
+                    $shift->opened_at?->format('d/m/Y H:i') ?? '-',
+                    $shift->closed_at?->format('d/m/Y H:i') ?? '-',
+                    $shift->user?->name ?? '-',
                     $shift->opening_cash,
-                    $shift->expected_cash,
-                    $shift->closing_cash,
-                    $shift->difference,
+                    $shift->expected_cash ?? '-',
+                    $shift->closing_cash ?? '-',
+                    $shift->difference ?? '-',
                     $shift->status->label(),
-                    $shift->closing_note,
+                    $shift->closing_note ?? '-',
                 ];
             }
         })();
 
         return app(CsvExporter::class)->stream('riwayat-shift-'.now()->format('Ymd').'.csv', [
-            'Buka', 'Tutup', 'Kasir', 'Kas awal', 'Kas seharusnya', 'Kas akhir', 'Selisih', 'Status', 'Catatan',
+            'Waktu Buka', 'Waktu Tutup', 'Kasir', 'Kas Awal (Rp)', 'Kas Seharusnya (Rp)',
+            'Kas Akhir (Rp)', 'Selisih (Rp)', 'Status', 'Catatan',
         ], $rows);
     }
 }

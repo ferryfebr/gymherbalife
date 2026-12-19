@@ -6,7 +6,7 @@ Dokumen ini dibaca agent (Claude Code atau sejenisnya) sebelum menulis kode. Sum
 
 ## 1. Konteks Singkat
 
-Aplikasi POS penjualan Herbalife (produk + menu minuman) dengan: bonus gym harian bila subtotal satu transaksi ≥ Rp65.000, membership berjenjang berbasis akumulasi belanja seumur hidup, diskon tier hanya untuk **produk** (menu tidak pernah diskon). Satu outlet, dua peran (owner, kasir), deploy ke cPanel shared hosting.
+Aplikasi POS penjualan Herbalife (produk + menu minuman) dengan: bonus gym harian bila subtotal satu transaksi ≥ Rp65.000, membership berjenjang berbasis akumulasi belanja seumur hidup, diskon member berlaku untuk **produk dan menu**. Satu outlet, dua peran (owner, kasir), deploy ke cPanel shared hosting.
 
 ## 2. Stack dan Batasan
 
@@ -19,7 +19,7 @@ Aplikasi POS penjualan Herbalife (produk + menu minuman) dengan: bonus gym haria
 
 ## 3. Aturan Bisnis yang Tidak Boleh Dilanggar
 
-1. Menu **tidak pernah** didiskon. Diskon hanya item `product`.
+1. Diskon member berlaku untuk item `product` dan `menu`.
 2. Diskon memakai tier customer **sebelum** transaksi berjalan; tier baru berlaku di transaksi berikutnya.
 3. Gym pass: subtotal **sebelum diskon** ≥ `gym_bonus_min_total`, satu transaksi, berlaku tanggal itu sampai `gym_close_time`.
 4. Spend = total setelah diskon item produk (+ menu hanya bila `spend_includes_menu`). Akumulasi seumur hidup: `opening_spend + Σ spend_amount`.

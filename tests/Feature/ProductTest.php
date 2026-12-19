@@ -35,7 +35,7 @@ class ProductTest extends TestCase
 
         $response->assertRedirect(route('admin.products.index'));
 
-        $product = Product::query()->where('name', 'Produk Protein')->firstOrFail();
+        $product = Product::query()->where('name', 'PRODUK PROTEIN')->firstOrFail();
 
         $this->assertSame(350000, $product->price);
         $this->assertSame(250000, $product->cost);
@@ -71,7 +71,7 @@ class ProductTest extends TestCase
         ])->assertRedirect(route('admin.products.index'));
 
         $product->refresh();
-        $this->assertSame('Nama Baru', $product->name);
+        $this->assertSame('NAMA BARU', $product->name);
         $this->assertSame(123000, $product->price);
         $this->assertSame(100000, $product->cost);
         $this->assertSame('8.75', $product->points);

@@ -71,7 +71,7 @@ Catatan: kasir mengecek pass gym lewat kolom/filter **"Pass gym aktif hari ini"*
 - **BR-18** Tier tidak boleh dihapus bila masih ada member di dalamnya. Validasi: `min_spend` harus naik seiring `level`.
 
 ### Diskon
-- **BR-20** Diskon hanya untuk item **Produk**. **Menu tidak pernah didiskon**, baik member maupun bukan.
+- **BR-20** Diskon member berlaku untuk item **Produk** dan **Menu**. Pembeli non-member tidak mendapat diskon.
 - **BR-21** Persen diskon = `discount_percent` tier member **saat transaksi dibuat**. Non-member/umum = 0%.
 - **BR-22** Diskon dihitung per baris item produk, dibulatkan ke rupiah terdekat (half-up). Seluruh uang disimpan sebagai integer rupiah.
 

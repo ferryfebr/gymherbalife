@@ -1,20 +1,25 @@
 @extends('layouts.app')
 
-@section('header_heading', 'Dashboard kasir')
+@section('header_heading', 'Beranda')
 
-@section('title', 'Dashboard Kasir')
+@section('title', 'Beranda')
 
 @section('content')
     <div class="space-y-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-ink">Pendapatan hari ini</h1>
-                <p class="mt-1 text-sm text-ink-muted">Ringkasan transaksi dan produk terjual khusus hari ini.</p>
+                <h1 class="text-2xl font-bold text-ink">Pendapatan hari ini</h1>
+                <p class="mt-1 text-base text-ink-muted">Ringkasan transaksi dan produk terjual hari ini.</p>
             </div>
             <div class="text-sm text-ink-faint sm:text-right">
                 <p class="font-medium text-ink">{{ $today->translatedFormat('l, d F Y') }}</p>
                 <p>Hanya data hari ini</p>
             </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+            <a href="{{ route('pos.index') }}" class="btn-primary min-h-14 text-lg">Buka Kasir</a>
+            <a href="{{ route('shifts.index') }}" class="btn-secondary min-h-14">Buka / Tutup Shift</a>
         </div>
 
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

@@ -85,11 +85,11 @@ Catatan: POS terkunci bila shift belum dibuka.
 
 1. Cari `Dewi Lestari` (`081356712202`). Tunjukkan badge Tier 1 dan diskon 22%.
 2. Tambah produk **Formula 1 Vanila** Rp395.000 + menu **Teh Herbal Lemon** varian **Dingin** Rp18.000 + add-on **Tambah Madu** Rp3.000.
-3. Tunjukkan: subtotal Rp416.000; diskon hanya produk = 22% × 395.000 = **Rp86.900**; total **Rp329.100**; menu tidak didiskon.
+3. Tunjukkan: subtotal Rp416.000; diskon member berlaku untuk produk dan menu.
 4. Selesaikan **QRIS**, tunjukkan struk.
 5. Narasi:
 
-> "Diskon hanya untuk produk. Menu tidak pernah didiskon. Angka final selalu dihitung ulang server."
+> "Diskon member berlaku untuk produk dan menu. Angka final selalu dihitung ulang server."
 
 **Skenario C — customer baru jadi member**
 

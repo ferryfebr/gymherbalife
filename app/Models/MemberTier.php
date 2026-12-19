@@ -44,4 +44,22 @@ class MemberTier extends Model
     {
         return $this->hasMany(Customer::class);
     }
+
+    public function discountLabel(): string
+    {
+        return self::labelForPercent((float) $this->discount_percent);
+    }
+
+    public static function labelForPercent(float $percent): string
+    {
+        $formatted = number_format($percent, 2, ',', '.');
+        $formatted = rtrim(rtrim($formatted, '0'), ',');
+
+        return 'Diskon '.$formatted.'%';
+    }
+
+    public function discountDescription(): string
+    {
+        return $this->discountLabel();
+    }
 }

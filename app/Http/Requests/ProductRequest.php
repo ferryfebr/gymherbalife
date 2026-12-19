@@ -13,6 +13,10 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->filled('name')) {
+            $this->merge(['name' => mb_strtoupper(trim((string) $this->input('name')))]);
+        }
+
         if ($this->input('points') === null || $this->input('points') === '') {
             $this->merge(['points' => 0]);
         }

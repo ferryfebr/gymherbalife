@@ -1,22 +1,37 @@
 @extends('layouts.app')
 
+@section('header_heading', 'Menu')
 @section('title', 'Menu')
 
 @section('content')
     <div class="space-y-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-ink">Menu</h1>
-                <p class="mt-1 text-sm text-ink-muted">Menu minuman dengan varian, add-on, dan HPP.</p>
+                <h1 class="text-2xl font-bold text-ink">Menu</h1>
+                <p class="mt-1 text-base text-ink-muted">
+                    Atur harga, modal (HPP), dan stok menu makanan & minuman.
+                    @if ($lowStockCount > 0)
+                        <a href="{{ route('admin.menus.index', ['low_stock' => 1]) }}" class="font-semibold text-warn underline">
+                            {{ $lowStockCount }} menu stoknya menipis
+                        </a>
+                    @endif
+                </p>
             </div>
-            <a href="{{ route('admin.menus.create') }}" class="btn-primary">Tambah menu</a>
+            <a href="{{ route('admin.menus.create') }}" class="btn-primary">+ Tambah Menu</a>
         </div>
 
         <form method="GET" action="{{ route('admin.menus.index') }}" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
             <div class="flex-1">
                 <label for="q" class="label">Cari menu</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input">
+                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input" placeholder="Ketik nama menu">
             </div>
+
+            <label class="flex min-h-12 items-center gap-2 text-base text-ink">
+                <input type="hidden" name="low_stock" value="0">
+                <input type="checkbox" name="low_stock" value="1" @checked(request()->boolean('low_stock')) class="size-5 rounded border-line text-brand-600">
+                Hanya stok menipis
+            </label>
+
             <div class="flex gap-2">
                 <button type="submit" class="btn-secondary">Cari</button>
                 <a href="{{ route('admin.menus.index') }}" class="btn-secondary">Reset</a>
@@ -28,8 +43,9 @@
                 <thead>
                     <tr>
                         <th scope="col">Menu</th>
-                        <th scope="col">Varian</th>
-                        <th scope="col">Add-on</th>
+                        <th scope="col" class="text-right">Harga Jual</th>
+                        <th scope="col" class="text-right">Modal (HPP)</th>
+                        <th scope="col" class="text-right">Stok</th>
                         <th scope="col">Status</th>
                         <th scope="col" class="text-right">Aksi</th>
                     </tr>
@@ -38,21 +54,24 @@
                     @forelse ($menus as $menu)
                         <tr>
                             <td>
-                                <p class="font-medium text-ink">{{ $menu->name }}</p>
+                                <p class="font-semibold text-ink">{{ $menu->name }}</p>
                                 @if ($menu->description)
-                                    <p class="mt-0.5 line-clamp-2 text-[13px] text-ink-faint">{{ $menu->description }}</p>
+                                    <p class="mt-0.5 text-sm text-ink-muted">{{ $menu->description }}</p>
                                 @endif
                             </td>
-                            <td class="text-ink">{{ $menu->active_variants_count }} aktif / {{ $menu->variants_count }} total</td>
-                            <td class="text-ink">{{ $menu->addons_count }}</td>
+                            <td class="whitespace-nowrap text-right font-semibold tabular-nums text-ink"><x-money :value="$menu->price" /></td>
+                            <td class="whitespace-nowrap text-right tabular-nums text-ink-muted"><x-money :value="$menu->cost" /></td>
+                            <td class="whitespace-nowrap text-right">
+                                <span class="font-semibold tabular-nums {{ $menu->isLowStock($lowStockThreshold) ? 'text-warn' : 'text-ink' }}">{{ $menu->stock }}</span>
+                                @if ($menu->isLowStock($lowStockThreshold))
+                                    <span class="ml-1 inline-flex rounded-lg bg-warn-50 px-2 py-1 text-[13px] font-semibold text-warn">Stok menipis</span>
+                                @endif
+                            </td>
                             <td>
                                 @if ($menu->is_active)
                                     <x-badge tone="brand">Aktif</x-badge>
                                 @else
                                     <x-badge>Nonaktif</x-badge>
-                                @endif
-                                @if ($menu->is_active && $menu->active_variants_count === 0)
-                                    <x-badge tone="warn" class="ml-1">Tanpa varian aktif</x-badge>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">
@@ -68,7 +87,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-6 text-center text-sm text-ink-muted">Belum ada menu.</td>
+                            <td colspan="6" class="py-8 text-center text-base text-ink-muted">Belum ada menu.</td>
                         </tr>
                     @endforelse
                 </tbody>

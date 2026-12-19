@@ -24,6 +24,10 @@ class TierRequest extends FormRequest
         if ($this->input('min_points') === null || $this->input('min_points') === '') {
             $this->merge(['min_points' => 0]);
         }
+
+        if ($this->input('min_spend') === null || $this->input('min_spend') === '') {
+            $this->merge(['min_spend' => 0]);
+        }
     }
 
     /**
@@ -34,15 +38,15 @@ class TierRequest extends FormRequest
         $tier = $this->route('tier');
 
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['nullable', 'string', 'max:100'],
             'level' => [
-                'required',
+                'nullable',
                 'integer',
                 'min:1',
                 'max:999',
                 Rule::unique('member_tiers', 'level')->ignore($tier),
             ],
-            'min_spend' => ['required', 'integer', 'min:0', 'max:1000000000000'],
+            'min_spend' => ['nullable', 'integer', 'min:0', 'max:1000000000000'],
             'min_points' => ['required', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,2'],
             'qualification_basis' => [
                 'required',
@@ -64,13 +68,13 @@ class TierRequest extends FormRequest
                     return;
                 }
 
-                $level = (int) $this->input('level');
+                $current = $this->route('tier');
+                $level = (int) ($this->input('level') ?: ($current?->level ?? ((int) MemberTier::query()->max('level') + 1)));
                 $basis = TierQualificationBasis::tryFrom((string) $this->input('qualification_basis'))
                     ?? TierQualificationBasis::Spend;
                 $field = $basis === TierQualificationBasis::Points ? 'min_points' : 'min_spend';
                 $value = (float) $this->input($field);
                 $label = $basis->label();
-                $current = $this->route('tier');
 
                 $previous = MemberTier::query()
                     ->where('level', '<', $level)
@@ -89,14 +93,14 @@ class TierRequest extends FormRequest
                 if ($previous !== null && $value <= (float) $previous->{$field}) {
                     $validator->errors()->add(
                         $field,
-                        "{$label} harus lebih besar dari {$previous->name} ({$this->thresholdLabel($basis, (float) $previous->{$field})})."
+                        "{$label} harus lebih besar dari {$previous->discountLabel()} ({$this->thresholdLabel($basis, (float) $previous->{$field})})."
                     );
                 }
 
                 if ($next !== null && $value >= (float) $next->{$field}) {
                     $validator->errors()->add(
                         $field,
-                        "{$label} harus lebih kecil dari {$next->name} ({$this->thresholdLabel($basis, (float) $next->{$field})})."
+                        "{$label} harus lebih kecil dari {$next->discountLabel()} ({$this->thresholdLabel($basis, (float) $next->{$field})})."
                     );
                 }
             },
@@ -115,7 +119,8 @@ class TierRequest extends FormRequest
     private function formatPoints(float $value): string
     {
         $formatted = number_format($value, 2, ',', '.');
+        $formatted = rtrim(rtrim($formatted, '0'), ',');
 
-        return rtrim(rtrim($formatted, '0'), ',');
+        return $formatted;
     }
 }

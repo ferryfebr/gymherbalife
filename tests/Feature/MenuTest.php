@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Enums\MenuOptionKind;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,76 +11,41 @@ class MenuTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_owner_can_create_menu_with_variants_and_addons(): void
+    public function test_owner_can_create_menu_with_price_cost_and_initial_stock(): void
     {
         $owner = User::factory()->owner()->create();
 
         $response = $this->actingAs($owner)->post(route('admin.menus.store'), [
-            'name' => 'Paket Shake',
-            'description' => 'Menu contoh',
+            'name' => 'Paket Sarapan',
+            'description' => 'Shake, teh & aloe',
+            'price' => '70000',
+            'cost' => '36150',
+            'stock' => '20',
             'is_active' => '1',
-            'variants' => [
-                ['id' => '', 'name' => 'Shake saja', 'price' => '28000', 'is_active' => '1'],
-                ['id' => '', 'name' => 'Teh saja', 'price' => '15000', 'is_active' => '0'],
-            ],
-            'addons' => [
-                ['id' => '', 'name' => 'Extra Protein', 'price' => '8000', 'is_active' => '1'],
-            ],
         ]);
 
         $response->assertRedirect(route('admin.menus.index'));
 
-        $menu = Menu::query()->where('name', 'Paket Shake')->firstOrFail();
+        $menu = Menu::query()->where('name', 'Paket Sarapan')->firstOrFail();
 
         $this->assertTrue($menu->is_active);
-        $this->assertSame(2, $menu->variants()->count());
-        $this->assertSame(1, $menu->addons()->count());
-        $this->assertDatabaseHas('menu_options', [
+        $this->assertSame(70000, $menu->price);
+        $this->assertSame(36150, $menu->cost);
+        $this->assertSame(20, $menu->stock);
+        $this->assertSame(33850, $menu->price - $menu->cost);
+
+        $this->assertDatabaseHas('menu_stock_movements', [
             'menu_id' => $menu->id,
-            'kind' => MenuOptionKind::Variant->value,
-            'name' => 'Shake saja',
-            'price' => 28000,
-            'is_active' => true,
+            'type' => 'in',
+            'qty' => 20,
+            'stock_after' => 20,
+            'note' => 'Stok awal',
+            'user_id' => $owner->id,
         ]);
         $this->assertDatabaseHas('activity_logs', ['action' => 'menu.created']);
     }
 
-    public function test_active_menu_requires_at_least_one_active_variant(): void
-    {
-        $owner = User::factory()->owner()->create();
-
-        $this->actingAs($owner)
-            ->from(route('admin.menus.create'))
-            ->post(route('admin.menus.store'), [
-                'name' => 'Menu Tanpa Varian Aktif',
-                'is_active' => '1',
-                'variants' => [
-                    ['id' => '', 'name' => 'Varian Nonaktif', 'price' => '10000', 'is_active' => '0'],
-                ],
-            ])
-            ->assertRedirect(route('admin.menus.create'))
-            ->assertSessionHasErrors('variants');
-
-        $this->assertDatabaseCount('menus', 0);
-    }
-
-    public function test_inactive_menu_may_have_only_inactive_variants(): void
-    {
-        $owner = User::factory()->owner()->create();
-
-        $this->actingAs($owner)->post(route('admin.menus.store'), [
-            'name' => 'Menu Nonaktif',
-            'is_active' => '0',
-            'variants' => [
-                ['id' => '', 'name' => 'Varian Nonaktif', 'price' => '10000', 'is_active' => '0'],
-            ],
-        ])->assertRedirect(route('admin.menus.index'));
-
-        $menu = Menu::query()->where('name', 'Menu Nonaktif')->firstOrFail();
-        $this->assertFalse($menu->is_active);
-    }
-
-    public function test_menu_requires_at_least_one_variant(): void
+    public function test_menu_requires_name_price_cost_and_stock_on_create(): void
     {
         $owner = User::factory()->owner()->create();
 
@@ -91,60 +54,90 @@ class MenuTest extends TestCase
             ->post(route('admin.menus.store'), [
                 'name' => 'Menu Kosong',
                 'is_active' => '0',
-                'variants' => [],
             ])
-            ->assertSessionHasErrors('variants');
+            ->assertSessionHasErrors(['price', 'cost', 'stock']);
 
         $this->assertDatabaseCount('menus', 0);
     }
 
-    public function test_menu_update_keeps_existing_ids_and_deactivates_removed_addons(): void
+    public function test_menu_update_does_not_change_stock_directly(): void
     {
         $owner = User::factory()->owner()->create();
-        $menu = Menu::factory()->create();
-        $variant = MenuOption::factory()->create([
-            'menu_id' => $menu->id,
-            'kind' => MenuOptionKind::Variant,
-            'name' => 'Varian Lama',
-            'price' => 10000,
-            'is_active' => true,
-        ]);
-        $addon = MenuOption::factory()->addon()->create([
-            'menu_id' => $menu->id,
-            'name' => 'Addon Lama',
-            'price' => 3000,
-            'is_active' => true,
+        $menu = Menu::factory()->create([
+            'name' => 'Menu Lama',
+            'price' => 30000,
+            'cost' => 15000,
+            'stock' => 7,
         ]);
 
         $this->actingAs($owner)->put(route('admin.menus.update', $menu), [
             'name' => 'Menu Baru',
+            'description' => 'Deskripsi baru',
+            'price' => '35000',
+            'cost' => '18000',
+            'stock' => '999',
             'is_active' => '1',
-            'variants' => [
-                ['id' => (string) $variant->id, 'name' => 'Varian Baru', 'price' => '12000', 'is_active' => '1'],
-            ],
-            'addons' => [],
         ])->assertRedirect(route('admin.menus.index'));
 
-        $variant->refresh();
-        $addon->refresh();
+        $menu->refresh();
+        $this->assertSame('Menu Baru', $menu->name);
+        $this->assertSame(35000, $menu->price);
+        $this->assertSame(18000, $menu->cost);
+        $this->assertSame(7, $menu->stock);
+    }
 
-        $this->assertSame('Varian Baru', $variant->name);
-        $this->assertSame(12000, $variant->price);
-        $this->assertTrue($variant->is_active);
-        $this->assertFalse($addon->is_active);
-        $this->assertSame('Menu Baru', $menu->fresh()->name);
+    public function test_owner_can_adjust_menu_stock(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $menu = Menu::factory()->create(['stock' => 10]);
+
+        $this->actingAs($owner)->post(route('admin.menus.stock', $menu), [
+            'direction' => 'in',
+            'qty' => '5',
+            'note' => 'Stok masuk supplier',
+        ])->assertRedirect(route('admin.menus.edit', $menu));
+
+        $this->assertSame(15, $menu->fresh()->stock);
+        $this->assertDatabaseHas('menu_stock_movements', [
+            'menu_id' => $menu->id,
+            'type' => 'in',
+            'qty' => 5,
+            'stock_after' => 15,
+            'note' => 'Stok masuk supplier',
+            'user_id' => $owner->id,
+        ]);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'menu.stock_adjusted']);
+    }
+
+    public function test_adjusting_menu_stock_below_zero_is_rejected(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $menu = Menu::factory()->create(['stock' => 5]);
+
+        $this->actingAs($owner)
+            ->from(route('admin.menus.edit', $menu))
+            ->post(route('admin.menus.stock', $menu), [
+                'direction' => 'out',
+                'qty' => '10',
+                'note' => 'Koreksi salah input',
+            ])
+            ->assertRedirect(route('admin.menus.edit', $menu))
+            ->assertSessionHasErrors('qty');
+
+        $this->assertSame(5, $menu->fresh()->stock);
+        $this->assertDatabaseCount('menu_stock_movements', 0);
     }
 
     public function test_owner_can_open_menu_edit_page(): void
     {
         $owner = User::factory()->owner()->create();
         $menu = Menu::factory()->create(['name' => 'Menu Edit']);
-        MenuOption::factory()->create(['menu_id' => $menu->id]);
 
         $this->actingAs($owner)
             ->get(route('admin.menus.edit', $menu))
             ->assertOk()
-            ->assertSee('Menu Edit');
+            ->assertSee('Menu Edit')
+            ->assertSee('Riwayat Stok');
     }
 
     public function test_menu_can_be_soft_deleted(): void

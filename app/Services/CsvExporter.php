@@ -20,10 +20,25 @@ class CsvExporter
             }
 
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, array_map(fn ($value) => $this->sanitize($value), $headers));
+
+            fputcsv(
+                $output,
+                array_map(fn ($value) => $this->sanitize($value), $headers),
+                ',',
+                '"',
+                '',
+                "\r\n"
+            );
 
             foreach ($rows as $row) {
-                fputcsv($output, array_map(fn ($value) => $this->sanitize($value), $row));
+                fputcsv(
+                    $output,
+                    array_map(fn ($value) => $this->sanitize($value), $row),
+                    ',',
+                    '"',
+                    '',
+                    "\r\n"
+                );
             }
 
             fclose($output);
@@ -47,9 +62,10 @@ class CsvExporter
         }
 
         if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'".$value;
+            $value = "'".$value;
         }
 
-        return $value;
+        // Satu baris per data agar file CSV tetap rapi saat dibuka di Excel.
+        return trim(str_replace(["\r\n", "\r", "\n"], ' ', $value));
     }
 }

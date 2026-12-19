@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
+use App\Models\Menu;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
@@ -19,6 +20,7 @@ class CheckoutService
     public function __construct(
         private readonly PricingService $pricing,
         private readonly StockService $stock,
+        private readonly MenuStockService $menuStock,
         private readonly MembershipService $membership,
         private readonly GymPassService $gymPass,
         private readonly InvoiceNumberGenerator $invoices,
@@ -58,6 +60,22 @@ class CheckoutService
                 if ($productIds->isNotEmpty()) {
                     Product::query()
                         ->whereIn('id', $productIds)
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->get();
+                }
+
+                $menuIds = collect($data->items)
+                    ->filter(fn (array $item) => ($item['type'] ?? null) === 'menu')
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->unique()
+                    ->sort()
+                    ->values();
+
+                if ($menuIds->isNotEmpty()) {
+                    Menu::query()
+                        ->whereIn('id', $menuIds)
                         ->orderBy('id')
                         ->lockForUpdate()
                         ->get();
@@ -134,6 +152,25 @@ class CheckoutService
                 if ($stockLines !== []) {
                     $this->stock->deduct(
                         $stockLines,
+                        'transaction',
+                        $transaction->id,
+                        $cashier
+                    );
+                }
+
+                $menuStockLines = collect($cart['items'])
+                    ->where('item_type', 'menu')
+                    ->filter(fn (array $item) => $item['menu_id'] !== null)
+                    ->map(fn (array $item) => [
+                        'menu_id' => $item['menu_id'],
+                        'qty' => $item['qty'],
+                    ])
+                    ->values()
+                    ->all();
+
+                if ($menuStockLines !== []) {
+                    $this->menuStock->deduct(
+                        $menuStockLines,
                         'transaction',
                         $transaction->id,
                         $cashier

@@ -24,13 +24,12 @@
                     class="mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-700 focus:outline-none">
             </div>
             <div>
-                <label for="tier" class="block text-sm font-medium text-ink">Tier</label>
-                <select id="tier" name="tier"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-700 focus:outline-none">
-                    <option value="">Semua tier</option>
+                <label for="tier" class="label">Diskon</label>
+                <select id="tier" name="tier" class="input">
+                    <option value="">Semua diskon</option>
                     @foreach ($tiers as $tier)
                         <option value="{{ $tier->id }}" @selected((string) ($filters['tier'] ?? '') === (string) $tier->id)>
-                            {{ $tier->name }}
+                            {{ $tier->discountLabel() }}
                         </option>
                     @endforeach
                 </select>
@@ -47,7 +46,7 @@
                     <tr>
                         <th scope="col" class="px-4 py-3">Nama</th>
                         <th scope="col" class="px-4 py-3">Nomor HP</th>
-                        <th scope="col" class="px-4 py-3">Tier</th>
+                        <th scope="col" class="px-4 py-3">Diskon</th>
                         <th scope="col" class="px-4 py-3 text-right">Total belanja</th>
                         <th scope="col" class="px-4 py-3">Sejak</th>
                     </tr>
@@ -59,9 +58,9 @@
                             <td class="px-4 py-3 text-ink-muted">{{ $member->phoneDisplay() }}</td>
                             <td class="px-4 py-3">
                                 @if ($member->memberTier)
-                                    <x-badge tone="brand">{{ $member->memberTier->name }}</x-badge>
+                                    <x-badge tone="brand">{{ $member->memberTier->discountLabel() }}</x-badge>
                                 @else
-                                    <span class="text-ink-faint">Non-member</span>
+                                    <span class="text-ink-faint">Tanpa diskon</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-right tabular-nums text-ink"><x-money :value="$member->lifetime_spend" /></td>

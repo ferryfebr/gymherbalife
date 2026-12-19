@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Enums\MenuOptionKind;
 use App\Models\Customer;
 use App\Models\MemberTier;
 use App\Models\Menu;
-use App\Models\MenuOption;
 use App\Models\Product;
 use App\Models\Shift;
 use App\Models\Transaction;
@@ -39,32 +37,76 @@ class CheckoutTest extends TestCase
             'member_since' => today(),
         ]);
         $product = Product::factory()->create(['price' => 300000, 'stock' => 10]);
-        [$menu, $variant] = $this->menuWithVariant(40000);
+        $menu = $this->menu(40000, 10);
 
         $response = $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
             'customer_id' => $customer->id,
             'items' => [
                 ['type' => 'product', 'id' => $product->id, 'qty' => 1],
-                ['type' => 'menu', 'id' => $menu->id, 'variant_id' => $variant->id, 'qty' => 1],
+                ['type' => 'menu', 'id' => $menu->id, 'qty' => 1],
             ],
             'amount_paid' => 300000,
         ]));
 
-        $response->assertOk()->assertJsonPath('transaction.grand_total', 274000);
+        $response->assertOk()->assertJsonPath('transaction.grand_total', 265200);
 
         $transaction = Transaction::query()->firstOrFail();
         $this->assertSame(340000, $transaction->subtotal);
-        $this->assertSame(66000, $transaction->discount_total);
-        $this->assertSame(274000, $transaction->grand_total);
+        $this->assertSame(74800, $transaction->discount_total);
+        $this->assertSame(265200, $transaction->grand_total);
         $this->assertSame(234000, $transaction->spend_amount);
-        $this->assertSame(26000, $transaction->change_amount);
+        $this->assertSame(34800, $transaction->change_amount);
         $this->assertTrue($transaction->gym_pass_issued);
         $this->assertDatabaseHas('gym_passes', [
             'transaction_id' => $transaction->id,
             'status' => 'active',
         ]);
         $this->assertSame(9, $product->fresh()->stock);
+        $this->assertSame(9, $menu->fresh()->stock);
+        $this->assertDatabaseHas('menu_stock_movements', [
+            'menu_id' => $menu->id,
+            'type' => 'sale',
+            'qty' => -1,
+            'stock_after' => 9,
+            'reference_type' => 'transaction',
+            'reference_id' => $transaction->id,
+        ]);
+        $this->assertDatabaseHas('transaction_items', [
+            'transaction_id' => $transaction->id,
+            'menu_id' => $menu->id,
+            'discount_percent' => 22,
+            'discount_amount' => 8800,
+            'line_total' => 31200,
+        ]);
         $this->assertSame(834000, $customer->fresh()->lifetime_spend);
+    }
+
+    public function test_member_discount_applies_to_menu_only_transaction(): void
+    {
+        $cashier = $this->cashier();
+        $tier = $this->tier(1, 600000, 25);
+        $customer = Customer::factory()->create([
+            'is_member' => true,
+            'member_tier_id' => $tier->id,
+            'opening_spend' => 600000,
+            'lifetime_spend' => 600000,
+            'member_since' => today(),
+        ]);
+        $menu = $this->menu(70000, 5);
+
+        $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
+            'customer_id' => $customer->id,
+            'items' => [['type' => 'menu', 'id' => $menu->id, 'qty' => 1]],
+            'amount_paid' => 70000,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('transaction.subtotal', 70000)
+            ->assertJsonPath('transaction.discount_total', 17500)
+            ->assertJsonPath('transaction.grand_total', 52500)
+            ->assertJsonPath('transaction.change_amount', 17500);
+
+        $this->assertSame(0, Transaction::query()->firstOrFail()->spend_amount);
+        $this->assertSame(4, $menu->fresh()->stock);
     }
 
     public function test_prd_t2_new_customer_becomes_member_and_t3_next_transaction_gets_discount(): void
@@ -104,10 +146,10 @@ class CheckoutTest extends TestCase
     public function test_prd_t4_menu_only_gets_gym_pass_but_no_spend(): void
     {
         $cashier = $this->cashier();
-        [$menu, $variant] = $this->menuWithVariant(70000);
+        $menu = $this->menu(70000, 5);
 
         $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
-            'items' => [['type' => 'menu', 'id' => $menu->id, 'variant_id' => $variant->id, 'qty' => 1]],
+            'items' => [['type' => 'menu', 'id' => $menu->id, 'qty' => 1]],
             'amount_paid' => 70000,
         ]))
             ->assertOk()
@@ -116,6 +158,7 @@ class CheckoutTest extends TestCase
             ->assertJsonPath('transaction.gym_pass_issued', true);
 
         $this->assertSame(0, Transaction::query()->firstOrFail()->spend_amount);
+        $this->assertSame(4, $menu->fresh()->stock);
     }
 
     public function test_prd_t5_product_below_threshold_gets_no_gym_pass(): void
@@ -188,7 +231,7 @@ class CheckoutTest extends TestCase
         $this->assertSame(100000, $customer->fresh()->lifetime_spend);
     }
 
-    public function test_insufficient_stock_rejects_transaction_without_changes(): void
+    public function test_insufficient_product_stock_rejects_transaction_without_changes(): void
     {
         $cashier = $this->cashier();
         $customer = Customer::factory()->create();
@@ -203,6 +246,21 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('transactions', 0);
         $this->assertSame(1, $product->fresh()->stock);
         $this->assertSame(0, $customer->fresh()->lifetime_spend);
+    }
+
+    public function test_insufficient_menu_stock_rejects_transaction_without_changes(): void
+    {
+        $cashier = $this->cashier();
+        $menu = $this->menu(50000, 1);
+
+        $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
+            'items' => [['type' => 'menu', 'id' => $menu->id, 'qty' => 2]],
+            'amount_paid' => 100000,
+        ]))->assertStatus(422)->assertJsonValidationErrors('items');
+
+        $this->assertDatabaseCount('transactions', 0);
+        $this->assertSame(1, $menu->fresh()->stock);
+        $this->assertDatabaseCount('menu_stock_movements', 0);
     }
 
     public function test_two_checkouts_for_same_customer_accumulate_spend(): void
@@ -241,7 +299,7 @@ class CheckoutTest extends TestCase
     private function tier(int $level, int $minSpend, int $percent): MemberTier
     {
         return MemberTier::create([
-            'name' => 'Tier '.$level,
+            'name' => 'Diskon '.$percent.'%',
             'level' => $level,
             'min_spend' => $minSpend,
             'discount_percent' => $percent,
@@ -249,21 +307,14 @@ class CheckoutTest extends TestCase
         ]);
     }
 
-    /**
-     * @return array{0: Menu, 1: MenuOption}
-     */
-    private function menuWithVariant(int $price): array
+    private function menu(int $price, int $stock = 10): Menu
     {
-        $menu = Menu::factory()->create(['is_active' => true]);
-        $variant = MenuOption::factory()->create([
-            'menu_id' => $menu->id,
-            'kind' => MenuOptionKind::Variant,
-            'name' => 'Varian',
+        return Menu::factory()->create([
             'price' => $price,
+            'cost' => intdiv($price, 2),
+            'stock' => $stock,
             'is_active' => true,
         ]);
-
-        return [$menu, $variant];
     }
 
     /**

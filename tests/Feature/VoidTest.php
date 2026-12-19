@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\PaymentMethod;
 use App\Models\Customer;
 use App\Models\MemberTier;
+use App\Models\Menu;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CheckoutData;
@@ -76,6 +77,42 @@ class VoidTest extends TestCase
         $this->assertSame('0.00', $customer->points);
         $this->assertSame($tier->id, $customer->member_tier_id);
         $this->assertDatabaseHas('activity_logs', ['action' => 'transaction.voided']);
+    }
+
+    public function test_void_restores_menu_stock(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $cashier = User::factory()->cashier()->create();
+        $menu = Menu::factory()->create([
+            'price' => 55000,
+            'cost' => 27500,
+            'stock' => 5,
+            'is_active' => true,
+        ]);
+
+        $transaction = app(CheckoutService::class)->complete(
+            new CheckoutData(
+                clientToken: 'void-menu-stock-token',
+                items: [['type' => 'menu', 'id' => $menu->id, 'qty' => 2]],
+                paymentMethod: PaymentMethod::Cash,
+                amountPaid: 110000,
+            ),
+            $cashier
+        );
+
+        $this->assertSame(3, $menu->fresh()->stock);
+
+        app(VoidService::class)->void($transaction, 'Salah input menu', $owner);
+
+        $this->assertSame(5, $menu->fresh()->stock);
+        $this->assertDatabaseHas('menu_stock_movements', [
+            'menu_id' => $menu->id,
+            'type' => 'void_return',
+            'qty' => 2,
+            'stock_after' => 5,
+            'reference_type' => 'transaction',
+            'reference_id' => $transaction->id,
+        ]);
     }
 
     public function test_cashier_cannot_void_transaction(): void
