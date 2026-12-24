@@ -16,8 +16,10 @@
         </div>
 
         <div class="rounded-2xl border border-brand-200 bg-brand-50/70 px-4 py-3.5 text-base text-ink-muted">
-            <strong class="text-ink">Cara kerja:</strong> member yang total belanjanya sudah mencapai batas akan otomatis mendapat diskon.
-            Diskon berlaku untuk produk dan menu.
+            <strong class="text-ink">Cara kerja:</strong> ubah nama/besar diskon di sini hanya untuk mengganti nama diskon member.
+            Harga produk setelah diskon <strong class="text-ink">tidak dihitung otomatis</strong> — isi harganya manual di
+            <a href="{{ route('admin.products.prices') }}" class="font-semibold text-brand-700 underline">Produk → Daftar Harga</a>.
+            Perubahan nama diskon tidak menghapus harga yang sudah diinput.
         </div>
 
         <section class="space-y-4">
@@ -41,10 +43,11 @@
 
                         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             <div>
-                                <label for="discount-{{ $tier->id }}" class="label">Besar Diskon (%)</label>
+                                <label for="discount-{{ $tier->id }}" class="label">Nama Diskon (%)</label>
                                 <input id="discount-{{ $tier->id }}" name="discount_percent" type="number" min="0" max="100" step="0.01" required
                                     value="{{ (float) $tier->discount_percent }}"
                                     class="input tabular-nums">
+                                <p class="hint">Contoh: 35 → nama jadi Diskon 35%. Harga produk tetap.</p>
                             </div>
 
                             <div>
@@ -115,10 +118,11 @@
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <label for="new-discount" class="label">Besar Diskon (%)</label>
+                        <label for="new-discount" class="label">Nama Diskon (%)</label>
                         <input id="new-discount" name="discount_percent" type="number" min="0" max="100" step="0.01" required
                             value="{{ old('discount_percent') }}"
                             class="input tabular-nums" placeholder="Contoh: 20">
+                        <p class="hint">Harga produk setelah diskon diisi manual di Daftar Harga.</p>
                     </div>
 
                     <div>

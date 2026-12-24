@@ -168,6 +168,37 @@
     .section-title {
         @apply text-lg font-semibold text-ink;
     }
+
+    .product-price-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        align-items: start;
+    }
+
+    .product-price-head {
+        display: none;
+    }
+
+    @media (min-width: 640px) {
+        .product-price-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .product-price-head {
+            display: grid;
+            grid-template-columns: minmax(150px, 1.5fr) minmax(0, 1fr) 72px minmax(0, 1fr) repeat(var(--tier-count, 4), minmax(0, 1fr));
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .product-price-grid {
+            grid-template-columns: minmax(150px, 1.5fr) minmax(0, 1fr) 72px minmax(0, 1fr) repeat(var(--tier-count, 4), minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+    }
 }
 
 [x-cloak] {
@@ -180,10 +211,11 @@
 }
 
 .receipt-shell {
+    --receipt-chars: 48ch;
     position: relative;
     margin-inline: auto;
     width: fit-content;
-    max-width: none;
+    max-width: 100%;
     padding: 1.5rem 1.15rem 1.75rem;
     border: 1px solid rgb(43 26 34 / 0.08);
     border-bottom: 0;
@@ -218,7 +250,7 @@
 
 .receipt-paper {
     margin-inline: auto;
-    width: max-content;
+    width: var(--receipt-chars, 48ch);
     max-width: none;
     white-space: pre;
     text-align: left;
@@ -232,8 +264,19 @@
 }
 
 .receipt-store-line {
-    font-weight: 700;
-    font-size: 1.28em;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 0.45em;
+    font-family: "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-weight: 900;
+    font-size: 1.6em;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .receipt-total-line {
@@ -281,6 +324,11 @@
         border-radius: 0;
         box-shadow: none;
         background: #ffffff;
+    }
+
+    .receipt-store-line {
+        width: 100%;
+        font-size: 1.6em;
     }
 
     .receipt-shell::before,

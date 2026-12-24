@@ -22,7 +22,7 @@ class ReceiptService
         $width = $this->width();
         $lines = [];
 
-        $this->centerWrapped($lines, (string) $this->settings->get('store_name', config('app.name')), $width);
+        $this->centerWrapped($lines, mb_strtoupper((string) $this->settings->get('store_name', config('app.name'))), $width);
 
         $address = trim((string) $this->settings->get('store_address', ''));
         $phone = trim((string) $this->settings->get('store_phone', ''));
@@ -118,14 +118,13 @@ class ReceiptService
         $html = [];
 
         foreach ($lines as $index => $line) {
-            $class = null;
-
             if ($index < $storeLineCount) {
-                $class = 'receipt-store-line';
-            } elseif (preg_match('/^\s*TOTAL\b/', $line) === 1) {
-                $class = 'receipt-total-line';
+                $html[] = '<span class="receipt-store-line">'.e(trim($line)).'</span>';
+
+                continue;
             }
 
+            $class = preg_match('/^\s*TOTAL\b/', $line) === 1 ? 'receipt-total-line' : null;
             $escaped = e($line);
 
             $html[] = $class === null
@@ -177,7 +176,7 @@ class ReceiptService
 
     private function storeNameLineCount(): int
     {
-        $storeName = (string) $this->settings->get('store_name', config('app.name'));
+        $storeName = mb_strtoupper((string) $this->settings->get('store_name', config('app.name')));
         $wrapped = explode("\n", wordwrap($storeName, $this->width(), "\n", true));
 
         return max(1, count($wrapped));

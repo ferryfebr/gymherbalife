@@ -18,6 +18,7 @@ class ActivityAction
         'product.created' => 'Produk ditambah',
         'product.updated' => 'Produk diubah',
         'product.deleted' => 'Produk dihapus',
+        'product.prices_updated' => 'Daftar harga produk diperbarui',
         'menu.created' => 'Menu ditambah',
         'menu.updated' => 'Menu diubah',
         'menu.deleted' => 'Menu dihapus',

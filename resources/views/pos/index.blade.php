@@ -32,8 +32,8 @@
             </button>
         </div>
 
-        <div class="mt-4 grid gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start">
-            <section class="space-y-4" x-bind:class="tab === 'items' ? '' : 'hidden md:block'">
+        <div class="mt-4 grid gap-5 md:h-[calc(100vh-215px)] md:min-h-[420px] md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-stretch md:overflow-hidden">
+            <section class="space-y-4 md:h-full md:overflow-y-auto md:pr-2 md:pb-2" x-bind:class="tab === 'items' ? '' : 'hidden md:block'">
                 <div class="card p-4 sm:p-5">
                     <label for="item-search" class="label text-lg">Cari Produk atau Menu</label>
                     <input id="item-search" type="search" x-model="search" autocomplete="off"
@@ -98,7 +98,7 @@
                 </div>
             </section>
 
-            <aside class="space-y-4 md:sticky md:top-4" x-bind:class="tab === 'cart' ? '' : 'hidden md:block'">
+            <aside class="space-y-4 md:h-full md:overflow-y-auto md:pr-1 md:pb-2" x-bind:class="tab === 'cart' ? '' : 'hidden md:block'">
                 <button type="button" x-on:click="tab = 'items'" class="btn-secondary w-full md:hidden">
                     <x-icon name="arrow-right" class="size-4 rotate-180" />
                     Kembali pilih item
@@ -379,7 +379,8 @@
                                 <span x-text="(success && Number(success.receipt_width) === 32 ? '58 mm' : '80 mm') + ' · Auto-cut'"></span>
                             </div>
                             <div class="receipt-scroll max-h-72 overflow-auto rounded-xl bg-canvas px-3 pb-5 pt-4">
-                                <div class="receipt-shell">
+                                <div class="receipt-shell"
+                                    x-bind:style="'--receipt-chars: ' + (Number(success && success.receipt_width) === 32 ? '32ch' : '48ch')">
                                     <pre x-html="success.receipt_html || success.receipt" class="receipt-print receipt-paper"></pre>
                                 </div>
                             </div>

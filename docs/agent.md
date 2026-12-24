@@ -19,7 +19,7 @@ Aplikasi POS penjualan Herbalife (produk + menu minuman) dengan: bonus gym haria
 
 ## 3. Aturan Bisnis yang Tidak Boleh Dilanggar
 
-1. Diskon member berlaku untuk item `product` dan `menu`.
+1. Diskon member berlaku untuk item `product` dan `menu`. Harga produk setelah diskon memakai harga manual per aturan diskon di `product_tier_prices`; menu memakai persentase diskon.
 2. Diskon memakai tier customer **sebelum** transaksi berjalan; tier baru berlaku di transaksi berikutnya.
 3. Gym pass: subtotal **sebelum diskon** ≥ `gym_bonus_min_total`, satu transaksi, berlaku tanggal itu sampai `gym_close_time`.
 4. Spend = total setelah diskon item produk (+ menu hanya bila `spend_includes_menu`). Akumulasi seumur hidup: `opening_spend + Σ spend_amount`.

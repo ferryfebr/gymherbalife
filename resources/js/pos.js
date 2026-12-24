@@ -116,7 +116,20 @@ window.posApp = (items = [], settings = {}) => ({
     lineData(line) {
         const subtotal = Number(line.unitPrice) * line.qty;
         const percent = this.discountPercent;
-        const discount = Math.round(subtotal * percent / 100);
+        const member = this.customer && this.customer.is_member;
+        let discount = 0;
+
+        if (member && percent > 0) {
+            if (line.type === 'product') {
+                const fixedPrice = Number(line.tierPrices?.[this.customer.tier_id] ?? 0);
+
+                if (fixedPrice > 0) {
+                    discount = Math.max(0, (Number(line.unitPrice) - fixedPrice) * line.qty);
+                }
+            } else {
+                discount = Math.round(subtotal * percent / 100);
+            }
+        }
 
         return {
             subtotal,
@@ -159,6 +172,7 @@ window.posApp = (items = [], settings = {}) => ({
             id: item.id,
             name: item.name,
             unitPrice: Number(item.price),
+            tierPrices: item.tier_prices ?? {},
             qty: 1,
             stock: Number(item.stock),
         });

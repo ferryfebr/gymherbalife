@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StockMovementType;
+use App\Http\Requests\ProductPriceRequest;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductStockRequest;
+use App\Models\MemberTier;
 use App\Models\Product;
 use App\Services\ActivityLogger;
 use App\Services\SettingService;
@@ -44,7 +46,59 @@ class ProductController extends Controller
     {
         return view('admin.products.create', [
             'product' => new Product,
+            'tiers' => MemberTier::query()->orderBy('level')->get(),
+            'tierPrices' => collect(),
         ]);
+    }
+
+    public function prices(): View
+    {
+        return view('admin.products.prices', [
+            'products' => Product::query()
+                ->with('tierPrices')
+                ->orderBy('name')
+                ->get(),
+            'tiers' => MemberTier::query()->orderBy('level')->get(),
+        ]);
+    }
+
+    public function updatePrices(ProductPriceRequest $request, ActivityLogger $logger): RedirectResponse
+    {
+        $data = $request->validated();
+        $tierIds = MemberTier::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        DB::transaction(function () use ($data, $tierIds, $logger) {
+            foreach ($data['rows'] as $row) {
+                $product = Product::query()->findOrFail((int) $row['id']);
+
+                $product->update([
+                    'cost' => (int) $row['cost'],
+                    'price' => (int) $row['price'],
+                    'points' => $row['points'],
+                ]);
+
+                foreach ($tierIds as $tierId) {
+                    $value = $row['tier_prices'][$tierId] ?? null;
+
+                    if ($value === null || $value === '' || (int) $value === 0) {
+                        $product->tierPrices()->where('member_tier_id', $tierId)->delete();
+
+                        continue;
+                    }
+
+                    $product->tierPrices()->updateOrCreate(
+                        ['member_tier_id' => $tierId],
+                        ['price' => (int) $value]
+                    );
+                }
+            }
+
+            $logger->log('product.prices_updated', null, 'Daftar harga produk diperbarui');
+        });
+
+        return redirect()
+            ->route('admin.products.prices')
+            ->with('status', 'Daftar harga berhasil disimpan.');
     }
 
     public function store(
@@ -54,11 +108,16 @@ class ProductController extends Controller
     ): RedirectResponse {
         $data = $request->validated();
         $initialStock = (int) $data['stock'];
-        unset($data['stock']);
+        $tierPrices = $data['tier_prices'] ?? null;
+        unset($data['stock'], $data['tier_prices']);
         $data['is_active'] = $request->boolean('is_active');
 
-        $product = DB::transaction(function () use ($data, $initialStock, $request, $stock, $logger) {
+        $product = DB::transaction(function () use ($data, $initialStock, $tierPrices, $request, $stock, $logger) {
             $product = Product::create($data + ['stock' => 0]);
+
+            if ($tierPrices !== null) {
+                $this->syncTierPrices($product, $tierPrices);
+            }
 
             if ($initialStock > 0) {
                 $stock->adjust(
@@ -83,11 +142,14 @@ class ProductController extends Controller
     public function edit(Product $product, SettingService $settings): View
     {
         $product->load([
+            'tierPrices',
             'stockMovements' => fn ($query) => $query->latest('created_at')->latest('id')->limit(25),
         ]);
 
         return view('admin.products.edit', [
             'product' => $product,
+            'tiers' => MemberTier::query()->orderBy('level')->get(),
+            'tierPrices' => $product->tierPrices->keyBy('member_tier_id'),
             'lowStockThreshold' => $settings->integer('low_stock_threshold'),
         ]);
     }
@@ -126,12 +188,19 @@ class ProductController extends Controller
         ActivityLogger $logger
     ): RedirectResponse {
         $data = $request->validated();
-        unset($data['stock']);
+        $tierPrices = $data['tier_prices'] ?? null;
+        unset($data['stock'], $data['tier_prices']);
         $data['is_active'] = $request->boolean('is_active');
 
-        $product->update($data);
+        DB::transaction(function () use ($product, $data, $tierPrices, $logger) {
+            $product->update($data);
 
-        $logger->log('product.updated', $product, 'Produk diubah');
+            if ($tierPrices !== null) {
+                $this->syncTierPrices($product, $tierPrices);
+            }
+
+            $logger->log('product.updated', $product, 'Produk diubah');
+        });
 
         return redirect()
             ->route('admin.products.index')
@@ -147,5 +216,32 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index')
             ->with('status', 'Produk berhasil dihapus.');
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $tierPrices
+     */
+    private function syncTierPrices(Product $product, array $tierPrices): void
+    {
+        $validTierIds = MemberTier::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        foreach ($tierPrices as $tierId => $price) {
+            $tierId = (int) $tierId;
+
+            if (! in_array($tierId, $validTierIds, true)) {
+                continue;
+            }
+
+            if ($price === null || $price === '' || (int) $price === 0) {
+                $product->tierPrices()->where('member_tier_id', $tierId)->delete();
+
+                continue;
+            }
+
+            $product->tierPrices()->updateOrCreate(
+                ['member_tier_id' => $tierId],
+                ['price' => (int) $price]
+            );
+        }
     }
 }

@@ -37,6 +37,7 @@ class CheckoutTest extends TestCase
             'member_since' => today(),
         ]);
         $product = Product::factory()->create(['price' => 300000, 'stock' => 10]);
+        $product->tierPrices()->create(['member_tier_id' => $tier->id, 'price' => 234000]);
         $menu = $this->menu(40000, 10);
 
         $response = $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
@@ -112,7 +113,7 @@ class CheckoutTest extends TestCase
     public function test_prd_t2_new_customer_becomes_member_and_t3_next_transaction_gets_discount(): void
     {
         $cashier = $this->cashier();
-        $this->tier(1, 600000, 22);
+        $tier = $this->tier(1, 600000, 22);
         $customer = Customer::factory()->create();
         $product = Product::factory()->create(['price' => 650000, 'stock' => 5]);
 
@@ -132,6 +133,7 @@ class CheckoutTest extends TestCase
         ]);
 
         $cheapProduct = Product::factory()->create(['price' => 100000, 'stock' => 5]);
+        $cheapProduct->tierPrices()->create(['member_tier_id' => $tier->id, 'price' => 78000]);
 
         $this->actingAs($cashier)->postJson(route('pos.checkout'), $this->payload([
             'customer_id' => $customer->id,

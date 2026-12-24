@@ -248,7 +248,8 @@
                 <p x-show="error" x-text="error" class="mt-3 text-sm text-danger"></p>
 
                 <div x-show="!loading && receipt !== ''" class="receipt-scroll mt-4 max-h-[55vh] overflow-auto rounded-xl bg-canvas px-3 pb-5 pt-4">
-                    <div class="receipt-shell">
+                    <div class="receipt-shell"
+                        x-bind:style="'--receipt-chars: ' + (width === 32 ? '32ch' : '48ch')">
                         <pre x-html="receiptHtml" class="receipt-print receipt-paper"></pre>
                     </div>
                 </div>

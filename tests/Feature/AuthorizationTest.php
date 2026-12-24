@@ -24,6 +24,7 @@ class AuthorizationTest extends TestCase
         $urls = [
             route('admin.dashboard'),
             route('admin.products.index'),
+            route('admin.products.prices'),
             route('admin.products.create'),
             route('admin.menus.index'),
             route('admin.menus.create'),
@@ -47,6 +48,7 @@ class AuthorizationTest extends TestCase
 
         $this->actingAs($owner)->get(route('admin.dashboard'))->assertOk();
         $this->actingAs($owner)->get(route('admin.products.index'))->assertOk();
+        $this->actingAs($owner)->get(route('admin.products.prices'))->assertOk();
         $this->actingAs($owner)->get(route('admin.products.create'))->assertOk();
         $this->actingAs($owner)->get(route('admin.menus.index'))->assertOk();
         $this->actingAs($owner)->get(route('admin.menus.create'))->assertOk();

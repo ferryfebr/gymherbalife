@@ -17,7 +17,12 @@
                     @endif
                 </p>
             </div>
-            <a href="{{ route('admin.products.create') }}" class="btn-primary">+ Tambah Produk</a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.products.prices') }}" class="btn-secondary border-brand-300 bg-brand-50 font-bold text-brand-800 hover:bg-brand-100">
+                    Daftar Harga
+                </a>
+                <a href="{{ route('admin.products.create') }}" class="btn-primary">+ Tambah Produk</a>
+            </div>
         </div>
 
         <form method="GET" action="{{ route('admin.products.index') }}" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">

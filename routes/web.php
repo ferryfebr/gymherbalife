@@ -89,6 +89,8 @@ Route::middleware(['auth', 'role:owner'])
         Route::post('/transactions/{transaction}/void', [TransactionController::class, 'void'])
             ->name('transactions.void');
 
+        Route::get('/products/prices', [ProductController::class, 'prices'])->name('products.prices');
+        Route::put('/products/prices', [ProductController::class, 'updatePrices'])->name('products.prices.update');
         Route::post('/products/{product}/stock', [ProductController::class, 'adjustStock'])->name('products.stock');
         Route::resource('products', ProductController::class)->except(['show']);
         Route::post('/menus/{menu}/stock', [MenuController::class, 'adjustStock'])->name('menus.stock');

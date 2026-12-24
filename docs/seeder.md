@@ -74,7 +74,7 @@ class OwnerSeeder extends Seeder
 
 ### CatalogSeeder — produk
 
-Nama produk disimpan **HURUF BESAR (CAPSLOCK)**. Harga retail mengikuti daftar harga Inner Nutrition **16 Desember 2026**. Modal (HPP) dan stok sengaja dikosongkan (0) dulu; owner mengisinya lewat halaman Produk.
+Nama produk disimpan **HURUF BESAR (CAPSLOCK)**. Harga retail mengikuti daftar harga Inner Nutrition **16 Desember 2026**. Modal (HPP) dan stok sengaja dikosongkan (0) dulu; owner mengisinya lewat halaman Produk. Harga diskon manual per produk untuk 25%, 35%, 42%, dan 50% (tabel `product_tier_prices`) diisi dari daftar harga yang sama, contoh F1 SHAKE: 485.764 / 429.786 / 390.602 / 345.821; SHARPSPEARMINT: 148.110 / 130.660 / 118.478 / 95.880. Owner dapat mengubahnya di halaman **Daftar Harga**.
 
 | Nama | VP | Harga retail | Cost | Stok |
 |---|---|---|---|---|

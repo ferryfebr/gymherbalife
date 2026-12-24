@@ -36,6 +36,8 @@ class ProductRequest extends FormRequest
             'stock' => $this->isMethod('post')
                 ? ['required', 'integer', 'min:0', 'max:1000000000']
                 : ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'tier_prices' => ['nullable', 'array'],
+            'tier_prices.*' => ['nullable', 'integer', 'min:0', 'max:1000000000000'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

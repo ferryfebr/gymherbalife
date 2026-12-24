@@ -175,6 +175,7 @@ class PosController extends Controller
 
         if ($type === null || $type === 'product') {
             $products = Product::query()
+                ->with('tierPrices')
                 ->where('is_active', true)
                 ->when($term !== '', fn ($query) => $query->search($term))
                 ->orderBy('name')
@@ -189,6 +190,9 @@ class PosController extends Controller
                     'price' => $product->price,
                     'points' => $product->points,
                     'stock' => $product->stock,
+                    'tier_prices' => $product->tierPrices
+                        ->mapWithKeys(fn ($tierPrice) => [(int) $tierPrice->member_tier_id => (int) $tierPrice->price])
+                        ->all(),
                 ]);
         }
 

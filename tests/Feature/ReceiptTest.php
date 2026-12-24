@@ -47,7 +47,8 @@ class ReceiptTest extends TestCase
             $this->assertLessThanOrEqual(48, mb_strlen($line));
         }
 
-        $this->assertStringContainsString('Herbalife Test', $receipt);
+        $this->assertStringContainsString('HERBALIFE TEST', $receipt);
+        $this->assertStringContainsString('HERBALIFE TEST', $service->renderHtml($receipt));
         $this->assertStringContainsString($transaction->invoice_no, $receipt);
         $this->assertStringContainsString('Kasir: '.$cashier->name, $receipt);
         $this->assertStringContainsString('Customer: Member Uji (Diskon 22%)', $receipt);
@@ -117,6 +118,7 @@ class ReceiptTest extends TestCase
             ->assertJsonStructure(['receipt', 'receipt_html', 'width', 'rawbt_url'])
             ->assertJsonPath('width', 48);
         $this->assertStringContainsString('receipt-store-line', (string) $json->json('receipt_html'));
+        $this->assertStringContainsString('HERBALIFE TEST', (string) $json->json('receipt_html'));
         $this->assertStringContainsString('receipt-total-line', (string) $json->json('receipt_html'));
 
         $text = $this->actingAs($cashier)->get(route('transactions.receipt', $transaction));
@@ -160,6 +162,7 @@ class ReceiptTest extends TestCase
             'price' => 300000,
             'stock' => 5,
         ]);
+        $product->tierPrices()->create(['member_tier_id' => $tier->id, 'price' => 234000]);
         $menu = Menu::factory()->create([
             'name' => 'Menu Uji',
             'price' => 40000,

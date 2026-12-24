@@ -47,6 +47,7 @@ class VoidTest extends TestCase
             'member_since' => today(),
         ]);
         $product = Product::factory()->create(['price' => 300000, 'stock' => 5, 'points' => 10.25]);
+        $product->tierPrices()->create(['member_tier_id' => $tier->id, 'price' => 234000]);
 
         $transaction = app(CheckoutService::class)->complete(
             new CheckoutData(

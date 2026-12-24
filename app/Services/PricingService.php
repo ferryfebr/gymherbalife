@@ -37,6 +37,7 @@ class PricingService
             ->values();
 
         $products = Product::query()
+            ->with('tierPrices')
             ->whereIn('id', $productIds)
             ->get()
             ->keyBy('id');
@@ -65,6 +66,8 @@ class PricingService
                 ]);
             }
 
+            $fixedTierPrice = null;
+
             if ($type === ItemType::Product) {
                 $product = $products->get($id);
 
@@ -84,6 +87,7 @@ class PricingService
                 $menuId = null;
                 $variantId = null;
                 $unitPoints = (float) $product->points;
+                $fixedTierPrice = $product->tierPriceFor($tier?->id);
             } else {
                 $menu = $menus->get($id);
 
@@ -107,8 +111,24 @@ class PricingService
 
             $addonTotal = collect($addons)->sum('price');
             $lineSubtotal = ($unitPrice + $addonTotal) * $qty;
-            $lineBps = $discountable ? $tierBps : 0;
-            $discountAmount = intdiv($lineSubtotal * $lineBps + 5000, 10000);
+            $isProduct = $type === ItemType::Product;
+            $lineBps = 0;
+
+            if ($discountable) {
+                if ($isProduct) {
+                    $lineBps = ($fixedTierPrice !== null && $fixedTierPrice > 0) ? $tierBps : 0;
+                } else {
+                    $lineBps = $tierBps;
+                }
+            }
+
+            if ($isProduct) {
+                $discountAmount = ($fixedTierPrice !== null && $fixedTierPrice > 0)
+                    ? max(0, ($unitPrice - $fixedTierPrice) * $qty)
+                    : 0;
+            } else {
+                $discountAmount = intdiv($lineSubtotal * $lineBps + 5000, 10000);
+            }
 
             if ($discountAmount > $lineSubtotal) {
                 $discountAmount = $lineSubtotal;

@@ -50,6 +50,26 @@ class Product extends Model
         return $this->hasMany(TransactionItem::class);
     }
 
+    public function tierPrices(): HasMany
+    {
+        return $this->hasMany(ProductTierPrice::class);
+    }
+
+    public function tierPriceFor(?int $tierId): ?int
+    {
+        if ($tierId === null) {
+            return null;
+        }
+
+        $row = $this->tierPrices->firstWhere('member_tier_id', $tierId);
+
+        if ($row === null || (int) $row->price <= 0) {
+            return null;
+        }
+
+        return (int) $row->price;
+    }
+
     public function scopeSearch(Builder $query, string $term): Builder
     {
         $term = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);

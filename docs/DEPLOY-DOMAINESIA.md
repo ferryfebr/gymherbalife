@@ -25,12 +25,17 @@ Hasil pengecekan proyek:
 
 File pendukung di repo:
 
-- `docs/deploy/database-production.sql` — skema lengkap + data awal produksi (35 migration,
+- `docs/deploy/database-production.sql` — skema lengkap + data awal produksi (37 migration,
   11 setting, 4 aturan diskon, akun owner, 17 produk Inner Nutrition, 13 menu Darling Team).
 - `docs/deploy/update-2026-12-19-hosting.sql` — patch SQL untuk database yang **sudah berjalan**
   (tier → diskon, harga produk baru CAPSLOCK, menu tanpa varian + stok, modal & stok dikosongkan).
 - `docs/deploy/update-2026-12-19-zero-modal-stok.sql` — patch tambahan bila patch di atas sudah
   pernah di-import sebelumnya (mengosongkan modal/HPP dan stok produk & menu).
+- `docs/deploy/update-2026-12-24-daftar-harga.sql` — patch tambahan 24 Desember 2026 untuk
+  tabel harga diskon manual per produk (25%, 35%, 42%, 50%) sesuai Daftar Harga Inner Nutrition.
+- `docs/deploy/update-2026-12-24-perbaiki-harga-diskon.sql` — patch perbaikan bila kolom harga
+  diskon tertentu kosong (misalnya setelah typo nama diskon 31 → 35). Hanya mengisi yang kosong,
+  tidak menimpa harga manual yang sudah ada.
 - `docs/deploy/public_html-index.php` — template `public_html/index.php`.
 - `.env.production.example` — contoh isi `.env` produksi.
 
@@ -294,9 +299,10 @@ RETENTION_AUTO_PRUNE_INTERVAL_HOURS=24
      jam tutup gym, akses gym gratis, batas stok menipis, dan opsi KTP. Identitas usaha & struk
      sudah paten dan tidak perlu diatur lagi dari form.
    - **Pengaturan Diskon → Atur Besar Diskon Member**: sesuaikan aturan diskon member.
-   - **Produk** & **Menu**: katalog sudah terisi. Produk memakai nama CAPSLOCK; menu langsung berisi
-     harga jual, HPP (modal), dan stok (tanpa varian/add-on). Stok otomatis berkurang saat checkout.
-     Owner juga bisa mengubah diskon langsung dari halaman detail member.
+   - **Produk** & **Menu**: katalog sudah terisi. Produk memakai nama CAPSLOCK dan punya halaman
+     **Daftar Harga** untuk mengisi HPP, VP, retail, serta harga diskon manual 25%, 35%, 42%, 50%.
+     Menu langsung berisi harga jual, HPP (modal), dan stok (tanpa varian/add-on). Stok otomatis
+     berkurang saat checkout. Owner juga bisa mengubah diskon langsung dari halaman detail member.
    - **Kasir**: buat akun kasir.
 6. Uji fitur: buka shift → transaksi POS (produk + menu, member/non-member, bayar cash/QRIS/transfer) →
    lihat struk, void transaksi oleh owner, laporan harian/keuangan, export CSV, upload foto KTP

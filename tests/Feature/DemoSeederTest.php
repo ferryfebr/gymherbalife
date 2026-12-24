@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\MemberTier;
 use App\Models\Menu;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -23,11 +24,13 @@ class DemoSeederTest extends TestCase
         $this->assertSame(17, Product::query()->count());
         $this->assertSame(13, Menu::query()->count());
 
+        $tier25 = MemberTier::query()->where('discount_percent', 25)->firstOrFail();
         $f1 = Product::query()->where('name', 'F1 SHAKE')->firstOrFail();
         $this->assertSame(625710, $f1->price);
         $this->assertSame(0, $f1->cost);
         $this->assertSame(0, $f1->stock);
         $this->assertSame('23.95', $f1->points);
+        $this->assertSame(485764, $f1->tierPrices()->where('member_tier_id', $tier25->id)->value('price'));
 
         $sharp = Product::query()->where('name', 'SHARPSPEARMINT')->firstOrFail();
         $this->assertSame(191760, $sharp->price);
