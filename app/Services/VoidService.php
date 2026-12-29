@@ -105,9 +105,10 @@ class VoidService
                 }
             }
 
-            $this->logger->log('transaction.voided', $locked, 'Transaksi dibatalkan', [
+            $this->logger->log('transaction.voided', $locked, "Transaksi {$locked->invoice_no} dibatalkan", [
                 'invoice_no' => $locked->invoice_no,
                 'reason' => $reason,
+                'grand_total' => $locked->grand_total,
             ]);
         });
 

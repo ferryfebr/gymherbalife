@@ -66,6 +66,23 @@ class TransactionPageTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_temporary_price_correction_feature_is_removed(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $cashier = User::factory()->cashier()->create();
+        $transaction = $this->checkout($cashier, null, 100000, now()->toDateTimeString());
+
+        $this->actingAs($owner)
+            ->get(route('transactions.show', $transaction))
+            ->assertOk()
+            ->assertDontSee('Koreksi Harga Invoice')
+            ->assertDontSee('Fitur Sementara');
+
+        $this->actingAs($owner)
+            ->post('/admin/transactions/'.$transaction->getRouteKey().'/correct-price', [])
+            ->assertNotFound();
+    }
+
     public function test_owner_can_void_transaction_via_http(): void
     {
         $owner = User::factory()->owner()->create();

@@ -68,7 +68,7 @@
         </div>
 
         @if (($tiers ?? collect())->isNotEmpty())
-            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-4">
                 @foreach ($tiers as $tier)
                     <div class="min-w-0 rounded-xl border border-brand-200 bg-white p-3">
                         <label for="tier-price-{{ $tier->id }}" class="block text-xs font-bold uppercase tracking-wide text-brand-700">

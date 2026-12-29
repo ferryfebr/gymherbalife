@@ -65,7 +65,7 @@ class SettlementService
                 'settled_shift_id' => $shift?->id,
             ])->save();
 
-            $this->logger->log('transaction.settled', $locked, 'Transaksi dilunasi', [
+            $this->logger->log('transaction.settled', $locked, "Transaksi {$locked->invoice_no} dilunasi", [
                 'invoice_no' => $locked->invoice_no,
                 'payment_method' => $method->label(),
                 'amount_paid' => $paid,

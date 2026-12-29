@@ -16,6 +16,9 @@
                     @endif
                      -  belum lunas <span class="font-medium tabular-nums text-warn"><x-money :value="$unpaidTotal" /></span>
                 </p>
+                <p class="mt-1 text-[13px] text-ink-faint">
+                    Transaksi belum lunas sudah tercatat di omset dan sudah dihitung dalam laba bersih.
+                </p>
             </div>
 
             @if (auth()->user()->isOwner())
@@ -89,7 +92,7 @@
 
         <div class="hidden md:block">
             <div class="table-wrap">
-                <table class="table">
+                <table class="table min-w-[860px]">
                     <thead>
                         <tr>
                             <th scope="col">Waktu</th>
@@ -135,9 +138,9 @@
                                     @elseif ($pass->status === \App\Enums\GymPassStatus::Void)
                                         <x-badge tone="danger">Pass batal</x-badge>
                                     @elseif ($pass->isActiveNow())
-                                        <x-badge tone="brand">Pass aktif</x-badge>
+                                        <x-badge tone="brand">Pass {{ $pass->durationLabel() }} aktif</x-badge>
                                     @else
-                                        <x-badge>Pass berakhir</x-badge>
+                                        <x-badge>Pass {{ $pass->durationLabel() }} berakhir</x-badge>
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap">
@@ -187,9 +190,9 @@
                             @if ($transaction->gymPass?->status === \App\Enums\GymPassStatus::Void)
                                 <x-badge tone="danger">Pass batal</x-badge>
                             @elseif ($transaction->gymPass?->isActiveNow())
-                                <x-badge tone="brand">Pass aktif</x-badge>
+                                <x-badge tone="brand">Pass {{ $transaction->gymPass->durationLabel() }} aktif</x-badge>
                             @elseif ($transaction->gymPass)
-                                <x-badge>Pass berakhir</x-badge>
+                                <x-badge>Pass {{ $transaction->gymPass->durationLabel() }} berakhir</x-badge>
                             @endif
                         </div>
                         <span class="font-semibold tabular-nums text-ink"><x-money :value="$transaction->grand_total" /></span>

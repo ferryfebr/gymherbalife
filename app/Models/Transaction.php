@@ -141,4 +141,27 @@ class Transaction extends Model
     {
         return $this->isUnpaid() ? (int) $this->grand_total : 0;
     }
+
+    public function costTotal(): int
+    {
+        $this->loadMissing('items.addons');
+
+        return (int) $this->items->sum(fn (TransactionItem $item) => (
+            (int) $item->cost_price + (int) $item->addons->sum('cost_price')
+        ) * (int) $item->qty);
+    }
+
+    public function profitTotal(): int
+    {
+        return (int) $this->grand_total - $this->costTotal();
+    }
+
+    public function marginPercent(): float
+    {
+        if ((int) $this->grand_total <= 0) {
+            return 0.0;
+        }
+
+        return round($this->profitTotal() / (int) $this->grand_total * 100, 1);
+    }
 }

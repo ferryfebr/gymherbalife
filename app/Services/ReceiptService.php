@@ -58,9 +58,13 @@ class ReceiptService
         $lines[] = str_repeat('-', $width);
         $lines[] = $this->columns('Subtotal', $this->money($transaction->subtotal), $width);
 
-        if ($transaction->discount_total > 0) {
-            $lines[] = $this->columns('Diskon', '-'.$this->money($transaction->discount_total), $width);
+        $discountPercent = (float) $transaction->discount_percent_applied;
+
+        if ($discountPercent <= 0 && $transaction->discount_total > 0 && $transaction->subtotal > 0) {
+            $discountPercent = round($transaction->discount_total / $transaction->subtotal * 100, 2);
         }
+
+        $lines[] = $this->columns('Diskon', $this->percent($discountPercent), $width);
 
         $lines[] = str_repeat('-', $width);
         $lines[] = $this->columns('TOTAL', $this->money($transaction->grand_total), $width);
@@ -87,14 +91,16 @@ class ReceiptService
             $lines[] = str_repeat('-', $width);
 
             if ($transaction->gymPass->status->value === 'active') {
-                $this->centerWrapped(
-                    $lines,
-                    'Akses gym berlaku '.$transaction->gymPass->valid_date->format('d/m/Y')
-                        .' s.d. '.$transaction->gymPass->expires_at->format('H:i'),
-                    $width
-                );
+                $pass = $transaction->gymPass;
+                $label = $pass->isMonthly() ? 'Free Gym 1 bulan berlaku' : 'Free Gym 1 hari berlaku';
+                $text = $label.' '.$pass->valid_date->format('d/m/Y').' s.d. '
+                    .($pass->isMonthly()
+                        ? $pass->expires_at->format('d/m/Y H:i')
+                        : $pass->expires_at->format('H:i'));
+
+                $this->centerWrapped($lines, $text, $width);
             } else {
-                $this->centerWrapped($lines, 'Akses gym dibatalkan', $width);
+                $this->centerWrapped($lines, 'Free Gym dibatalkan', $width);
             }
         }
 
@@ -212,11 +218,7 @@ class ReceiptService
         );
 
         if ($item->discount_amount > 0) {
-            $lines[] = $this->columns(
-                '  Diskon '.$this->percent($item->discount_percent),
-                '-'.$this->money($item->discount_amount),
-                $width
-            );
+            $lines[] = '  Diskon '.$this->percent($item->discount_percent);
         }
     }
 

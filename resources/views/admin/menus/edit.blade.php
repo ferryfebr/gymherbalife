@@ -74,8 +74,8 @@
             <div class="border-b border-line px-5 py-4">
                 <h2 class="text-lg font-semibold text-ink">Riwayat Stok</h2>
             </div>
-            <div class="overflow-x-auto">
-                <table class="table">
+            <div class="table-wrap">
+                <table class="table min-w-[680px]">
                     <thead>
                         <tr>
                             <th scope="col">Waktu</th>

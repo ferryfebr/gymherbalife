@@ -27,7 +27,7 @@ class TransactionController extends Controller
     public function index(Request $request): View
     {
         $data = $request->validate([
-            'preset' => ['nullable', 'in:today,week,month'],
+            'preset' => ['nullable', 'in:today,yesterday,week,month,last_month'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'q' => ['nullable', 'string', 'max:100'],
@@ -75,7 +75,7 @@ class TransactionController extends Controller
             ->when($request->boolean('gym_pass_today'), fn ($query) => $query
                 ->whereHas('gymPass', fn ($query) => $query
                     ->where('status', GymPassStatus::Active->value)
-                    ->whereDate('valid_date', today())
+                    ->whereDate('valid_date', '<=', today())
                     ->where('expires_at', '>=', now())))
             ->when($isOwner && ($data['cashier_id'] ?? null), fn ($query) => $query
                 ->where('cashier_id', $data['cashier_id']));

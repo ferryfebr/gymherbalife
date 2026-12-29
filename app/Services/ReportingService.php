@@ -190,6 +190,35 @@ class ReportingService
     }
 
     /**
+     * Ringkasan laporan penjualan: omset (termasuk belum bayar), HPP, dan laba.
+     *
+     * @return array<string, int|float>
+     */
+    public function salesSummary(string $from, string $to): array
+    {
+        $base = $this->transactionsBetween($from, $to);
+        $omzet = (int) (clone $base)->sum('grand_total');
+        $hpp = $this->costOfGoods($from, $to);
+        $profit = $omzet - $hpp;
+
+        return [
+            'omzet' => $omzet,
+            'hpp' => $hpp,
+            'profit' => $profit,
+            'margin' => $omzet > 0 ? round($profit / $omzet * 100, 1) : 0.0,
+            'transaction_count' => (int) (clone $base)->count(),
+            'unpaid_count' => (int) (clone $base)->where('payment_status', PaymentStatus::Unpaid->value)->count(),
+            'unpaid_total' => (int) (clone $base)->where('payment_status', PaymentStatus::Unpaid->value)->sum('grand_total'),
+        ];
+    }
+
+    public function salesInvoices(string $from, string $to): Builder
+    {
+        return $this->transactionsBetween($from, $to)
+            ->with(['customer.memberTier', 'memberTier', 'cashier', 'gymPass', 'items.addons']);
+    }
+
+    /**
      * @return Collection<int, object>
      */
     public function daily(string $from, string $to): Collection

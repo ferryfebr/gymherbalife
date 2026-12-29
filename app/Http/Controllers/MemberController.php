@@ -114,7 +114,11 @@ class MemberController extends Controller
                     ]);
                 }
 
-                $logger->log('customer.created', $customer, 'Customer dibuat');
+                $logger->log('customer.created', $customer, "Customer {$customer->name} dibuat", [
+                    'name' => $customer->name,
+                    'phone' => $customer->phoneDisplay(),
+                    'diskon' => $tier?->discountLabel() ?? 'Tanpa diskon',
+                ]);
 
                 return $customer;
             });
@@ -174,7 +178,15 @@ class MemberController extends Controller
 
         try {
             DB::transaction(function () use ($data, $customer, $newKtpPath, $oldKtpPath, $request, $logger) {
+                $before = [
+                    'name' => $customer->name,
+                    'phone' => $customer->phoneDisplay(),
+                    'notes' => $customer->notes,
+                ];
                 $currentTierId = $customer->member_tier_id;
+                $oldTierLabel = $customer->is_member
+                    ? ($customer->memberTier?->discountLabel() ?? 'Tanpa diskon')
+                    : 'Tanpa diskon';
                 $requestedTierId = isset($data['member_tier_id']) ? (int) $data['member_tier_id'] : null;
 
                 if ($requestedTierId === null && $customer->is_member) {
@@ -197,6 +209,31 @@ class MemberController extends Controller
                         : ($customer->member_since ?? today()),
                 ]);
 
+                $changes = [];
+
+                foreach ([
+                    'name' => 'Nama',
+                    'phone' => 'Nomor HP',
+                    'notes' => 'Catatan',
+                ] as $field => $label) {
+                    $oldValue = (string) ($before[$field] ?? '');
+                    $newValue = (string) ($field === 'phone' ? $customer->phoneDisplay() : ($customer->{$field} ?? ''));
+
+                    if ($oldValue !== $newValue) {
+                        $changes[$field] = ['old' => $oldValue !== '' ? $oldValue : '-', 'new' => $newValue !== '' ? $newValue : '-'];
+                    }
+                }
+
+                $newTierLabel = $tier?->discountLabel() ?? 'Tanpa diskon';
+
+                if ($oldTierLabel !== $newTierLabel) {
+                    $changes['diskon'] = ['old' => $oldTierLabel, 'new' => $newTierLabel];
+                }
+
+                if ($newKtpPath !== null) {
+                    $changes['foto_ktp'] = ['old' => $oldKtpPath !== null ? 'Ada' : 'Belum ada', 'new' => 'Diperbarui'];
+                }
+
                 if ($tier !== null && $currentTierId !== $tier->id) {
                     MemberTierHistory::create([
                         'customer_id' => $customer->id,
@@ -208,7 +245,10 @@ class MemberController extends Controller
                     ]);
                 }
 
-                $logger->log('customer.updated', $customer, 'Customer diubah');
+                $logger->log('customer.updated', $customer, "Customer {$customer->name} diubah", [
+                    'name' => $customer->name,
+                    'changes' => $changes,
+                ]);
             });
         } catch (Throwable $exception) {
             if ($newKtpPath !== null) {
@@ -247,8 +287,12 @@ class MemberController extends Controller
         }
 
         $oldTierId = $customer->member_tier_id;
+        $oldTierLabel = $customer->is_member
+            ? ($customer->memberTier?->discountLabel() ?? 'Tanpa diskon')
+            : 'Tanpa diskon';
+        $newTierLabel = $tier?->discountLabel() ?? 'Tanpa diskon';
 
-        DB::transaction(function () use ($customer, $tier, $oldTierId, $request, $logger) {
+        DB::transaction(function () use ($customer, $tier, $oldTierId, $request, $logger, $oldTierLabel, $newTierLabel) {
             $customer->update([
                 'is_member' => $tier !== null,
                 'member_tier_id' => $tier?->id,
@@ -266,7 +310,12 @@ class MemberController extends Controller
                 ]);
             }
 
-            $logger->log('customer.updated', $customer, 'Diskon member diubah');
+            $logger->log('customer.updated', $customer, "Diskon member {$customer->name} diubah", [
+                'name' => $customer->name,
+                'changes' => [
+                    'diskon' => ['old' => $oldTierLabel, 'new' => $newTierLabel],
+                ],
+            ]);
         });
 
         return redirect()
@@ -291,7 +340,7 @@ class MemberController extends Controller
         $ktp->delete($customer->ktp_photo_path);
         $customer->delete();
 
-        $logger->log('customer.deleted', null, 'Customer dihapus', ['name' => $name]);
+        $logger->log('customer.deleted', null, "Customer {$name} dihapus", ['name' => $name]);
 
         return redirect()
             ->route('admin.members.index')

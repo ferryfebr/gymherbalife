@@ -33,6 +33,11 @@ class PosController extends Controller
                 'gym_bonus_min_total' => $settings->integer('gym_bonus_min_total'),
                 'gym_close_time' => (string) $settings->get('gym_close_time', '21:00'),
                 'gym_requires_product' => $settings->boolean('gym_bonus_requires_product'),
+                'gym_monthly_keywords' => collect(explode(',', (string) $settings->get('gym_monthly_product_keywords', 'SHAKE, ALOE, TEA, PPP')))
+                    ->map(fn (string $keyword) => mb_strtoupper(trim($keyword)))
+                    ->filter()
+                    ->values()
+                    ->all(),
                 'spend_includes_menu' => $settings->boolean('spend_includes_menu'),
                 'store_name' => (string) $settings->get('store_name', config('app.name')),
                 'routes' => [
@@ -151,6 +156,8 @@ class PosController extends Controller
                 'gym_pass_issued' => $transaction->gym_pass_issued,
                 'payment_status' => $transaction->payment_status->value,
                 'gym_pass_expires_at' => $transaction->gymPass?->expires_at?->toIso8601String(),
+                'gym_pass_kind' => $transaction->gymPass?->kind,
+                'gym_pass_duration_label' => $transaction->gymPass?->durationLabel(),
                 'receipt' => $receipt,
                 'receipt_html' => $receipts->renderHtml($receipt),
                 'receipt_width' => $receipts->width(),

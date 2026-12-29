@@ -53,6 +53,7 @@
                 </div>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-warn">{{ number_format($metrics['unpaid_count'], 0, ',', '.') }} transaksi</p>
                 <p class="mt-1 text-sm tabular-nums text-ink-muted">Total <x-money :value="$metrics['unpaid_total']" /></p>
+                <p class="mt-1 text-[13px] font-medium text-warn">Sudah masuk omset &amp; laba bersih.</p>
             </div>
         </section>
 

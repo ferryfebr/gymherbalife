@@ -19,7 +19,9 @@ class MemberKtpController extends Controller
 
         abort_unless($disk->exists($path), 404);
 
-        $logger->log('customer.ktp_viewed', $customer, 'Foto KTP dilihat');
+        $logger->log('customer.ktp_viewed', $customer, "Foto KTP {$customer->name} dilihat", [
+            'name' => $customer->name,
+        ]);
 
         return response()->file($disk->path($path), [
             'Content-Type' => $disk->mimeType($path) ?: 'image/jpeg',

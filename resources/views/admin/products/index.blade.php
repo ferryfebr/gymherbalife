@@ -26,7 +26,7 @@
         </div>
 
         <form method="GET" action="{{ route('admin.products.index') }}" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
-            <div class="flex-1">
+            <div class="min-w-0 flex-1">
                 <label for="q" class="label">Cari produk</label>
                 <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input" placeholder="Ketik nama produk">
             </div>
@@ -37,14 +37,14 @@
                 Hanya stok menipis
             </label>
 
-            <div class="flex gap-2">
-                <button type="submit" class="btn-secondary">Cari</button>
-                <a href="{{ route('admin.products.index') }}" class="btn-secondary">Reset</a>
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="btn-secondary flex-1 sm:flex-none">Cari</button>
+                <a href="{{ route('admin.products.index') }}" class="btn-secondary flex-1 sm:flex-none">Reset</a>
             </div>
         </form>
 
         <div class="table-wrap">
-            <table class="table">
+            <table class="table min-w-[760px]">
                 <thead>
                     <tr>
                         <th scope="col">Produk</th>

@@ -9,6 +9,7 @@ use App\Models\Shift;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\CsvExporter;
+use App\Services\SettingService;
 use App\Services\ShiftService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class ShiftController extends Controller
     {
         $shift = $shifts->open($request->user(), (int) $request->validated('opening_cash'));
 
-        $logger->log('shift.opened', $shift, 'Shift dibuka', [
+        $logger->log('shift.opened', $shift, "Shift {$shift->user->name} dibuka", [
             'opening_cash' => $shift->opening_cash,
         ]);
 
@@ -66,7 +67,7 @@ class ShiftController extends Controller
             $request->validated('closing_note')
         );
 
-        $logger->log('shift.closed', $closed, 'Shift ditutup', [
+        $logger->log('shift.closed', $closed, "Shift {$closed->user->name} ditutup", [
             'expected_cash' => $closed->expected_cash,
             'closing_cash' => $closed->closing_cash,
             'difference' => $closed->difference,
@@ -87,25 +88,56 @@ class ShiftController extends Controller
             ->when($request->boolean('closed_only'), fn ($query) => $query->where('status', ShiftStatus::Closed->value))
             ->orderBy('opened_at');
 
-        $rows = (function () use ($query) {
+        $csv = app(CsvExporter::class);
+        $totals = ['opening' => 0, 'expected' => 0, 'closing' => 0, 'difference' => 0];
+
+        $rows = (function () use ($query, $csv, &$totals) {
             foreach ($query->lazy(500) as $shift) {
+                $totals['opening'] += (int) $shift->opening_cash;
+                $totals['expected'] += (int) ($shift->expected_cash ?? 0);
+                $totals['closing'] += (int) ($shift->closing_cash ?? 0);
+                $totals['difference'] += (int) ($shift->difference ?? 0);
+
                 yield [
                     $shift->opened_at?->format('d/m/Y H:i') ?? '-',
                     $shift->closed_at?->format('d/m/Y H:i') ?? '-',
                     $shift->user?->name ?? '-',
-                    $shift->opening_cash,
-                    $shift->expected_cash ?? '-',
-                    $shift->closing_cash ?? '-',
-                    $shift->difference ?? '-',
+                    $csv->rupiah($shift->opening_cash),
+                    $csv->rupiah($shift->expected_cash),
+                    $csv->rupiah($shift->closing_cash),
+                    $csv->rupiah($shift->difference),
                     $shift->status->label(),
                     $shift->closing_note ?? '-',
                 ];
             }
         })();
 
-        return app(CsvExporter::class)->stream('riwayat-shift-'.now()->format('Ymd').'.csv', [
+        $storeName = trim((string) app(SettingService::class)->get('store_name', config('app.name')));
+        $meta = array_filter([
+            'Toko' => $storeName,
+            'Dicetak' => now()->format('d/m/Y H:i'),
+            'Filter' => $request->integer('user_id')
+                ? 'Kasir: '.(User::query()->whereKey($request->integer('user_id'))->value('name') ?? '-').($request->boolean('closed_only') ? '; Hanya shift tutup' : '')
+                : ($request->boolean('closed_only') ? 'Hanya shift tutup' : null),
+        ]);
+
+        return $csv->stream('riwayat-shift-'.now()->format('Ymd').'.csv', [
             'Waktu Buka', 'Waktu Tutup', 'Kasir', 'Kas Awal (Rp)', 'Kas Seharusnya (Rp)',
             'Kas Akhir (Rp)', 'Selisih (Rp)', 'Status', 'Catatan',
-        ], $rows);
+        ], $rows, [
+            'title' => 'LAPORAN SHIFT KASIR',
+            'meta' => $meta,
+            'totals' => fn () => [
+                'TOTAL',
+                '',
+                '',
+                $csv->rupiah($totals['opening']),
+                $csv->rupiah($totals['expected']),
+                $csv->rupiah($totals['closing']),
+                $csv->rupiah($totals['difference']),
+                '',
+                '',
+            ],
+        ]);
     }
 }

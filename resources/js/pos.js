@@ -1,4 +1,4 @@
-﻿const csrfToken = () =>
+const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
 
 const money = (value) =>
@@ -69,7 +69,18 @@ window.posApp = (items = [], settings = {}) => ({
         return this.cart.some((line) => line.type === 'product');
     },
 
-    get gymEligible() {
+    get gymMonthlyEligible() {
+        const keywords = (this.settings.gym_monthly_keywords ?? []).map((keyword) => String(keyword).toUpperCase());
+
+        if (keywords.length === 0) {
+            return false;
+        }
+
+        return this.cart.some((line) => line.type === 'product'
+            && keywords.some((keyword) => String(line.name ?? '').toUpperCase().includes(keyword)));
+    },
+
+    get gymDailyEligible() {
         if (this.cart.length === 0) {
             return false;
         }
@@ -79,6 +90,10 @@ window.posApp = (items = [], settings = {}) => ({
         }
 
         return this.subtotal >= Number(this.settings.gym_bonus_min_total ?? 0);
+    },
+
+    get gymEligible() {
+        return this.gymMonthlyEligible || this.gymDailyEligible;
     },
 
     get gymRemaining() {

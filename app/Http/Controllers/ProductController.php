@@ -68,8 +68,12 @@ class ProductController extends Controller
         $tierIds = MemberTier::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
 
         DB::transaction(function () use ($data, $tierIds, $logger) {
+            $details = [];
+
             foreach ($data['rows'] as $row) {
                 $product = Product::query()->findOrFail((int) $row['id']);
+                $before = $product->only(['cost', 'price', 'points']);
+                $beforeTierPrices = $this->tierPriceSnapshot($product);
 
                 $product->update([
                     'cost' => (int) $row['cost'],
@@ -91,9 +95,45 @@ class ProductController extends Controller
                         ['price' => (int) $value]
                     );
                 }
+
+                $after = $product->fresh()->only(['cost', 'price', 'points']);
+                $afterTierPrices = $this->tierPriceSnapshot($product);
+                $parts = [];
+
+                foreach (['cost' => 'HPP', 'price' => 'Harga Jual', 'points' => 'VP'] as $field => $label) {
+                    if ((string) $before[$field] !== (string) $after[$field]) {
+                        $parts[] = $label.' '.(in_array($field, ['cost', 'price'], true)
+                            ? 'Rp '.number_format((int) $before[$field], 0, ',', '.').' → Rp '.number_format((int) $after[$field], 0, ',', '.')
+                            : $before[$field].' → '.$after[$field]);
+                    }
+                }
+
+                foreach ($afterTierPrices as $label => $newPrice) {
+                    $oldPrice = $beforeTierPrices[$label] ?? null;
+
+                    if ((string) $oldPrice !== (string) $newPrice) {
+                        $parts[] = 'Harga '.$label.' '.(($oldPrice ?? 0) > 0
+                            ? 'Rp '.number_format((int) $oldPrice, 0, ',', '.')
+                            : '-').' → '.(($newPrice ?? 0) > 0
+                            ? 'Rp '.number_format((int) $newPrice, 0, ',', '.')
+                            : '-');
+                    }
+                }
+
+                foreach ($beforeTierPrices as $label => $oldPrice) {
+                    if (! array_key_exists($label, $afterTierPrices)) {
+                        $parts[] = 'Harga '.$label.' Rp '.number_format((int) $oldPrice, 0, ',', '.').' → -';
+                    }
+                }
+
+                if ($parts !== []) {
+                    $details[] = $product->name.': '.implode(', ', $parts);
+                }
             }
 
-            $logger->log('product.prices_updated', null, 'Daftar harga produk diperbarui');
+            $logger->log('product.prices_updated', null, 'Daftar harga produk diperbarui', [
+                'details' => $details,
+            ]);
         });
 
         return redirect()
@@ -129,7 +169,12 @@ class ProductController extends Controller
                 );
             }
 
-            $logger->log('product.created', $product, 'Produk dibuat');
+            $logger->log('product.created', $product, "Produk {$product->name} dibuat", [
+                'name' => $product->name,
+                'price' => $product->price,
+                'cost' => $product->cost,
+                'stock' => $initialStock,
+            ]);
 
             return $product;
         });
@@ -171,7 +216,7 @@ class ProductController extends Controller
             $data['direction'] === 'out' ? StockMovementType::Adjustment : StockMovementType::In
         );
 
-        $logger->log('stock.adjusted', $product, 'Stok produk disesuaikan', [
+        $logger->log('stock.adjusted', $product, "Stok produk {$product->name} disesuaikan", [
             'qty' => $movement->qty,
             'stock_after' => $movement->stock_after,
             'note' => $data['note'],
@@ -193,13 +238,41 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         DB::transaction(function () use ($product, $data, $tierPrices, $logger) {
+            $product->load('tierPrices');
+            $before = $product->only(['name', 'description', 'price', 'cost', 'points', 'is_active']);
+            $beforeTierPrices = $this->tierPriceSnapshot($product);
+
             $product->update($data);
 
             if ($tierPrices !== null) {
                 $this->syncTierPrices($product, $tierPrices);
             }
 
-            $logger->log('product.updated', $product, 'Produk diubah');
+            $product->refresh()->load('tierPrices');
+            $after = $product->only(['name', 'description', 'price', 'cost', 'points', 'is_active']);
+            $changes = [];
+
+            foreach ($after as $field => $value) {
+                if ((string) ($before[$field] ?? '') !== (string) ($value ?? '')) {
+                    $changes[$field] = ['old' => $before[$field] ?? null, 'new' => $value];
+                }
+            }
+
+            $afterTierPrices = $this->tierPriceSnapshot($product);
+
+            foreach (array_unique(array_merge(array_keys($beforeTierPrices), array_keys($afterTierPrices))) as $label) {
+                $oldPrice = $beforeTierPrices[$label] ?? 0;
+                $newPrice = $afterTierPrices[$label] ?? 0;
+
+                if ((int) $oldPrice !== (int) $newPrice) {
+                    $changes['tier_price:'.$label] = ['old' => $oldPrice, 'new' => $newPrice];
+                }
+            }
+
+            $logger->log('product.updated', $product, "Produk {$product->name} diubah", [
+                'name' => $product->name,
+                'changes' => $changes,
+            ]);
         });
 
         return redirect()
@@ -209,13 +282,35 @@ class ProductController extends Controller
 
     public function destroy(Product $product, ActivityLogger $logger): RedirectResponse
     {
+        $name = $product->name;
         $product->delete();
 
-        $logger->log('product.deleted', $product, 'Produk dihapus');
+        $logger->log('product.deleted', $product, "Produk {$name} dihapus", ['name' => $name]);
 
         return redirect()
             ->route('admin.products.index')
             ->with('status', 'Produk berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function tierPriceSnapshot(Product $product): array
+    {
+        $tiers = MemberTier::query()->get(['id', 'discount_percent'])->keyBy('id');
+        $snapshot = [];
+
+        foreach ($product->tierPrices()->get() as $tierPrice) {
+            $tier = $tiers->get($tierPrice->member_tier_id);
+
+            if ($tier === null) {
+                continue;
+            }
+
+            $snapshot[$tier->percentLabel()] = (int) $tierPrice->price;
+        }
+
+        return $snapshot;
     }
 
     /**

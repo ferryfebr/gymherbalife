@@ -42,7 +42,12 @@ class CashierController extends Controller
             'must_change_password' => false,
         ]);
 
-        $logger->log('cashier.created', $cashier, 'Akun kasir dibuat');
+        $logger->log('cashier.created', $cashier, "Akun kasir {$cashier->name} dibuat", [
+            'name' => $cashier->name,
+            'username' => $cashier->username,
+            'email' => $cashier->email,
+            'is_active' => $cashier->is_active,
+        ]);
 
         return redirect()
             ->route('admin.cashiers.index')
@@ -76,12 +81,29 @@ class CashierController extends Controller
             $data['must_change_password'] = false;
         }
 
+        $before = $cashier->only(['name', 'username', 'email', 'is_active']);
         $cashier->update($data);
+        $after = $cashier->fresh()->only(['name', 'username', 'email', 'is_active']);
+        $changes = [];
+
+        foreach ($after as $field => $value) {
+            if ((string) ($before[$field] ?? '') !== (string) ($value ?? '')) {
+                $changes[$field] = ['old' => $before[$field] ?? null, 'new' => $value];
+            }
+        }
+
+        if ($passwordChanged) {
+            $changes['password'] = ['old' => '-', 'new' => 'Direset'];
+        }
 
         $logger->log(
             $passwordChanged ? 'cashier.password_reset' : 'cashier.updated',
             $cashier,
-            $passwordChanged ? 'Akun kasir diubah dan password direset' : 'Akun kasir diubah'
+            ($passwordChanged ? "Akun kasir {$cashier->name} diubah dan password direset" : "Akun kasir {$cashier->name} diubah"),
+            [
+                'name' => $cashier->name,
+                'changes' => $changes,
+            ]
         );
 
         return redirect()
@@ -95,7 +117,12 @@ class CashierController extends Controller
 
         $cashier->update(['is_active' => false]);
 
-        $logger->log('cashier.deactivated', $cashier, 'Akun kasir dinonaktifkan');
+        $logger->log('cashier.deactivated', $cashier, "Akun kasir {$cashier->name} dinonaktifkan", [
+            'name' => $cashier->name,
+            'changes' => [
+                'is_active' => ['old' => 'Aktif', 'new' => 'Nonaktif'],
+            ],
+        ]);
 
         return redirect()
             ->route('admin.cashiers.index')

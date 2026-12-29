@@ -24,6 +24,7 @@ class SettingService
         'gym_bonus_min_total',
         'gym_close_time',
         'gym_bonus_requires_product',
+        'gym_monthly_product_keywords',
         'spend_includes_menu',
         'low_stock_threshold',
         'ktp_required',
@@ -44,6 +45,7 @@ class SettingService
         'gym_bonus_min_total',
         'gym_close_time',
         'gym_bonus_requires_product',
+        'gym_monthly_product_keywords',
         'spend_includes_menu',
         'low_stock_threshold',
         'ktp_required',
@@ -61,6 +63,7 @@ class SettingService
         'gym_bonus_min_total' => '',
         'gym_close_time' => '',
         'gym_bonus_requires_product' => '0',
+        'gym_monthly_product_keywords' => 'SHAKE, ALOE, TEA, PPP',
         'spend_includes_menu' => '0',
         'low_stock_threshold' => '5',
         'ktp_required' => '0',
@@ -113,6 +116,7 @@ class SettingService
 
     private function cacheKey(string $key): string
     {
-        return "settings.{$key}";
+        // Prefix versi agar cache setting lama otomatis diabaikan setelah update aplikasi.
+        return "settings.v2.{$key}";
     }
 }

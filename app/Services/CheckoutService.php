@@ -195,9 +195,13 @@ class CheckoutService
                     );
                 }
 
-                $this->logger->log('transaction.completed', $transaction, 'Transaksi selesai', [
+                $this->logger->log('transaction.completed', $transaction, "Transaksi {$transaction->invoice_no} selesai", [
                     'invoice_no' => $transaction->invoice_no,
                     'grand_total' => $transaction->grand_total,
+                    'subtotal' => $transaction->subtotal,
+                    'discount_total' => $transaction->discount_total,
+                    'payment_status' => $transaction->payment_status->label(),
+                    'payment_method' => $transaction->payment_method?->label() ?? '-',
                 ]);
 
                 return $transaction;

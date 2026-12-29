@@ -64,7 +64,7 @@
                         @endphp
                         <div class="product-price-grid bg-white p-4" style="--tier-count: {{ $tierCount }}"
                             x-data="{{ \Illuminate\Support\Js::from($rowData) }}">
-                            <div class="col-span-2 min-w-0 sm:col-span-4 xl:col-span-1">
+                            <div class="col-span-1 min-w-0 min-[480px]:col-span-2 sm:col-span-4 xl:col-span-1">
                                 <input type="hidden" name="rows[{{ $product->id }}][id]" value="{{ $product->id }}">
                                 <p class="font-bold leading-snug text-ink">{{ $product->name }}</p>
                                 <p class="mt-0.5 text-xs text-ink-faint">Stok: {{ $product->stock }}</p>

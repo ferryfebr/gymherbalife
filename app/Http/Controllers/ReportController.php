@@ -22,7 +22,12 @@ class ReportController extends Controller
         [$from, $to, $preset] = $this->range($request);
 
         return view('admin.reports.daily', [
-            'rows' => $reporting->daily($from, $to),
+            'summary' => $reporting->salesSummary($from, $to),
+            'transactions' => $reporting->salesInvoices($from, $to)
+                ->orderByDesc('paid_at')
+                ->orderByDesc('id')
+                ->paginate(25)
+                ->withQueryString(),
             'from' => $from,
             'to' => $to,
             'preset' => $preset,
@@ -71,7 +76,7 @@ class ReportController extends Controller
     private function range(Request $request): array
     {
         $data = $request->validate([
-            'preset' => ['nullable', 'in:today,week,month'],
+            'preset' => ['nullable', 'in:today,yesterday,week,month,last_month'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);

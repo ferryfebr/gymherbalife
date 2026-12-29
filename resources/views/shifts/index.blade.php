@@ -111,8 +111,8 @@
             <div class="card-header">
                 <h2 class="section-title">Riwayat Shift</h2>
             </div>
-            <div class="overflow-x-auto">
-                <table class="table">
+            <div class="table-wrap">
+                <table class="table min-w-[900px]">
                     <thead>
                         <tr>
                             <th scope="col">Buka</th>

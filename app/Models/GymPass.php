@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GymPass extends Model
 {
+    public const KIND_DAILY = 'daily';
+
+    public const KIND_MONTHLY = 'monthly';
+
     /**
      * @var list<string>
      */
@@ -15,6 +19,7 @@ class GymPass extends Model
         'transaction_id',
         'customer_id',
         'holder_label',
+        'kind',
         'valid_date',
         'expires_at',
         'status',
@@ -42,10 +47,30 @@ class GymPass extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function isMonthly(): bool
+    {
+        return $this->kind === self::KIND_MONTHLY;
+    }
+
+    public function durationLabel(): string
+    {
+        return $this->isMonthly() ? '1 bulan' : '1 hari';
+    }
+
     public function isActiveNow(): bool
     {
-        return $this->status === GymPassStatus::Active
-            && $this->valid_date->isToday()
-            && now()->lessThanOrEqualTo($this->expires_at);
+        if ($this->status !== GymPassStatus::Active) {
+            return false;
+        }
+
+        $now = now();
+        $start = $this->valid_date->copy()->startOfDay();
+
+        return $now->greaterThanOrEqualTo($start) && $now->lessThanOrEqualTo($this->expires_at);
+    }
+
+    public function isCurrentlyActive(): bool
+    {
+        return $this->isActiveNow();
     }
 }

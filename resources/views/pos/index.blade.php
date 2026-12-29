@@ -6,7 +6,7 @@
     <div
         x-data="posApp({{ \Illuminate\Support\Js::from($items) }}, {{ \Illuminate\Support\Js::from($settings) }})"
         x-on:keydown.escape.window="closeModals()"
-        class="pb-28 md:pb-0"
+        class="pb-48 md:pb-0"
     >
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -105,7 +105,7 @@
                 </button>
 
                 <section class="card p-4 sm:p-5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-ink">Pelanggan <span class="text-sm font-normal text-ink-faint">(opsional)</span></h2>
                         <button type="button" x-show="customer === null" x-on:click="openQuickCustomer" class="btn-secondary btn-sm">
                             <x-icon name="member" class="size-4" />
@@ -219,14 +219,17 @@
                         <p x-show="cart.length === 0" class="text-ink-faint">Tambahkan item untuk melihat info gym.</p>
                         <template x-if="cart.length > 0">
                             <div class="space-y-1">
-                                <p x-show="gymEligible" class="font-semibold text-brand-700">
-                                    Gratis akses gym hari ini sampai jam {{ $settings['gym_close_time'] }}.
+                                <p x-show="gymMonthlyEligible" class="font-semibold text-brand-700">
+                                    Free Gym 1 bulan.
+                                </p>
+                                <p x-show="!gymMonthlyEligible && gymDailyEligible" class="font-semibold text-brand-700">
+                                    Free Gym 1 hari, berlaku hari ini sampai jam {{ $settings['gym_close_time'] }}.
                                 </p>
                                 <p x-show="!gymEligible && !(settings.gym_requires_product && !hasProduct)" class="text-ink-muted">
-                                    Tambah <span class="font-semibold" x-text="formatMoney(gymRemaining)"></span> lagi untuk dapat akses gym hari ini.
+                                    Tambah <span class="font-semibold" x-text="formatMoney(gymRemaining)"></span> lagi untuk dapat Free Gym 1 hari.
                                 </p>
                                 <p x-show="!gymEligible && settings.gym_requires_product && !hasProduct" class="text-ink-muted">
-                                    Akses gym hanya untuk transaksi yang berisi produk.
+                                    Free Gym 1 hari hanya untuk transaksi yang berisi produk.
                                 </p>
                             </div>
                         </template>
@@ -296,7 +299,7 @@
             </aside>
         </div>
 
-        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 py-3 md:hidden"
+        <div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-surface px-4 py-3 shadow-[0_-8px_24px_-16px_rgba(43,26,34,0.35)] md:hidden"
             x-show="tab === 'items'" x-cloak>
             <div class="flex items-center justify-between gap-3">
                 <div>
@@ -370,13 +373,19 @@
                             <span class="font-semibold tabular-nums text-ink" x-text="formatMoney(success.change_amount)"></span>
                         </div>
                         <p x-show="success.gym_pass_issued" class="mt-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-sm font-medium text-brand-700">
-                            Akses gym berlaku hari ini sampai jam {{ $settings['gym_close_time'] }}.
+                            <span x-show="success.gym_pass_kind === 'monthly'">
+                                Free Gym 1 bulan berlaku sampai
+                                <span x-text="success.gym_pass_expires_at ? new Date(success.gym_pass_expires_at).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + new Date(success.gym_pass_expires_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-'"></span>.
+                            </span>
+                            <span x-show="success.gym_pass_kind !== 'monthly'">
+                                Free Gym 1 hari berlaku hari ini sampai jam {{ $settings['gym_close_time'] }}.
+                            </span>
                         </p>
 
                         <div x-show="success.receipt" class="mt-3">
                             <div class="mb-2 flex items-center justify-between gap-2 text-[13px] font-semibold uppercase tracking-wide text-ink-faint">
                                 <span>Lihat Struk</span>
-                                <span x-text="(success && Number(success.receipt_width) === 32 ? '58 mm' : '80 mm') + ' · Auto-cut'"></span>
+                                <span x-text="(success && Number(success.receipt_width) === 32 ? '58 mm' : '80 mm') + ' Â· Auto-cut'"></span>
                             </div>
                             <div class="receipt-scroll max-h-72 overflow-auto rounded-xl bg-canvas px-3 pb-5 pt-4">
                                 <div class="receipt-shell"

@@ -47,16 +47,16 @@
             @if ($activeTier)
                 <input type="hidden" name="tier" value="{{ $activeTier }}">
             @endif
-            <div class="flex-1">
+            <div class="min-w-0 flex-1">
                 <label for="q" class="label">Cari nama atau nomor HP</label>
                 <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" inputmode="search" class="input" placeholder="Ketik nama atau nomor HP">
             </div>
-            <div class="flex gap-2">
-                <button type="submit" class="btn-secondary">
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="btn-secondary flex-1 sm:flex-none">
                     <x-icon name="search" class="size-4" />
                     Cari
                 </button>
-                <a href="{{ route('admin.members.index') }}" class="btn-secondary">Reset</a>
+                <a href="{{ route('admin.members.index') }}" class="btn-secondary flex-1 sm:flex-none">Reset</a>
             </div>
         </form>
 
@@ -68,8 +68,9 @@
             @endif
         </p>
 
-        <div class="table-wrap hidden sm:block">
-            <table class="table">
+        <div class="hidden sm:block">
+            <div class="table-wrap">
+            <table class="table min-w-[780px]">
                 <thead>
                     <tr>
                         <th scope="col">Nama</th>
@@ -140,6 +141,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         <div class="space-y-3 sm:hidden">

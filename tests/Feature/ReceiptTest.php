@@ -55,14 +55,34 @@ class ReceiptTest extends TestCase
         $this->assertStringContainsString('Produk Uji', $receipt);
         $this->assertStringContainsString('Menu Uji', $receipt);
         $this->assertStringContainsString('Diskon 22%', $receipt);
-        $this->assertStringContainsString('66.000', $receipt);
-        $this->assertStringContainsString('8.800', $receipt);
+        $this->assertStringNotContainsString('66.000', $receipt);
+        $this->assertStringNotContainsString('8.800', $receipt);
         $this->assertStringContainsString('265.200', $receipt);
         $this->assertStringContainsString('34.800', $receipt);
-        $this->assertStringContainsString('Akses gym', $receipt);
+        $this->assertStringContainsString('Free Gym', $receipt);
         $this->assertStringContainsString('Terima kasih', $receipt);
         $this->assertStringContainsString('Created by: Masakseni', $receipt);
         $this->assertStringNotContainsStringIgnoringCase('ktp', $receipt);
+    }
+
+    public function test_receipt_always_shows_discount_line_even_without_discount(): void
+    {
+        $cashier = User::factory()->cashier()->create();
+        $product = Product::factory()->create(['price' => 100000, 'stock' => 5, 'name' => 'Produk Tanpa Diskon']);
+
+        $transaction = app(CheckoutService::class)->complete(
+            new CheckoutData(
+                clientToken: 'receipt-no-discount-token',
+                items: [['type' => 'product', 'id' => $product->id, 'qty' => 1]],
+                paymentMethod: PaymentMethod::Cash,
+                amountPaid: 100000,
+            ),
+            $cashier
+        );
+
+        $receipt = app(ReceiptService::class)->render($transaction);
+
+        $this->assertMatchesRegularExpression('/Subtotal\s+100\.000\s*\r?\nDiskon\s+0%/u', $receipt);
     }
 
     public function test_receipt_supports_48_columns_and_rawbt_url(): void

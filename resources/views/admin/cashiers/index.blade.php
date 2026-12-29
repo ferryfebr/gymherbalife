@@ -13,7 +13,7 @@
         </div>
 
         <div class="table-wrap">
-            <table class="table">
+            <table class="table min-w-[680px]">
                 <thead>
                     <tr>
                         <th scope="col">Nama</th>

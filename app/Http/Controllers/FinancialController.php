@@ -90,7 +90,7 @@ class FinancialController extends Controller
     private function range(Request $request): array
     {
         $data = $request->validate([
-            'preset' => ['nullable', 'in:today,week,month'],
+            'preset' => ['nullable', 'in:today,yesterday,week,month,last_month'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);

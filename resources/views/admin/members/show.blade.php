@@ -72,6 +72,7 @@
                 <div>
                     <p class="text-sm text-ink-muted">Belum dibayar</p>
                     <p class="mt-1 text-xl font-bold tabular-nums {{ $unpaidTotal > 0 ? 'text-warn' : 'text-ink' }}"><x-money :value="$unpaidTotal" /></p>
+                    <p class="mt-1 text-[13px] text-ink-faint">Sudah masuk omset &amp; laba bersih.</p>
                 </div>
             </div>
 
@@ -149,8 +150,8 @@
                 <h2 class="section-title">Riwayat Diskon</h2>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="table">
+            <div class="table-wrap">
+                <table class="table min-w-[680px]">
                     <thead>
                         <tr>
                             <th scope="col">Tanggal</th>
@@ -187,8 +188,8 @@
             <div class="card-header">
                 <h2 class="section-title">Riwayat Transaksi</h2>
             </div>
-            <div class="overflow-x-auto">
-                <table class="table">
+            <div class="table-wrap">
+                <table class="table min-w-[620px]">
                     <thead>
                         <tr>
                             <th scope="col">Waktu</th>

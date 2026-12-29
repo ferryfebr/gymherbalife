@@ -34,13 +34,17 @@ class SettingController extends Controller
         DB::transaction(function () use ($data, $settings, $request, &$changes): void {
             foreach (SettingService::EDITABLE_KEYS as $key) {
                 $old = (string) $settings->get($key);
-                $new = (string) ($data[$key] ?? '');
+                $new = array_key_exists($key, $data)
+                    ? (string) ($data[$key] ?? '')
+                    : $old;
 
                 if ($old !== $new) {
                     $changes[$key] = ['old' => $old, 'new' => $new];
                 }
 
-                $settings->set($key, $new, $request->user()->id);
+                if (array_key_exists($key, $data)) {
+                    $settings->set($key, $new, $request->user()->id);
+                }
             }
         });
 

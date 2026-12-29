@@ -70,7 +70,12 @@ class MenuController extends Controller
                 );
             }
 
-            $logger->log('menu.created', $menu, 'Menu dibuat');
+            $logger->log('menu.created', $menu, "Menu {$menu->name} dibuat", [
+                'name' => $menu->name,
+                'price' => $menu->price,
+                'cost' => $menu->cost,
+                'stock' => $initialStock,
+            ]);
 
             return $menu;
         });
@@ -109,7 +114,7 @@ class MenuController extends Controller
             $data['direction'] === 'out' ? StockMovementType::Adjustment : StockMovementType::In
         );
 
-        $logger->log('menu.stock_adjusted', $menu, 'Stok menu disesuaikan', [
+        $logger->log('menu.stock_adjusted', $menu, "Stok menu {$menu->name} disesuaikan", [
             'qty' => $movement->qty,
             'stock_after' => $movement->stock_after,
             'note' => $data['note'],
@@ -129,9 +134,21 @@ class MenuController extends Controller
         unset($data['stock']);
         $data['is_active'] = $request->boolean('is_active');
 
+        $before = $menu->only(['name', 'description', 'price', 'cost', 'is_active']);
         $menu->update($data);
+        $after = $menu->fresh()->only(['name', 'description', 'price', 'cost', 'is_active']);
+        $changes = [];
 
-        $logger->log('menu.updated', $menu, 'Menu diubah');
+        foreach ($after as $field => $value) {
+            if ((string) ($before[$field] ?? '') !== (string) ($value ?? '')) {
+                $changes[$field] = ['old' => $before[$field] ?? null, 'new' => $value];
+            }
+        }
+
+        $logger->log('menu.updated', $menu, "Menu {$menu->name} diubah", [
+            'name' => $menu->name,
+            'changes' => $changes,
+        ]);
 
         return redirect()
             ->route('admin.menus.index')
@@ -140,9 +157,10 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu, ActivityLogger $logger): RedirectResponse
     {
+        $name = $menu->name;
         $menu->delete();
 
-        $logger->log('menu.deleted', $menu, 'Menu dihapus');
+        $logger->log('menu.deleted', $menu, "Menu {$name} dihapus", ['name' => $name]);
 
         return redirect()
             ->route('admin.menus.index')

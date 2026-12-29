@@ -42,11 +42,23 @@
         x-on:keydown.escape.window="open = false"
         class="space-y-5"
     >
+        @php
+            $fromReport = request('from') === 'laporan';
+            $backUrl = $fromReport
+                ? route('admin.reports.daily', request()->only(['date_from', 'date_to', 'preset']))
+                : route('transactions.index');
+            $discountPercent = (float) $transaction->discount_percent_applied;
+            if ($discountPercent <= 0 && $transaction->subtotal > 0 && $transaction->discount_total > 0) {
+                $discountPercent = round($transaction->discount_total / $transaction->subtotal * 100, 2);
+            }
+            $discountPercentLabel = rtrim(rtrim(number_format($discountPercent, 2, ',', '.'), '0'), ',');
+        @endphp
+
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <a href="{{ route('transactions.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800">
+                <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800">
                     <x-icon name="arrow-right" class="size-4 rotate-180" />
-                    Kembali ke Riwayat Transaksi
+                    {{ $fromReport ? 'Kembali ke Laporan Penjualan' : 'Kembali ke Riwayat Transaksi' }}
                 </a>
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                     <h1 class="font-mono text-lg font-semibold text-ink sm:text-xl">{{ $transaction->invoice_no }}</h1>
@@ -86,7 +98,14 @@
             <section class="stat-card">
                 <p class="text-sm text-ink-muted">Pembayaran</p>
                 <p class="mt-1 font-medium text-ink">{{ $transaction->payment_method?->label() ?? 'Belum dipilih' }}</p>
-                <p class="mt-1 text-sm text-ink-muted">Status: {{ $transaction->payment_status->label() }}</p>
+                @if ($transaction->isUnpaid())
+                    <p class="mt-1 text-sm text-ink-muted">Status: {{ $transaction->payment_status->label() }}</p>
+                    <p class="mt-2 rounded-xl border border-warn/20 bg-warn-50 px-3 py-2 text-[13px] text-warn">
+                        Belum bayar ini sudah tercatat di omset dan sudah dihitung dalam laba bersih.
+                    </p>
+                @else
+                    <p class="mt-1 text-sm text-ink-muted">Status: {{ $transaction->payment_status->label() }}</p>
+                @endif
                 @if ($transaction->amount_paid !== null)
                     <p class="mt-1 text-sm text-ink-muted">Dibayar <span class="tabular-nums text-ink"><x-money :value="$transaction->amount_paid" /></span></p>
                 @endif
@@ -102,8 +121,20 @@
                 @elseif ($transaction->gymPass->status === \App\Enums\GymPassStatus::Void)
                     <x-badge tone="danger" class="mt-1">Pass batal</x-badge>
                 @else
-                    <p class="mt-1 font-medium text-ink">Pass aktif</p>
-                    <p class="text-sm text-ink-muted">{{ $transaction->gymPass->valid_date->format('d M Y') }} s/d {{ $transaction->gymPass->expires_at->format('H:i') }}</p>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 font-medium text-ink">
+                        Pass {{ $transaction->gymPass->durationLabel() }}
+                        @if ($transaction->gymPass->isActiveNow())
+                            <x-badge tone="brand">Aktif</x-badge>
+                        @else
+                            <x-badge>Berakhir</x-badge>
+                        @endif
+                    </p>
+                    <p class="text-sm text-ink-muted">
+                        {{ $transaction->gymPass->valid_date->format('d M Y') }} s/d
+                        {{ $transaction->gymPass->isMonthly()
+                            ? $transaction->gymPass->expires_at->format('d M Y H:i')
+                            : $transaction->gymPass->expires_at->format('H:i') }}
+                    </p>
                 @endif
             </section>
         </div>
@@ -115,6 +146,10 @@
             </div>
             <div class="divide-y divide-line">
                 @foreach ($transaction->items as $item)
+                    @php
+                        $itemCost = ((int) $item->cost_price + (int) $item->addons->sum('cost_price')) * (int) $item->qty;
+                        $itemProfit = (int) $item->line_total - $itemCost;
+                    @endphp
                     <div class="flex items-start justify-between gap-3 px-5 py-3 text-sm">
                         <div class="min-w-0">
                             <p class="font-medium text-ink">{{ $item->name_snapshot }}</p>
@@ -127,8 +162,13 @@
                             <p class="mt-1 text-[13px] text-ink-muted">{{ $item->qty }} x <x-money :value="$item->unit_price + $item->addons->sum('price')" /></p>
                             @if ($item->discount_amount > 0)
                                 <p class="text-[13px] text-brand-700">
-                                    Diskon {{ rtrim(rtrim(number_format((float) $item->discount_percent, 2, ',', '.'), '0'), ',') }}%:
-                                    - <x-money :value="$item->discount_amount" />
+                                    Diskon {{ rtrim(rtrim(number_format((float) $item->discount_percent, 2, ',', '.'), '0'), ',') }}%
+                                </p>
+                            @endif
+                            @if (auth()->user()->isOwner())
+                                <p class="mt-1 text-[13px] text-ink-muted">
+                                    Modal: <span class="font-medium tabular-nums text-ink"><x-money :value="$itemCost" /></span>
+                                    &bull; Laba: <span class="font-semibold tabular-nums {{ $itemProfit < 0 ? 'text-danger' : 'text-brand-700' }}"><x-money :value="$itemProfit" /></span>
                                 </p>
                             @endif
                         </div>
@@ -146,14 +186,28 @@
                 </div>
                 @if ($transaction->discount_total > 0)
                     <div class="flex justify-between">
-                        <span class="text-ink-muted">Diskon</span>
-                        <span class="tabular-nums text-brand-700">- <x-money :value="$transaction->discount_total" /></span>
+                        <span class="text-ink-muted">Diskon Member</span>
+                        <span class="tabular-nums font-medium text-brand-700">{{ $discountPercentLabel }}%</span>
                     </div>
                 @endif
                 <div class="flex items-baseline justify-between border-t border-line pt-2">
                     <span class="font-medium text-ink">Total</span>
                     <span class="text-2xl font-semibold tabular-nums text-ink"><x-money :value="$transaction->grand_total" /></span>
                 </div>
+                @if (auth()->user()->isOwner())
+                    @php
+                        $totalCost = $transaction->costTotal();
+                        $totalProfit = $transaction->profitTotal();
+                    @endphp
+                    <div class="flex justify-between border-t border-line pt-2">
+                        <span class="text-ink-muted">Total Modal</span>
+                        <span class="font-semibold tabular-nums text-ink"><x-money :value="$totalCost" /></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-ink-muted">Total Laba</span>
+                        <span class="font-semibold tabular-nums {{ $totalProfit < 0 ? 'text-danger' : 'text-brand-700' }}"><x-money :value="$totalProfit" /></span>
+                    </div>
+                @endif
                 @if ($transaction->points_earned > 0)
                     <div class="flex justify-between">
                         <span class="text-ink-muted">Poin didapat</span>
@@ -209,6 +263,7 @@
             </section>
         @endif
 
+
         @if ($transaction->isVoid())
             <section class="card p-5">
                 <h2 class="section-title">Transaksi dibatalkan</h2>
@@ -218,7 +273,7 @@
         @elseif (auth()->user()->isOwner())
             <section class="card border-danger/20 p-5">
                 <h2 class="section-title">Batalkan transaksi</h2>
-                <p class="mt-1 text-base text-ink-muted">Stok dikembalikan, total belanja dihitung ulang, akses gym dibatalkan, dan diskon member tidak turun.</p>
+                <p class="mt-1 text-base text-ink-muted">Stok dikembalikan, total belanja dihitung ulang, Free Gym dibatalkan, dan diskon member tidak turun.</p>
 
                 <form method="POST" action="{{ route('admin.transactions.void', $transaction) }}" class="mt-3" onsubmit="return confirm('Batalkan transaksi {{ $transaction->invoice_no }}?')">
                     @csrf
@@ -237,7 +292,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-semibold text-ink">Preview struk</h2>
-                        <p class="mt-0.5 text-[13px] text-ink-faint" x-text="loading ? 'Memuat struk...' : (width === 32 ? 'Kertas termal 58 mm · 32 karakter · Auto-cut' : 'Kertas termal 80 mm · 48 karakter · Auto-cut')"></p>
+                        <p class="mt-0.5 text-[13px] text-ink-faint" x-text="loading ? 'Memuat struk...' : (width === 32 ? 'Kertas termal 58 mm Ã‚Â· 32 karakter Ã‚Â· Auto-cut' : 'Kertas termal 80 mm Ã‚Â· 48 karakter Ã‚Â· Auto-cut')"></p>
                     </div>
                     <button type="button" x-on:click="open = false" class="btn-ghost btn-sm btn-icon" aria-label="Tutup">
                         <x-icon name="close" class="size-5" />

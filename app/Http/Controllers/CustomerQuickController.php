@@ -29,7 +29,10 @@ class CustomerQuickController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        $logger->log('customer.created', $customer, 'Customer dibuat dari POS');
+        $logger->log('customer.created', $customer, "Customer {$customer->name} dibuat dari POS", [
+            'name' => $customer->name,
+            'phone' => $customer->phoneDisplay(),
+        ]);
 
         $payload = [
             'id' => $customer->id,

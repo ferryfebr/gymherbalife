@@ -32,7 +32,13 @@ class TierController extends Controller
 
         $tier = MemberTier::create($data);
 
-        $logger->log('tier.created', $tier, 'Aturan diskon member dibuat');
+        $logger->log('tier.created', $tier, "{$tier->discountLabel()} ditambahkan", [
+            'name' => $tier->discountLabel(),
+            'min_spend' => $tier->min_spend,
+            'min_points' => $tier->min_points,
+            'qualification_basis' => $tier->qualification_basis->value,
+            'is_active' => $tier->is_active,
+        ]);
 
         return redirect()
             ->route('admin.tiers.index')
@@ -52,9 +58,11 @@ class TierController extends Controller
         $before = $tier->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']);
         $tier->update($data);
 
-        $logger->log('tier.updated', $tier, 'Aturan diskon member diubah', [
+        $after = $tier->fresh()->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']);
+
+        $logger->log('tier.updated', $tier, "{$tier->discountLabel()} diubah", [
             'before' => $before,
-            'after' => $tier->fresh()->only(['name', 'level', 'min_spend', 'min_points', 'qualification_basis', 'discount_percent', 'is_active']),
+            'after' => $after,
         ]);
 
         return redirect()
@@ -84,7 +92,7 @@ class TierController extends Controller
         $label = $tier->discountLabel();
         $tier->delete();
 
-        $logger->log('tier.deleted', null, 'Aturan diskon member dihapus', ['name' => $label]);
+        $logger->log('tier.deleted', null, "{$label} dihapus", ['name' => $label]);
 
         return redirect()
             ->route('admin.tiers.index')

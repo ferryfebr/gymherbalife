@@ -44,9 +44,15 @@ class ExportWhiteboxTest extends TestCase
         $response->assertOk();
 
         $content = $response->streamedContent();
-        $lines = preg_split('/\r\n|\n|\r/', trim($content));
-        $header = str_getcsv(preg_replace('/^\xEF\xBB\xBF/', '', $lines[0]));
-        $row = str_getcsv($lines[1]);
+        $lines = preg_split('/\r\n|\r|\n/', preg_replace('/^\xEF\xBB\xBF/', '', $content));
+        $headerIndex = $this->findHeaderIndex($lines);
+
+        $this->assertNotSame(-1, $headerIndex);
+        $this->assertSame('LAPORAN TRANSAKSI PENJUALAN', $lines[0]);
+        $this->assertStringContainsString('Periode;', $content);
+
+        $header = str_getcsv($lines[$headerIndex], ';');
+        $row = str_getcsv($lines[$headerIndex + 1], ';');
 
         $this->assertCount(15, $header);
         $this->assertCount(15, $row);
@@ -60,7 +66,10 @@ class ExportWhiteboxTest extends TestCase
         $this->assertSame('Lunas', $row[10]);
         $this->assertSame('Tunai', $row[11]);
         $this->assertSame('Selesai', $row[12]);
+        $this->assertSame('Rp 100.000', $row[6]);
         $this->assertMatchesRegularExpression('#^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$#', $row[1]);
+        $this->assertStringContainsString('TOTAL (', $content);
+        $this->assertStringContainsString('Rp 100.000', $content);
     }
 
     public function test_transactions_csv_applies_payment_status_filter(): void
@@ -128,9 +137,8 @@ class ExportWhiteboxTest extends TestCase
 
         $response->assertOk();
         $content = $response->streamedContent();
-        $lines = preg_split('/\r\n|\n|\r/', trim($content));
 
-        $this->assertCount(506, $lines);
+        $this->assertSame(505, substr_count($content, 'INV-TEST-'));
         $this->assertStringContainsString('INV-TEST-0001', $content);
         $this->assertStringContainsString('INV-TEST-0505', $content);
     }
@@ -203,33 +211,60 @@ class ExportWhiteboxTest extends TestCase
             $this->assertStringStartsWith("\xEF\xBB\xBF", $content, "BOM hilang pada ekspor {$type}");
             $this->assertStringContainsString("\r\n", $content, "Baris CSV {$type} harus CRLF");
 
-            $lines = preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
-            $header = str_getcsv($lines[0]);
+            $lines = preg_split('/\r\n|\r|\n/', preg_replace('/^\xEF\xBB\xBF/', '', $content));
+            $headerIndex = $this->findHeaderIndex($lines);
+            $this->assertNotSame(-1, $headerIndex, "Header {$type} tidak ditemukan");
+
+            $header = str_getcsv($lines[$headerIndex], ';');
 
             $this->assertGreaterThanOrEqual(3, count($header), "Header {$type} tidak lengkap");
+            $this->assertStringContainsString(';', $lines[$headerIndex]);
 
-            foreach ($lines as $line) {
-                $this->assertCount(count($header), str_getcsv($line), "Jumlah kolom tidak sama pada ekspor {$type}");
+            $dataRows = 0;
+
+            foreach (array_slice($lines, $headerIndex + 1) as $line) {
+                if (trim($line) === '') {
+                    continue;
+                }
+
+                $columns = str_getcsv($line, ';');
+
+                if (count($columns) === 1) {
+                    continue;
+                }
+
+                $this->assertCount(count($header), $columns, "Jumlah kolom tidak sama pada ekspor {$type}");
+                $dataRows++;
             }
+
+            $this->assertGreaterThanOrEqual(1, $dataRows, "Data ekspor {$type} kosong");
 
             if ($type === 'transactions') {
                 $this->assertStringContainsString('Diskon 25%', $content);
-                $this->assertStringContainsString('150000', $content);
+                $this->assertStringContainsString('Rp 150.000', $content);
             }
 
             if ($type === 'members') {
                 $this->assertStringContainsString('Member Ekspor', $content);
                 $this->assertStringContainsString('Diskon 25%', $content);
                 $this->assertStringContainsString('0812-0000-0099', $content);
+                $this->assertStringContainsString('Rp 600.000', $content);
             }
 
             if ($type === 'top-products') {
                 $this->assertStringContainsString('PRODUK EKSPOR', $content);
+                $this->assertStringContainsString('LAPORAN PRODUK TERLARIS', $content);
             }
 
             if ($type === 'activity-logs') {
                 $this->assertStringContainsString('Produk diubah', $content);
                 $this->assertStringContainsString('Catatan baris pertama baris kedua', $content);
+                $this->assertStringContainsString('LOG AKTIVITAS APLIKASI', $content);
+            }
+
+            if ($type === 'daily') {
+                $this->assertStringContainsString('LAPORAN PENJUALAN HARIAN', $content);
+                $this->assertStringContainsString('TOTAL', $content);
             }
 
             if ($type === 'stock') {
@@ -257,15 +292,18 @@ class ExportWhiteboxTest extends TestCase
         $content = $response->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
 
-        $lines = preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', $content)));
-        $header = str_getcsv($lines[0]);
-        $row = str_getcsv($lines[1]);
+        $lines = preg_split('/\r\n|\r|\n/', preg_replace('/^\xEF\xBB\xBF/', '', $content));
+        $headerIndex = $this->findHeaderIndex($lines);
+        $header = str_getcsv($lines[$headerIndex], ';');
+        $row = str_getcsv($lines[$headerIndex + 1], ';');
 
+        $this->assertSame('LAPORAN SHIFT KASIR', $lines[0]);
         $this->assertSame('Waktu Buka', $header[0]);
         $this->assertSame('Kas Awal (Rp)', $header[3]);
         $this->assertCount(count($header), $row);
         $this->assertMatchesRegularExpression('#^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$#', $row[0]);
-        $this->assertSame('50000', $row[3]);
+        $this->assertSame('Rp 50.000', $row[3]);
+        $this->assertStringContainsString('TOTAL', $content);
 
         $this->actingAs($cashier)
             ->get(route('admin.shifts.export'))
@@ -278,6 +316,24 @@ class ExportWhiteboxTest extends TestCase
 
         $this->assertSame('baris satu baris dua', $csv->sanitize("baris satu\r\nbaris dua"));
         $this->assertSame("'=1+1", $csv->sanitize('=1+1'));
+        $this->assertSame('Rp 1.250.000', $csv->rupiah(1250000));
+        $this->assertSame('Rp -5.000', $csv->rupiah(-5000));
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function findHeaderIndex(array $lines): int
+    {
+        foreach ($lines as $index => $line) {
+            if (trim($line) === '' || count(str_getcsv($line, ';')) < 3) {
+                continue;
+            }
+
+            return $index;
+        }
+
+        return -1;
     }
 
     /**

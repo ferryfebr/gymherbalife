@@ -13,7 +13,7 @@ class DashboardController extends Controller
     public function index(Request $request, ReportingService $reporting, SettingService $settings): View
     {
         $data = $request->validate([
-            'preset' => ['nullable', 'in:today,week,month'],
+            'preset' => ['nullable', 'in:today,yesterday,week,month,last_month'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
         ]);

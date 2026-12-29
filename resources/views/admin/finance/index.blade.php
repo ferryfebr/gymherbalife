@@ -28,6 +28,7 @@
                 <p class="text-sm text-ink-muted">Belum dibayar</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-warn"><x-money :value="$metrics['unpaid_total']" /></p>
                 <p class="mt-1 text-[13px] text-ink-faint">{{ $metrics['unpaid_count'] }} transaksi.</p>
+                <p class="mt-1 text-[13px] font-medium text-warn">Sudah tercatat di omset dan sudah dihitung dalam laba bersih.</p>
             </div>
             <div class="stat-card">
                 <p class="text-sm text-ink-muted">Kas seharusnya</p>
@@ -91,8 +92,8 @@
                 <div class="card-header">
                     <h2 class="section-title">Riwayat kas</h2>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="table">
+                <div class="table-wrap">
+                    <table class="table min-w-[680px]">
                         <thead>
                             <tr>
                                 <th scope="col">Waktu</th>
@@ -131,7 +132,7 @@
                 <li>Tunai diterima dihitung dari transaksi tunai yang sudah lunas.</li>
                 <li>QRIS dan transfer hanya menghitung transaksi yang sudah lunas.</li>
                 <li>Kas seharusnya = tunai diterima + kas masuk - kas keluar - pengembalian dana.</li>
-                <li>Belum dibayar adalah total transaksi yang masih berstatus belum lunas.</li>
+                <li>Belum dibayar adalah total transaksi yang masih berstatus belum lunas. Transaksi belum dibayar sudah tercatat di omset dan sudah dihitung dalam laba bersih.</li>
             </ul>
         </section>
     </div>
